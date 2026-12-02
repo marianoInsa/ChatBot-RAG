@@ -11,7 +11,7 @@ def test_retrieved_sources_convierte_pagina_metadata_a_pagina_visor():
         ),
         Document(
             page_content="contenido web",
-            metadata={"source": "https://hermanos-jota-flame.vercel.app/contacto", "page": None},
+            metadata={"source": "https://hermanos-jota-flame.vercel.app/contacto/", "page": None},
         ),
     ]
 
@@ -19,3 +19,5 @@ def test_retrieved_sources_convierte_pagina_metadata_a_pagina_visor():
 
     assert sources[0].page == 3
     assert sources[1].page is None
+    assert sources[0].source == "catalogo.pdf"
+    assert sources[1].source == "https://hermanos-jota-flame.vercel.app/contacto"

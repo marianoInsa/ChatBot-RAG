@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from langchain_core.documents import Document
 
 from evals.judge import build_judge, judge_case
-from evals.metrics import compute_summary, retrieval_hit
+from evals.metrics import compute_summary, normalize_source, retrieval_hit
 from evals.models import (
     CaseResult,
     ExpectedSource,
@@ -38,7 +38,7 @@ def retrieved_sources(documents: list[Document]) -> list[ExpectedSource]:
         page = document.metadata.get("page")
         sources.append(
             ExpectedSource(
-                source=source,
+                source=normalize_source(source),
                 page=page + 1 if isinstance(page, int) else None,
             )
         )
