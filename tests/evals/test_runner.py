@@ -11,7 +11,7 @@ def test_retrieved_sources_convierte_pagina_metadata_a_pagina_visor():
     docs = [
         Document(
             page_content="contenido",
-            metadata={"source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf", "page": 2},
+            metadata={"source": "/fixtures/corpus/catalogo.pdf", "page": 2},
         ),
         Document(
             page_content="contenido web",
@@ -27,11 +27,30 @@ def test_retrieved_sources_convierte_pagina_metadata_a_pagina_visor():
     assert sources[1].source == "https://hermanos-jota-flame.vercel.app/contacto"
 
 
-def _golden_case(answerable: bool = True) -> GoldenCase:
+def test_retrieved_sources_marca_fuente_desconocida_si_falta_metadata():
+    sources = retrieved_sources([Document(page_content="contenido", metadata={})])
+
+    assert sources == [ExpectedSource(source="unknown")]
+
+
+def test_retrieved_sources_normaliza_separadores_de_windows():
+    sources = retrieved_sources(
+        [
+            Document(
+                page_content="contenido",
+                metadata={"source": r"C:\corpus\catalogo.pdf"},
+            )
+        ]
+    )
+
+    assert sources == [ExpectedSource(source="catalogo.pdf")]
+
+
+def _golden_case() -> GoldenCase:
     return GoldenCase(
         id="catalogo-1",
         category="catalogo",
-        answerable=answerable,
+        answerable=True,
         question="¿Tienen sillas de madera?",
         reference_answer="Sí, hay sillas de madera en el catálogo.",
         expected_sources=[ExpectedSource(source="catalogo.pdf", page=3)],
@@ -57,7 +76,7 @@ def test_run_case_registra_error_del_juez_y_conserva_la_respuesta():
         documents=[
             Document(
                 page_content="Silla de madera",
-                metadata={"source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf", "page": 2},
+                metadata={"source": r"C:\corpus\catalogo.pdf", "page": 2},
             )
         ],
         context="Silla de madera disponible.",

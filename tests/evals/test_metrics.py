@@ -11,6 +11,7 @@ def _result(
     abstained: bool = False,
     hit: bool | None = True,
     judge_error: str | None = None,
+    error: str | None = None,
 ) -> CaseResult:
     verdict = None
     if accuracy is not None and groundedness is not None:
@@ -29,11 +30,12 @@ def _result(
         retrieved=[],
         verdict=verdict,
         judge_error=judge_error,
+        error=error,
     )
 
 
 def test_normalize_source_pdf_y_url():
-    assert normalize_source("/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf") == "catalogo.pdf"
+    assert normalize_source("/fixtures/corpus/catalogo.pdf") == "catalogo.pdf"
     assert normalize_source("catalogo.pdf") == "catalogo.pdf"
     assert (
         normalize_source("https://hermanos-jota-flame.vercel.app/contacto/")
@@ -45,7 +47,7 @@ def test_retrieval_hit_compara_basename_y_pagina_visor():
     expected = [ExpectedSource(source="catalogo.pdf", page=3)]
     retrieved = [
         ExpectedSource(
-            source="/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+            source="/fixtures/corpus/catalogo.pdf",
             page=3,
         )
     ]
@@ -100,3 +102,25 @@ def test_summary_cuenta_abstenciones_de_casos_respondibles():
     summary = compute_summary(results)
 
     assert summary["answerable_abstentions"] == 1
+
+
+def test_summary_cuenta_errores_de_generacion_sin_contarlos_como_hallucination():
+    results = [
+        _result(
+            "GEN_ERROR",
+            accuracy=None,
+            groundedness=None,
+            hit=None,
+            error="RuntimeError: boom",
+        ),
+        _result("OK"),
+    ]
+
+    summary = compute_summary(results)
+
+    assert summary["generation_errors"] == 1
+    assert summary["judge_errors"] == 0
+    assert summary["retrieval_hit_rate"] == {"numerator": 1, "denominator": 2, "value": 0.5}
+    assert summary["accuracy"] == {"numerator": 1, "denominator": 2, "value": 0.5}
+    assert summary["groundedness"] == {"numerator": 1, "denominator": 2, "value": 0.5}
+    assert summary["hallucination_rate"] == {"numerator": 0, "denominator": 2, "value": 0.0}
