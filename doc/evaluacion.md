@@ -116,6 +116,7 @@ Reglas de errores:
 - `judge_error`: veredicto ausente o inválido. Cuenta como no aprobado en accuracy/groundedness/abstention y se informa aparte. Nunca se cuenta como hallucination.
 - `generation_error`: fallo al recuperar o generar. Se informa aparte y no se omite.
 - Un veredicto `partial` nunca se cuenta como aprobado.
+- Una negativa en un caso respondible se normaliza a `accuracy=incorrect`, aunque el juez devuelva otro valor.
 - Si el juez devuelve `groundedness=not_applicable` en un caso respondible con negativa (`abstained=true`), se normaliza a `supported`: una negativa sin afirmaciones no inventa nada.
 - Si el juez devuelve `groundedness` distinto de `not_applicable` en un caso fuera de alcance, se normaliza a `not_applicable`: esa dimensión no se mide ahí.
 
@@ -136,15 +137,20 @@ Archivo: `evals/baselines/2026-12-02.json`.
 | Métrica | Resultado |
 |---|---:|
 | Retrieval hit rate | 20/25 = 80% |
-| Accuracy | 21/25 = 84% |
+| Accuracy | 18/25 = 72% |
 | Groundedness | 24/25 = 96% |
 | Hallucination rate | 1/25 = 4% |
 | Abstention accuracy | 4/5 = 80% |
 | Partial accuracy | 1 |
+| Answerable abstentions | 5 |
 | Judge errors | 0 |
 | Generation errors | 0 |
 
-El baseline se generó con el árbol de trabajo sucio (artefactos de evaluación sin commitear), commit `2648c21`, índice `index.faiss` SHA-256 `a35ca84e...` e `index.pkl` SHA-256 `2b3e723c...`. Los hashes completos están en el reporte. El baseline queda congelado; no se ajustan métricas ni casos para hacerlo pasar. Si una métrica baja del umbral, se abre backlog de mejora del RAG.
+Desglose de accuracy: 18 `correct`, 1 `partial` (CAT-01) y 6 `incorrect`. Desglose de groundedness: 24 `supported`, 0 `partial` y 1 `unsupported` (WEB-02, precio contradictorio). Los 6 `incorrect` de accuracy son 5 abstenciones en casos respondibles (CAT-04, CAT-08, MAR-02, WEB-03, WEB-08) más WEB-02.
+
+El baseline se generó con el árbol de trabajo sucio (artefactos de evaluación sin commitear), commit `90bcd8f`, el `2026-12-02` (inicio `23:27:16Z`, duración 288.191 s), índice `index.faiss` SHA-256 `a35ca84e...` e `index.pkl` SHA-256 `2b3e723c...`. Los hashes completos están en el reporte. El baseline queda congelado; no se ajustan métricas ni casos para hacerlo pasar.
+
+**Brecha documentada:** accuracy 72% queda por debajo del umbral de 80%. La causa principal son las 5 abstenciones en casos respondibles, visibles en `answerable_abstentions`, más el error de precio de WEB-02. Se abre backlog de mejora del RAG; no se cambian umbrales ni casos. Retrieval hit rate 80% cumple el umbral, con 5 fallos (CAT-04, CAT-08, MAR-02, MAR-06, WEB-06).
 
 Umbrales de referencia: retrieval ≥80%, accuracy ≥80%, groundedness ≥85%, hallucination ≤10%, abstention ≥4/5. El 4/5 de abstention se reporta, no bloquea.
 
@@ -162,6 +168,7 @@ Falta la calibración contra etiquetas humanas:
 ## 9. Limitaciones
 
 - 30 casos y una sola ejecución: señal direccional, no afirmaciones estadísticas.
+- Una negativa en un caso respondible cuenta como `accuracy=incorrect` y `groundedness=supported`; el baseline actual registra 5 (`answerable_abstentions`) y es la causa principal de la accuracy de 72%.
 - Generador con temperatura 0.1: no determinista. Comparar contra baseline y repetir ante anomalías.
 - Juez LLM: puede tener sesgos; la calibración humana es obligatoria.
 - Índice congelado: si cambia el corpus o el sitio, el baseline deja de ser comparable. Revisar el golden set y regenerar baseline.

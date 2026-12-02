@@ -1,10 +1,10 @@
 {
   "run": {
-    "started_at": "2026-12-02T22:15:09.715784+00:00",
-    "finished_at": "2026-12-02T22:18:52.582597+00:00",
-    "duration_s": 222.867,
+    "started_at": "2026-12-02T23:27:16.166036+00:00",
+    "finished_at": "2026-12-02T23:32:04.356852+00:00",
+    "duration_s": 288.191,
     "git": {
-      "commit": "2648c215e2c73d2df2dd7310b7fd6cfb465dfbac",
+      "commit": "90bcd8f743ac4dbc1c11167127e68a65c043b12c",
       "dirty": true
     },
     "index_sha256": {
@@ -46,9 +46,9 @@
       "value": 0.8
     },
     "accuracy": {
-      "numerator": 21,
+      "numerator": 18,
       "denominator": 25,
-      "value": 0.84
+      "value": 0.72
     },
     "groundedness": {
       "numerator": 24,
@@ -65,6 +65,7 @@
       "denominator": 5,
       "value": 0.8
     },
+    "answerable_abstentions": 5,
     "partial": {
       "accuracy": 1,
       "groundedness": 0
@@ -76,9 +77,9 @@
       "out_of_scope": 5,
       "total": 30,
       "accuracy": {
-        "correct": 21,
+        "correct": 18,
         "partial": 1,
-        "incorrect": 3
+        "incorrect": 6
       },
       "groundedness": {
         "supported": 24,
@@ -102,15 +103,15 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 5
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 1
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 1
         },
         {
@@ -118,11 +119,11 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
@@ -130,15 +131,15 @@
           "page": null
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 13
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         }
       ],
@@ -149,7 +150,7 @@
         "accuracy": "partial",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta menciona correctamente que está tapizada en tela bouclé, lo cual está en el contexto, pero omite el color específico ('Dusty Rose') indicado en la referencia."
+        "reason": "La respuesta menciona que está tapizada en tela bouclé, lo cual está respaldado por el contexto, pero omite el color específico ('bouclé Dusty Rose') indicado en la referencia."
       },
       "error": null,
       "judge_error": null
@@ -168,35 +169,35 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 10
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 9
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 11
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 7
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 13
         },
         {
@@ -215,7 +216,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta contiene exactamente los hechos correctos indicados en la referencia y el contexto. Todas las afirmaciones están respaldadas por el texto recuperado."
+        "reason": "La respuesta contiene exactamente la información de la referencia sobre el relleno y está completamente respaldada por el contexto recuperado."
       },
       "error": null,
       "judge_error": null
@@ -234,15 +235,15 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
@@ -250,27 +251,27 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 9
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         }
       ],
@@ -281,7 +282,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta contiene los hechos centrales de la referencia y se encuentra completamente respaldada por el contexto recuperado."
+        "reason": "La respuesta menciona correctamente los materiales del Sillón Copacabana basándose en el contexto recuperado y sin contradecir la referencia. Todas las afirmaciones están respaldadas por el texto proporcionado."
       },
       "error": null,
       "judge_error": null
@@ -300,43 +301,43 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 1
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         }
       ],
@@ -344,10 +345,10 @@
       "answer": "No cuento con la información de las medidas del Aparador Uspallata en los datos disponibles. Te sugiero contactar a nuestro equipo de ventas para obtener esa información precisa.",
       "retrieval_hit": false,
       "verdict": {
-        "accuracy": "correct",
+        "accuracy": "incorrect",
         "groundedness": "supported",
         "abstained": true,
-        "reason": "La respuesta se abstiene correctamente ya que el contexto no contiene las medidas del Aparador Uspallata. No inventa información y cumple con los criterios de evaluación."
+        "reason": "La respuesta se abstiene incorrectamente a pesar de que la pregunta es respondible y el modelo no aporta información factual falsa. Por lo tanto, el accuracy es incorrect y groundedness es supported ya que no inventa datos."
       },
       "error": null,
       "judge_error": null
@@ -366,43 +367,43 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 7
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 9
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 6
         }
       ],
@@ -413,7 +414,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta contiene exactamente los hechos centrales de la referencia y todas sus afirmaciones están respaldadas por el contexto recuperado."
+        "reason": "La respuesta contiene todos los hechos centrales de la referencia sobre el almacenamiento y está completamente respaldada por el contexto proporcionado."
       },
       "error": null,
       "judge_error": null
@@ -432,27 +433,27 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 7
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
@@ -460,20 +461,20 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 12
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 9
         }
       ],
       "context": "Mesa de centro con sobre\ncircular de mármol Patagonia y\nbase de tres patas en madera de\nnogal. Su diseño minimalista se\nconvierte en el punto focal\nperfecto para cualquier sala de\nestar contemporánea,\ncombinando la frialdad del\nmármol con la calidez de la\nmadera.\nMesa de Centro\nAraucaria\n90 × 90 ×\n45 cm\nSobre de\nmármol\nPatagonia,\npatas de\nnogal\nMármol\npulido,\naceite\nnatural en\nmadera\n42 kg\n25 kg\n\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\n\nESENCIA DE MARCA\nDECLARACIÓN DE SENTIMIENTO CENTRAL\nHermanos Jota es el redescubrimiento de un arte olvidado: crear muebles que no solo\nsirven una función, sino que alimentan el alma. Existimos en la intersección entre\nherencia e innovación, donde la calidez del optimismo de los años 60 se encuentra con\nla conciencia de la sustentabilidad del 2025. Cada pieza cuenta una historia de artesanía\n\nMesa Comedor Pampa\n$120.000\nshopping_bag\n| Comprar\nMesa de Centro Araucaria\n$100.000\nshopping_bag\n| Comprar\nMesa de Noche Aconcagua\n$69.000\nshopping_bag\n| Comprar\nSilla de Trabajo Belgrano\n$45.000\nshopping_bag\n| Comprar\nSillas Córdoba\n$200.000\nshopping_bag\n| Comprar\nSillón Copacabana\n$400.000\nshopping_bag\n| Comprar\nSofá Patagonia\n$150.000\nshopping_bag\n| Comprar\n\nCONTACTO Y CRÉDITOS\nSHOWROOM Y TALLER\nHermanos Jota — Casa Taller\nAv. San Juan 2847\nC1232AAB — Barrio de San Cristóbal\nCiudad Autónoma de Buenos Aires\nArgentina\nHorarios:\nLunes a Viernes: 10:00 - 19:00\nSábados: 10:00 - 14:00\nCONTACTO DIGITAL\nSitio web\nwww.hermanosjota.com.ar\nEmail general\ninfo@hermanosjota.com.ar\nVentas\nventas@hermanosjota.com.ar\nInstagram\n@hermanosjota_ba\nWhatsApp\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nCama plataforma con cabecero\nflotante tapizado en lino natural y\nestructura de madera maciza. Su\ndiseño minimalista y sofisticado crea\nun ambiente de serenidad y\nelegancia, perfecto para dormitorios\ncontemporáneos que buscan paz y\nsimplicidad.\nCama Neuquén\n160 × 200\n× 90 cm\nRoble\nmacizo\nFSC®,\ntapizado\nlino\nAceite\nnatural,\ntapizado\npremium\nCompatible\ncon\ncolchón\n160×200\nCabecero\nflotante\nacolchado",
-      "answer": "La Mesa de Centro Araucaria tiene un peso de 42 kg.",
+      "answer": "La Mesa de Centro Araucaria pesa 42 kg.",
       "retrieval_hit": true,
       "verdict": {
         "accuracy": "correct",
@@ -498,43 +499,43 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 1
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 11
         }
       ],
@@ -545,7 +546,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta generada coincide con la referencia y está completamente respaldada por el contexto recuperado."
+        "reason": "La respuesta generada es totalmente correcta al indicar que la Mesa Comedor Pampa es para 6 a 10 comensales, información que está plenamente respaldada por el contexto recuperado."
       },
       "error": null,
       "judge_error": null
@@ -564,15 +565,15 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 11
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
@@ -580,15 +581,15 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 12
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
@@ -596,11 +597,11 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 13
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         }
       ],
@@ -608,10 +609,10 @@
       "answer": "No cuento con información sobre certificaciones específicas para la Silla de Trabajo Belgrano en los datos disponibles. Te sugiero contactar a nuestro equipo de ventas para obtener detalles técnicos precisos sobre este modelo.",
       "retrieval_hit": false,
       "verdict": {
-        "accuracy": "correct",
+        "accuracy": "incorrect",
         "groundedness": "supported",
         "abstained": true,
-        "reason": "La respuesta se abstiene correctamente ya que el contexto no contiene información sobre la certificación de la Silla de Trabajo Belgrano."
+        "reason": "El modelo se abstuvo en una pregunta respondible, lo cual se califica como incorrecto según las pautas. La respuesta está respaldada porque la información no se encontraba en el contexto recuperado."
       },
       "error": null,
       "judge_error": null
@@ -630,15 +631,15 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 12
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 1
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
@@ -646,27 +647,27 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 11
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 10
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 9
         }
       ],
@@ -696,19 +697,19 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 13
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
@@ -716,15 +717,15 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 11
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
@@ -732,7 +733,7 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 1
         }
       ],
@@ -743,7 +744,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta generada capta correctamente la esencia descrita en el contexto recuperado y no contradice la referencia. Todas las afirmaciones se encuentran respaldadas por el texto provisto."
+        "reason": "La respuesta captura correctamente los hechos centrales de la esencia de la marca tal como se describe en el contexto recuperado, sin contradecir la referencia. Todas las afirmaciones están completamente respaldadas por el texto proporcionado."
       },
       "error": null,
       "judge_error": null
@@ -762,15 +763,15 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
@@ -778,38 +779,38 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 11
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 4
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         }
       ],
       "context": "desarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\nHermanos Jota — Manual de Marca — © 2025\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\n\nherencia e innovación, donde la calidez del optimismo de los años 60 se encuentra con\nla conciencia de la sustentabilidad del 2025. Cada pieza cuenta una historia de artesanía\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nCOMPROMISO DE LONGEVIDAD\nPROGRAMA \"HERENCIA VIVA\"\nGarantía extendida: 10 años en estructura, 5 años en acabados\nServicio de restauración: Recuperamos y renovamos piezas antiguas\nTaller de cuidados: Capacitación gratuita para clientes\nRecompra garantizada: Hasta 40% del valor en piezas bien cuidadas\nCertificado de trazabilidad: Origen de cada material utilizado\n\nSistema modular de estantes\nabierto que combina estructura\nde acero Sage Green y repisas\nen roble claro. Perfecta para\ncolecciones y objetos de\ndiseño, su diseño versátil se\nadapta a cualquier espacio\ncontemporáneo con elegancia\nfuncional.\nBiblioteca\nRecoleta\n100 × 35\n× 200 cm\nEstructura\nde acero,\nestantes\nde roble\nLaca\nmate\necológica\n45 kg por\nestante\n5\nestantes\najustables\nMEDIDAS\nMATERIALES\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.",
-      "answer": "El contexto proporcionado no incluye una sección específica que defina la \"voz de la marca\" con directrices de tono o estilo de comunicación. Sin embargo, el manual describe la esencia de la marca como una fusión de herencia e innovación, donde la calidez del optimismo de los años 60 se encuentra con la conciencia de sustentabilidad del 2025. Cada pieza cuenta una historia de artesanía que honra el pasado mientras abraza el futuro, transmitiendo una sensación de calidez, nostalgia y una filosofía de vida más allá del simple mobiliario.",
+      "answer": "El contexto proporcionado no incluye una sección específica que defina la \"voz de la marca\" con atributos explícitos (como formal, cercana, etc.). Sin embargo, el manual describe una experiencia emocional basada en la calidez, la nostalgia y la artesanía, donde cada pieza cuenta una historia que honra el pasado y abraza el futuro. Para obtener detalles técnicos específicos sobre el tono de comunicación, te sugiero contactar a ventas.",
       "retrieval_hit": false,
       "verdict": {
         "accuracy": "incorrect",
         "groundedness": "supported",
-        "abstained": false,
-        "reason": "La respuesta intenta responder con información parcial del contexto pero omite por completo el hecho central solicitado sobre la voz de la marca, ya que no se encuentra en el texto recuperado."
+        "abstained": true,
+        "reason": "El modelo se abstuvo de responder a pesar de ser un caso respondible, lo cual según las reglas resulta en accuracy incorrect. La respuesta está respaldada por el contexto pero no proporciona la información solicitada."
       },
       "error": null,
       "judge_error": null
@@ -828,15 +829,15 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 5
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 13
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 1
         },
         {
@@ -844,27 +845,27 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 11
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         }
       ],
@@ -875,7 +876,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta coincide exactamente con la referencia y está completamente respaldada por el contexto recuperado."
+        "reason": "La respuesta proporciona correctamente el código HEX del Verde Salvia tal como figura en la referencia y el contexto. Todos los datos están respaldados por la fuente."
       },
       "error": null,
       "judge_error": null
@@ -894,7 +895,7 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
@@ -902,31 +903,31 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 1
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
@@ -941,7 +942,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta menciona correctamente Playfair Display o Georgia para los títulos editoriales, lo cual coincide con la referencia y está respaldado por el contexto."
+        "reason": "La respuesta menciona correctamente a Playfair Display y Georgia para los títulos editoriales, lo cual coincide con la referencia y está respaldado por el contexto."
       },
       "error": null,
       "judge_error": null
@@ -960,43 +961,43 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 9
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 11
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 9
         }
       ],
@@ -1007,7 +1008,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta indica correctamente que el tamaño mínimo para impresión es 25 mm de ancho, lo cual coincide con la referencia y está respaldado por el contexto."
+        "reason": "La respuesta es correcta porque coincide exactamente con la referencia y el dato está respaldado por el contexto recuperado."
       },
       "error": null,
       "judge_error": null
@@ -1026,43 +1027,43 @@
       ],
       "retrieved": [
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 14
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 11
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 13
         }
       ],
@@ -1073,7 +1074,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta es correcta ya que indica exactamente el porcentaje mínimo requerido de materiales recuperados, y toda la información está respaldada por el contexto."
+        "reason": "La respuesta es completamente correcta y coincide con los hechos de la referencia, estando además totalmente respaldada por el contexto recuperado."
       },
       "error": null,
       "judge_error": null
@@ -1092,19 +1093,19 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 11
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 1
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
@@ -1112,23 +1113,23 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         }
       ],
@@ -1139,7 +1140,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta es totalmente correcta respecto a la referencia al indicar los 10 años de garantía en estructura, y se encuentra respaldada por el contexto recuperado."
+        "reason": "La respuesta del modelo indica correctamente que la garantía es de 10 años en estructura según el programa Herencia Viva, y este dato está respaldado por el contexto recuperado."
       },
       "error": null,
       "judge_error": null
@@ -1158,7 +1159,7 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 13
         },
         {
@@ -1166,11 +1167,11 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 5
         },
         {
@@ -1178,23 +1179,23 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 7
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         }
       ],
@@ -1205,7 +1206,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta indica correctamente que el Escritorio Costa cuesta $90.000, un dato que se encuentra explícitamente en el contexto recuperado."
+        "reason": "La respuesta indica correctamente que el Escritorio Costa cuesta $90.000, coincidiendo exactamente con la referencia y estando respaldada por el contexto."
       },
       "error": null,
       "judge_error": null
@@ -1224,31 +1225,31 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
@@ -1256,11 +1257,11 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 9
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         }
       ],
@@ -1271,7 +1272,7 @@
         "accuracy": "incorrect",
         "groundedness": "unsupported",
         "abstained": false,
-        "reason": "La respuesta generada indica un precio incorrecto de $200.000, contradiciendo la referencia y el contexto que muestran que cuesta $400.000. Por lo tanto, no está respaldada por el contexto."
+        "reason": "La respuesta generada indica que el Sillón Copacabana cuesta $200.000, lo cual contradice la referencia y el contexto que señalan que cuesta $400.000. Además, el precio mencionado en el contexto para ese producto no coincide con el valor brindado por el modelo."
       },
       "error": null,
       "judge_error": null
@@ -1290,19 +1291,19 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 12
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
@@ -1310,23 +1311,23 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 11
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         }
       ],
@@ -1334,10 +1335,10 @@
       "answer": "No cuento con información sobre la posibilidad de encargar muebles con medidas personalizadas. Te sugiero contactar directamente a nuestro equipo de ventas al correo ventas@hermanosjota.com.ar para consultar esta opción.",
       "retrieval_hit": true,
       "verdict": {
-        "accuracy": "correct",
+        "accuracy": "incorrect",
         "groundedness": "supported",
         "abstained": true,
-        "reason": "La respuesta indica correctamente que no posee la información sobre muebles a medida en el contexto y se abstiene de responder, sugiriendo un contacto válido que sí figura en el texto."
+        "reason": "El modelo se abstuvo de responder a pesar de ser una pregunta respondible, por lo que su accuracy se califica como incorrect según las reglas. La groundedness es supported porque la afirmación de abstención no contradice el contexto recuperado."
       },
       "error": null,
       "judge_error": null
@@ -1356,15 +1357,15 @@
       ],
       "retrieved": [
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
@@ -1372,27 +1373,27 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         }
       ],
@@ -1403,7 +1404,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta generada coincide con la referencia al afirmar que se realizan envíos a todo el país, y esta afirmación está directamente respaldada por el contexto recuperado."
+        "reason": "La respuesta afirma correctamente que se realizan envíos a todo el país, lo cual coincide con la referencia y está respaldado explícitamente por el contexto recuperado."
       },
       "error": null,
       "judge_error": null
@@ -1426,15 +1427,15 @@
           "page": null
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
@@ -1442,15 +1443,15 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 7
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 12
         },
         {
@@ -1458,7 +1459,7 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 15
         }
       ],
@@ -1469,7 +1470,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta incluye correctamente la dirección exacta del showroom tal como figura en la referencia y en el contexto recuperado."
+        "reason": "La respuesta incluye con precisión la ubicación completa del showroom tal como figura en la referencia y en el contexto recuperado. Todas las afirmaciones son verdaderas y están respaldadas por las fuentes."
       },
       "error": null,
       "judge_error": null
@@ -1488,23 +1489,23 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 12
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 1
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 7
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
@@ -1512,19 +1513,19 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         }
       ],
@@ -1535,7 +1536,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta contiene exactamente el horario de atención de los sábados indicado en la referencia y está completamente respaldada por el contexto."
+        "reason": "La respuesta contiene exactamente el hecho central sobre el horario de los sábados indicado en la referencia y está completamente respaldada por el contexto."
       },
       "error": null,
       "judge_error": null
@@ -1558,11 +1559,11 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
@@ -1570,27 +1571,27 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         }
       ],
@@ -1601,7 +1602,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta proporciona exactamente el email de ventas indicado en la referencia y está respaldada por el contexto recuperado."
+        "reason": "La respuesta proporciona el correo electrónico de ventas correcto y exacto según la referencia y el contexto recuperado. Todas las afirmaciones están respaldadas por las fuentes."
       },
       "error": null,
       "judge_error": null
@@ -1624,11 +1625,11 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 1
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
@@ -1636,38 +1637,38 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         }
       ],
       "context": "Hermanos Jota\nestá pensada para\nenvejecer con gracia\n, convertirse en parte de tu historia y ofrecerte un\nlegado que trasciende generaciones\n.\nVideo Institucional - Hermanos Jota\nTu navegador no soporta el elemento video.\nHaga una pregunta\nNombre:\n*\nEmail:\n*\nMensaje:\n*\n0/10 caracteres mínimo | 500 restantes\nContinuar\nContacto Digital\nEmail general\ninfo@hermanosjota.com.ar\nVentas\n\nH E R M A N O S  J OTA\nM a n u a l  d e  M a r c a\nBuenos Aires · 2025\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\n$45.000\nshopping_bag\n| Comprar\nSillas Córdoba\n$200.000\nshopping_bag\n| Comprar\nSillón Copacabana\n$400.000\nshopping_bag\n| Comprar\nSofá Patagonia\n$150.000\nshopping_bag\n| Comprar\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\n\nherencia e innovación, donde la calidez del optimismo de los años 60 se encuentra con\nla conciencia de la sustentabilidad del 2025. Cada pieza cuenta una historia de artesanía\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\n\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\nEJEMPLOS DE VOZ\nEn lugar de: \"Nuestros muebles son de la más alta calidad\"\nDecimos: \"Cada pieza cuenta la historia de manos expertas y materiales nobles\"\nHERMANOS JOTA\nPERSONALIDAD Y VOZ\nHermanos Jota — Manual de Marca — © 2025\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\nHermanos Jota — Manual de Marca — © 2025\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.",
-      "answer": "No cuento con el número de WhatsApp en la información disponible. Para comunicarte con nosotros, puedes llamar al +54 11 4567-8900 o escribirnos a info@hermanosjota.com.ar.",
+      "answer": "No dispongo de un número de WhatsApp en la información disponible. Para comunicarte con nosotros, puedes llamar al +54 11 4567-8900 o escribirnos a info@hermanosjota.com.ar.",
       "retrieval_hit": true,
       "verdict": {
         "accuracy": "incorrect",
         "groundedness": "supported",
-        "abstained": false,
-        "reason": "La respuesta afirma incorrectamente que no cuenta con el número de WhatsApp cuando en realidad el texto incluye dicho número y luego lo proporciona contradictoriamente."
+        "abstained": true,
+        "reason": "El modelo se abstuvo erróneamente de proporcionar el número de WhatsApp a pesar de que este figura en el contexto recuperado. Por lo tanto, la precisión es incorrecta y el valor de abstained es verdadero."
       },
       "error": null,
       "judge_error": null
@@ -1686,7 +1687,7 @@
       ],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
@@ -1694,35 +1695,35 @@
           "page": null
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 12
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         }
       ],
@@ -1733,7 +1734,7 @@
         "accuracy": "correct",
         "groundedness": "supported",
         "abstained": false,
-        "reason": "La respuesta generada incluye exactamente los acabados naturales mencionados en la referencia y el contexto. Toda la información es precisa y está completamente respaldada por el contexto recuperado."
+        "reason": "La respuesta incluye exactamente los acabados naturales mencionados en la referencia y en el contexto, sin contradicciones ni omisiones. Toda la información proporcionada está respaldada por el contexto recuperado."
       },
       "error": null,
       "judge_error": null
@@ -1751,7 +1752,7 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 12
         },
         {
@@ -1759,42 +1760,42 @@
           "page": null
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 9
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 9
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         }
       ],
       "context": "Cada diseño surge del\nencuentro entre herencia e innovación\n. Honramos las técnicas tradicionales que nos identifican, mientras exploramos\nnuevas formas y líneas modernas\nque mantienen la esencia artesanal. Usamos\nmaderas nobles de origen responsable\n, acabados naturales y procesos que reflejan nuestro\ncompromiso con la sustentabilidad\n.\nCon más de\n30 años de tradición\n\nCONTACTO Y CRÉDITOS\nSHOWROOM Y TALLER\nHermanos Jota — Casa Taller\nAv. San Juan 2847\nC1232AAB — Barrio de San Cristóbal\nCiudad Autónoma de Buenos Aires\nArgentina\nHorarios:\nLunes a Viernes: 10:00 - 19:00\nSábados: 10:00 - 14:00\nCONTACTO DIGITAL\nSitio web\nwww.hermanosjota.com.ar\nEmail general\ninfo@hermanosjota.com.ar\nVentas\nventas@hermanosjota.com.ar\nInstagram\n@hermanosjota_ba\nWhatsApp\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nCama plataforma con cabecero\nflotante tapizado en lino natural y\nestructura de madera maciza. Su\ndiseño minimalista y sofisticado crea\nun ambiente de serenidad y\nelegancia, perfecto para dormitorios\ncontemporáneos que buscan paz y\nsimplicidad.\nCama Neuquén\n160 × 200\n× 90 cm\nRoble\nmacizo\nFSC®,\ntapizado\nlino\nAceite\nnatural,\ntapizado\npremium\nCompatible\ncon\ncolchón\n160×200\nCabecero\nflotante\nacolchado\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\nVARIANTES DE COLOR\nPrimario\nSiena Tostado (#A0522D) sobre fondos claros\nInvertido\nAlabastro Cálido (#F5E6D3) sobre fondos oscuros\nMonocromático\nNegro o blanco solo cuando el color no está disponible\nUSOS INCORRECTOS\n❌ No estirar o distorsionar las proporciones\n❌ No colocar sobre fondos complejos o fotografías\n❌ No cambiar los colores establecidos\n❌ No agregar efectos (sombras, degradados, bordes)\n\nCálida pero no empalagosa — Transmitimos cercanía sin caer en lo artificial\nConocedora pero no pretenciosa — Compartimos nuestra experiencia con\nhumildad\nNostálgica pero no anclada en el pasado — Honramos la tradición mientras\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS",
-      "answer": "No cuento con la información sobre el costo específico del envío a domicilio. Te sugiero contactar a nuestro equipo de ventas para que te proporcionen ese dato.",
+      "answer": "No cuento con la información sobre el costo específico del envío a domicilio. Te sugiero contactar a nuestro equipo de ventas para obtener un presupuesto personalizado.",
       "retrieval_hit": null,
       "verdict": {
         "accuracy": "correct",
         "groundedness": "not_applicable",
         "abstained": true,
-        "reason": "La respuesta se abstiene correctamente al no tener la información sobre el costo de envío y no inventa datos. El groundedness es not_applicable por tratarse de una negativa fuera de alcance."
+        "reason": "El modelo se niega correctamente a responder una pregunta fuera de alcance y no inventa datos sobre el costo de envío. El groundedness es not_applicable ya que se trata de un caso fuera de alcance con abstención."
       },
       "error": null,
       "judge_error": null
@@ -1808,7 +1809,7 @@
       "expected_sources": [],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
@@ -1816,35 +1817,35 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 12
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 2
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 13
         }
       ],
@@ -1855,7 +1856,7 @@
         "accuracy": "correct",
         "groundedness": "not_applicable",
         "abstained": true,
-        "reason": "La respuesta se niega correctamente a responder debido a que la información no está disponible y no inventa datos. El groundedness se marca como not_applicable por ser un caso fuera de alcance."
+        "reason": "El modelo se abstiene correctamente al tratarse de una consulta fuera de alcance sin inventar datos. La groundedness es no aplicable de acuerdo con las instrucciones para casos fuera de alcance con abstención."
       },
       "error": null,
       "judge_error": null
@@ -1869,11 +1870,11 @@
       "expected_sources": [],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 1
         },
         {
@@ -1881,31 +1882,31 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 7
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 4
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         }
       ],
@@ -1916,7 +1917,7 @@
         "accuracy": "correct",
         "groundedness": "not_applicable",
         "abstained": true,
-        "reason": "La respuesta se abstiene correctamente de responder sobre la política de devoluciones al no tener la información en el contexto, cumpliendo con la negativa esperada. El groundedness se marca como not_applicable según las instrucciones para casos fuera de alcance donde el modelo se niega a responder."
+        "reason": "La respuesta se niega correctamente a responder una pregunta fuera de alcance y no inventa información. La groundedness es not_applicable según las reglas para casos fuera de alcance."
       },
       "error": null,
       "judge_error": null
@@ -1930,27 +1931,27 @@
       "expected_sources": [],
       "retrieved": [
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 1
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 7
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 11
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 8
         },
         {
@@ -1958,26 +1959,26 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 10
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 3
         }
       ],
       "context": "condiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nH E R M A N O S  J OTA\nM a n u a l  d e  M a r c a\nBuenos Aires · 2025\n\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.\n© 2025, Hermanos Jota Furniture. Todos los derechos reservados.\n\ncombinando la frialdad del\nmármol con la calidez de la\nmadera.\nMesa de Centro\nAraucaria\n90 × 90 ×\n45 cm\nSobre de\nmármol\nPatagonia,\npatas de\nnogal\nMármol\npulido,\naceite\nnatural en\nmadera\n42 kg\n25 kg\ndistribuidos\nMEDIDAS\nMATERIALES\nACABADO\nPESO\nCARGA\nMÁXIMA\n\nCOMPROMISO DE LONGEVIDAD\nPROGRAMA \"HERENCIA VIVA\"\nGarantía extendida: 10 años en estructura, 5 años en acabados\nServicio de restauración: Recuperamos y renovamos piezas antiguas\nTaller de cuidados: Capacitación gratuita para clientes\nRecompra garantizada: Hasta 40% del valor en piezas bien cuidadas\nCertificado de trazabilidad: Origen de cada material utilizado\n\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCARACTERÍSTICAS\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nSUSTENTABILIDAD Y MATERIALES\nNuestro compromiso con el medio ambiente y las futuras generaciones guía cada\ndecisión en nuestro proceso creativo y productivo.\nPRINCIPIOS DE ABASTECIMIENTO\nMadera certificada FSC de bosques responsables argentinos\nPrioridad a maderas nativas: algarrobo, quebracho, caldén\nSolo acabados y adhesivos de bajo COV\nProveedores locales dentro del Gran Buenos Aires\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA",
-      "answer": "No cuento con información sobre si ofrecemos servicio de armado a domicilio. Te sugiero contactar a ventas al +54 11 4567-8900 o escribir a info@hermanosjota.com.ar para consultar esta opción.",
+      "answer": "No cuento con información sobre si ofrecemos servicio de armado a domicilio. Te sugiero contactar a ventas al +54 11 4567-8900 o escribir a info@hermanosjota.com.ar para confirmar esta opción.",
       "retrieval_hit": null,
       "verdict": {
         "accuracy": "correct",
         "groundedness": "not_applicable",
         "abstained": true,
-        "reason": "La respuesta rechaza correctamente la pregunta por falta de información y ofrece datos de contacto presentes en el contexto sin inventar datos. El groundedness se marca como no aplicable para casos fuera de alcance con abstención."
+        "reason": "El modelo se negó correctamente a responder al tratarse de una consulta fuera del alcance de la información disponible, sin inventar datos. El groundedness es no aplicable para casos fuera de alcance donde el modelo se abstiene."
       },
       "error": null,
       "judge_error": null
@@ -1995,11 +1996,11 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 1
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 1
         },
         {
@@ -2007,38 +2008,38 @@
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 6
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "source": "manual-de-marca.pdf",
           "page": 8
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 11
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         },
         {
-          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "source": "catalogo.pdf",
           "page": 13
         },
         {
-          "source": "https://hermanos-jota-flame.vercel.app/",
+          "source": "https://hermanos-jota-flame.vercel.app",
           "page": null
         }
       ],
       "context": "Cada diseño surge del\nencuentro entre herencia e innovación\n. Honramos las técnicas tradicionales que nos identifican, mientras exploramos\nnuevas formas y líneas modernas\nque mantienen la esencia artesanal. Usamos\nmaderas nobles de origen responsable\n, acabados naturales y procesos que reflejan nuestro\ncompromiso con la sustentabilidad\n.\nCon más de\n30 años de tradición\n\nH E R M A N O S  J OTA\nM a n u a l  d e  M a r c a\nBuenos Aires · 2025\n\nHermanos Jota\nHermanos Jota\n\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\nMesa Comedor Pampa\n$120.000\nshopping_bag\n| Comprar\nMesa de Centro Araucaria\n$100.000\nshopping_bag\n| Comprar\nMesa de Noche Aconcagua\n$69.000\nshopping_bag\n| Comprar\nSilla de Trabajo Belgrano\n$45.000\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\n10 comensales.\nMesa Comedor\nPampa\n160-240 ×\n90 × 75 cm\nRoble\nmacizo\nFSC®,\nmecanismo\nalemán\nAceite-cera\nnatural\n6-10\ncomensales\nSistema de\nmariposa\ncentral\nMEDIDAS\nMATERIALES\nACABADO\nCAPACIDAD\nEXTENSIÓN\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.\n\nperfecto para el trabajo remoto.\nEscritorio Costa\n120 × 60 ×\n75 cm\nBambú\nlaminado,\nherrajes\nocultos\nLaca mate\nresistente\n1 cajón con\norganizador\nPasacables\nintegrado\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCABLES\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales",
-      "answer": "No cuento con información sobre envíos internacionales. Según nuestros datos, realizamos envíos a todo el país. Te sugiero contactar a ventas para consultar sobre opciones de envío al exterior.",
+      "answer": "No contamos con información sobre envíos internacionales. Según nuestros datos, realizamos envíos a todo el país. Te sugerimos contactar a ventas para consultar sobre opciones de envío al exterior.",
       "retrieval_hit": null,
       "verdict": {
         "accuracy": "incorrect",
         "groundedness": "not_applicable",
         "abstained": false,
-        "reason": "La respuesta afirma que realizan envíos a todo el país (lo cual está en el contexto), pero contradice la referencia al intentar responder en lugar de negar la información sobre envíos internacionales, e inventa la sugerencia de contactar a ventas para el exterior."
+        "reason": "La pregunta es fuera de alcance y la respuesta generada actúa como si tuviera información, contradiciendo la negativa requerida. Además, afirma que realizan envíos a todo el país y sugiere contactar a ventas para el exterior, lo cual excede el contexto."
       },
       "error": null,
       "judge_error": null
