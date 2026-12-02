@@ -1,0 +1,2047 @@
+{
+  "run": {
+    "started_at": "2026-12-02T22:15:09.715784+00:00",
+    "finished_at": "2026-12-02T22:18:52.582597+00:00",
+    "duration_s": 222.867,
+    "git": {
+      "commit": "2648c215e2c73d2df2dd7310b7fd6cfb465dfbac",
+      "dirty": true
+    },
+    "index_sha256": {
+      "index.faiss": "a35ca84eecf961b7868b8dbf37017b245d56104c54826268db2f0d88d0b8b856",
+      "index.pkl": "2b3e723cd7abd8615790629e34fa681cf2c3378827b46b4eb1afbc1a5a604fd8"
+    },
+    "golden_set": {
+      "version": "1.0",
+      "frozen_at": "2026-12-02",
+      "sha256": "e279e441ea479ef7e337ef6d33cee0690cb530da8089606c8439fac401ed25ee"
+    },
+    "generator": {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "temperature": 0.1
+    },
+    "judge": {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "temperature": 0.0
+    },
+    "versions": {
+      "langchain": "0.3.30",
+      "langchain-core": "0.3.86",
+      "langchain-groq": "0.3.8",
+      "langchain-google-genai": "2.1.12",
+      "faiss-cpu": "1.16.0",
+      "sentence-transformers": "6.3.0",
+      "pydantic": "2.14.4"
+    },
+    "python": "3.13.12",
+    "limit": null,
+    "case": null
+  },
+  "summary": {
+    "retrieval_hit_rate": {
+      "numerator": 20,
+      "denominator": 25,
+      "value": 0.8
+    },
+    "accuracy": {
+      "numerator": 21,
+      "denominator": 25,
+      "value": 0.84
+    },
+    "groundedness": {
+      "numerator": 24,
+      "denominator": 25,
+      "value": 0.96
+    },
+    "hallucination_rate": {
+      "numerator": 1,
+      "denominator": 25,
+      "value": 0.04
+    },
+    "abstention_accuracy": {
+      "numerator": 4,
+      "denominator": 5,
+      "value": 0.8
+    },
+    "partial": {
+      "accuracy": 1,
+      "groundedness": 0
+    },
+    "judge_errors": 0,
+    "generation_errors": 0,
+    "counts": {
+      "answerable": 25,
+      "out_of_scope": 5,
+      "total": 30,
+      "accuracy": {
+        "correct": 21,
+        "partial": 1,
+        "incorrect": 3
+      },
+      "groundedness": {
+        "supported": 24,
+        "partial": 0,
+        "unsupported": 1
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "CAT-01",
+      "category": "material",
+      "answerable": true,
+      "question": "¿Con qué tela está tapizada la Butaca Mendoza?",
+      "reference_answer": "Está tapizada en bouclé Dusty Rose.",
+      "expected_sources": [
+        {
+          "source": "catalogo.pdf",
+          "page": 5
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 5
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 1
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 1
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 13
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        }
+      ],
+      "context": "ambiente contemporáneo.\nButaca Mendoza\n80 × 75 ×\n85 cm\nGuatambú\nmacizo,\ntela\nbouclé\nCera\nvegetal,\ntapizado\npremium\nRepelente\nal agua y\nmanchas\nEspuma\nalta\ndensidad\nMEDIDAS\nMATERIALES\nACABADO\nTAPIZADO\nCONFORT\n\nH E R M A N O S  J OTA\nM a n u a l  d e  M a r c a\nBuenos Aires · 2025\n\nHermanos Jota\nHermanos Jota\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nCálida pero no empalagosa — Transmitimos cercanía sin caer en lo artificial\nConocedora pero no pretenciosa — Compartimos nuestra experiencia con\nhumildad\nNostálgica pero no anclada en el pasado — Honramos la tradición mientras\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\n\nuna parte esencial de la vida cotidiana\n. Desde nuestros comienzos, hemos trabajado para\nredescubrir el arte de la carpintería\n, creando piezas que\ntrascienden su función\ny transmiten calidez, historia y carácter.\nCada diseño surge del\nencuentro entre herencia e innovación\n. Honramos las técnicas tradicionales que nos identifican, mientras exploramos\nnuevas formas y líneas modernas\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.\n\nperfecto para el trabajo remoto.\nEscritorio Costa\n120 × 60 ×\n75 cm\nBambú\nlaminado,\nherrajes\nocultos\nLaca mate\nresistente\n1 cajón con\norganizador\nPasacables\nintegrado\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCABLES\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA",
+      "answer": "La Butaca Mendoza está tapizada en tela bouclé.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "partial",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta menciona correctamente que está tapizada en tela bouclé, lo cual está en el contexto, pero omite el color específico ('Dusty Rose') indicado en la referencia."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "CAT-02",
+      "category": "material",
+      "answerable": true,
+      "question": "¿Con qué material están rellenos los cojines del Sofá Patagonia?",
+      "reference_answer": "Con espuma de alta resiliencia (HR) y plumón reciclado.",
+      "expected_sources": [
+        {
+          "source": "catalogo.pdf",
+          "page": 10
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 10
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 9
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 11
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 7
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 13
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        }
+      ],
+      "context": "Sofá Patagonia\n220 × 90\n× 80 cm\nMadera de\neucalipto\ncertificada\nFSC®\nLino 100%\nnatural\npremium\nEspuma\nHR +\nplumón\nreciclado\nMateriales\n100%\nreciclables\nMEDIDAS\nESTRUCTURA\nTAPIZADO\nRELLENO\nSOSTENIBILIDAD\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.\n\nVARIANTES DE COLOR\nPrimario\nSiena Tostado (#A0522D) sobre fondos claros\nInvertido\nAlabastro Cálido (#F5E6D3) sobre fondos oscuros\nMonocromático\nNegro o blanco solo cuando el color no está disponible\nUSOS INCORRECTOS\n❌ No estirar o distorsionar las proporciones\n❌ No colocar sobre fondos complejos o fotografías\n❌ No cambiar los colores establecidos\n❌ No agregar efectos (sombras, degradados, bordes)\n\nCOMPROMISO DE LONGEVIDAD\nPROGRAMA \"HERENCIA VIVA\"\nGarantía extendida: 10 años en estructura, 5 años en acabados\nServicio de restauración: Recuperamos y renovamos piezas antiguas\nTaller de cuidados: Capacitación gratuita para clientes\nRecompra garantizada: Hasta 40% del valor en piezas bien cuidadas\nCertificado de trazabilidad: Origen de cada material utilizado\n\nMesa de centro con sobre\ncircular de mármol Patagonia y\nbase de tres patas en madera de\nnogal. Su diseño minimalista se\nconvierte en el punto focal\nperfecto para cualquier sala de\nestar contemporánea,\ncombinando la frialdad del\nmármol con la calidez de la\nmadera.\nMesa de Centro\nAraucaria\n90 × 90 ×\n45 cm\nSobre de\nmármol\nPatagonia,\npatas de\nnogal\nMármol\npulido,\naceite\nnatural en\nmadera\n42 kg\n25 kg\n\nEscritorio compacto con cajón\norganizado y tapa pasacables\nintegrada en bambú laminado. Ideal\npara espacios de trabajo en casa,\ncombina funcionalidad moderna con\nestética minimalista y sostenible,\nperfecto para el trabajo remoto.\nEscritorio Costa\n120 × 60 ×\n75 cm\nBambú\nlaminado,\nherrajes\nocultos\nLaca mate\nresistente\n1 cajón con\norganizador\nPasacables\nintegrado\nMEDIDAS\nMATERIALES\nACABADO\n\nuna parte esencial de la vida cotidiana\n. Desde nuestros comienzos, hemos trabajado para\nredescubrir el arte de la carpintería\n, creando piezas que\ntrascienden su función\ny transmiten calidez, historia y carácter.\nCada diseño surge del\nencuentro entre herencia e innovación\n. Honramos las técnicas tradicionales que nos identifican, mientras exploramos\nnuevas formas y líneas modernas\n\nCamas y dormitorios\nSillas, Sillones, Sofás y Butacas\nEstanterías\nCertificado\nPosee certificación\nGarantía\nPosee garantía\nPrecio\nHasta $107.600\n$107.600 a $161.400\nMás de $161.400\nLimpiar filtros\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag",
+      "answer": "Los cojines del Sofá Patagonia están rellenos con espuma HR y plumón reciclado.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta contiene exactamente los hechos correctos indicados en la referencia y el contexto. Todas las afirmaciones están respaldadas por el texto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "CAT-03",
+      "category": "material",
+      "answerable": true,
+      "question": "¿Qué tipo de cuero recubre el Sillón Copacabana?",
+      "reference_answer": "Cuero cognac curtido vegetal, con acabado anilina premium.",
+      "expected_sources": [
+        {
+          "source": "catalogo.pdf",
+          "page": 6
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 9
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        }
+      ],
+      "context": "Sillón lounge en cuero cognac\ncon base giratoria en acero\nBurnt Sienna. Inspirado en la\nestética brasilera moderna de\nlos 60, combina comodidad\nexcepcional con un diseño\nicónico que trasciende\ntendencias y épocas.\nSillón\nCopacabana\n90 × 85 ×\n95 cm\nCuero\ncurtido\nvegetal,\nacero\npintado\nCuero\nanilina\npremium\n360°\nsilenciosa\ny suave\n10 años\nen\nestructura\nMEDIDAS\nMATERIALES\nACABADO\nROTACIÓN\nGARANTÍA\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\n$45.000\nshopping_bag\n| Comprar\nSillas Córdoba\n$200.000\nshopping_bag\n| Comprar\nSillón Copacabana\n$400.000\nshopping_bag\n| Comprar\nSofá Patagonia\n$150.000\nshopping_bag\n| Comprar\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\n\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\n\nCama plataforma con cabecero\nflotante tapizado en lino natural y\nestructura de madera maciza. Su\ndiseño minimalista y sofisticado crea\nun ambiente de serenidad y\nelegancia, perfecto para dormitorios\ncontemporáneos que buscan paz y\nsimplicidad.\nCama Neuquén\n160 × 200\n× 90 cm\nRoble\nmacizo\nFSC®,\ntapizado\nlino\nAceite\nnatural,\ntapizado\npremium\nCompatible\ncon\ncolchón\n160×200\nCabecero\nflotante\nacolchado\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n120px de ancho mínimo\nHERMANOS JOTA\nUSO DEL LOGO",
+      "answer": "El Sillón Copacabana está recubierto con cuero curtido vegetal y cuero anilina premium.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta contiene los hechos centrales de la referencia y se encuentra completamente respaldada por el contexto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "CAT-04",
+      "category": "catalogo",
+      "answerable": true,
+      "question": "¿Cuáles son las medidas del Aparador Uspallata?",
+      "reference_answer": "Mide 180 × 45 × 75 cm.",
+      "expected_sources": [
+        {
+          "source": "catalogo.pdf",
+          "page": 3
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 1
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        }
+      ],
+      "context": "Índice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\n\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCARACTERÍSTICAS\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nH E R M A N O S  J OTA\nM a n u a l  d e  M a r c a\nBuenos Aires · 2025\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nELEGÍ EL TUYO\nDiseños a TU medida\nCONSULTAR COTIZACIÓN\n❮\n❯\nBest Sellers\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\nMesa Comedor Pampa\n$120.000\nshopping_bag\n| Comprar\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nPiezas que hacen de tus tareas diarias un placer\nMuebles que abrazan tu hogar\nDiseños que acompañan tu descanso\nEnvíos a todo el país\n\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\nHablamos a nuestra audiencia como asesores de confianza y compañeros entusiastas del diseño\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.",
+      "answer": "No cuento con la información de las medidas del Aparador Uspallata en los datos disponibles. Te sugiero contactar a nuestro equipo de ventas para obtener esa información precisa.",
+      "retrieval_hit": false,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": true,
+        "reason": "La respuesta se abstiene correctamente ya que el contexto no contiene las medidas del Aparador Uspallata. No inventa información y cumple con los criterios de evaluación."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "CAT-05",
+      "category": "catalogo",
+      "answerable": true,
+      "question": "¿Qué almacenamiento tiene la Mesa de Noche Aconcagua?",
+      "reference_answer": "Tiene un cajón con cierre suave y una repisa inferior.",
+      "expected_sources": [
+        {
+          "source": "catalogo.pdf",
+          "page": 8
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 7
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 9
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 6
+        }
+      ],
+      "context": "Índice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\nherencia e innovación, donde la calidez del optimismo de los años 60 se encuentra con\nla conciencia de la sustentabilidad del 2025. Cada pieza cuenta una historia de artesanía\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\n\nMesa de centro con sobre\ncircular de mármol Patagonia y\nbase de tres patas en madera de\nnogal. Su diseño minimalista se\nconvierte en el punto focal\nperfecto para cualquier sala de\nestar contemporánea,\ncombinando la frialdad del\nmármol con la calidez de la\nmadera.\nMesa de Centro\nAraucaria\n90 × 90 ×\n45 cm\nSobre de\nmármol\nPatagonia,\npatas de\nnogal\nMármol\npulido,\naceite\nnatural en\nmadera\n42 kg\n25 kg\n\nVARIANTES DE COLOR\nPrimario\nSiena Tostado (#A0522D) sobre fondos claros\nInvertido\nAlabastro Cálido (#F5E6D3) sobre fondos oscuros\nMonocromático\nNegro o blanco solo cuando el color no está disponible\nUSOS INCORRECTOS\n❌ No estirar o distorsionar las proporciones\n❌ No colocar sobre fondos complejos o fotografías\n❌ No cambiar los colores establecidos\n❌ No agregar efectos (sombras, degradados, bordes)\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n120px de ancho mínimo\nHERMANOS JOTA\nUSO DEL LOGO\n\nCálida pero no empalagosa — Transmitimos cercanía sin caer en lo artificial\nConocedora pero no pretenciosa — Compartimos nuestra experiencia con\nhumildad\nNostálgica pero no anclada en el pasado — Honramos la tradición mientras\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\n\nSillón lounge en cuero cognac\ncon base giratoria en acero\nBurnt Sienna. Inspirado en la\nestética brasilera moderna de\nlos 60, combina comodidad\nexcepcional con un diseño\nicónico que trasciende\ntendencias y épocas.\nSillón\nCopacabana\n90 × 85 ×\n95 cm\nCuero\ncurtido\nvegetal,\nacero\npintado\nCuero\nanilina\npremium\n360°\nsilenciosa\ny suave\n10 años\nen\nestructura\nMEDIDAS\nMATERIALES\nACABADO\nROTACIÓN\nGARANTÍA",
+      "answer": "La Mesa de Noche Aconcagua cuenta con un cajón con cierre suave y una repisa inferior, ofreciendo almacenamiento discreto y elegante para tus objetos personales.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta contiene exactamente los hechos centrales de la referencia y todas sus afirmaciones están respaldadas por el contexto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "CAT-06",
+      "category": "catalogo",
+      "answerable": true,
+      "question": "¿Cuánto pesa la Mesa de Centro Araucaria?",
+      "reference_answer": "Pesa 42 kg.",
+      "expected_sources": [
+        {
+          "source": "catalogo.pdf",
+          "page": 7
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 7
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 12
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 9
+        }
+      ],
+      "context": "Mesa de centro con sobre\ncircular de mármol Patagonia y\nbase de tres patas en madera de\nnogal. Su diseño minimalista se\nconvierte en el punto focal\nperfecto para cualquier sala de\nestar contemporánea,\ncombinando la frialdad del\nmármol con la calidez de la\nmadera.\nMesa de Centro\nAraucaria\n90 × 90 ×\n45 cm\nSobre de\nmármol\nPatagonia,\npatas de\nnogal\nMármol\npulido,\naceite\nnatural en\nmadera\n42 kg\n25 kg\n\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\n\nESENCIA DE MARCA\nDECLARACIÓN DE SENTIMIENTO CENTRAL\nHermanos Jota es el redescubrimiento de un arte olvidado: crear muebles que no solo\nsirven una función, sino que alimentan el alma. Existimos en la intersección entre\nherencia e innovación, donde la calidez del optimismo de los años 60 se encuentra con\nla conciencia de la sustentabilidad del 2025. Cada pieza cuenta una historia de artesanía\n\nMesa Comedor Pampa\n$120.000\nshopping_bag\n| Comprar\nMesa de Centro Araucaria\n$100.000\nshopping_bag\n| Comprar\nMesa de Noche Aconcagua\n$69.000\nshopping_bag\n| Comprar\nSilla de Trabajo Belgrano\n$45.000\nshopping_bag\n| Comprar\nSillas Córdoba\n$200.000\nshopping_bag\n| Comprar\nSillón Copacabana\n$400.000\nshopping_bag\n| Comprar\nSofá Patagonia\n$150.000\nshopping_bag\n| Comprar\n\nCONTACTO Y CRÉDITOS\nSHOWROOM Y TALLER\nHermanos Jota — Casa Taller\nAv. San Juan 2847\nC1232AAB — Barrio de San Cristóbal\nCiudad Autónoma de Buenos Aires\nArgentina\nHorarios:\nLunes a Viernes: 10:00 - 19:00\nSábados: 10:00 - 14:00\nCONTACTO DIGITAL\nSitio web\nwww.hermanosjota.com.ar\nEmail general\ninfo@hermanosjota.com.ar\nVentas\nventas@hermanosjota.com.ar\nInstagram\n@hermanosjota_ba\nWhatsApp\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nCama plataforma con cabecero\nflotante tapizado en lino natural y\nestructura de madera maciza. Su\ndiseño minimalista y sofisticado crea\nun ambiente de serenidad y\nelegancia, perfecto para dormitorios\ncontemporáneos que buscan paz y\nsimplicidad.\nCama Neuquén\n160 × 200\n× 90 cm\nRoble\nmacizo\nFSC®,\ntapizado\nlino\nAceite\nnatural,\ntapizado\npremium\nCompatible\ncon\ncolchón\n160×200\nCabecero\nflotante\nacolchado",
+      "answer": "La Mesa de Centro Araucaria tiene un peso de 42 kg.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta indica correctamente que la Mesa de Centro Araucaria pesa 42 kg, información respaldada fielmente por el contexto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "CAT-07",
+      "category": "catalogo",
+      "answerable": true,
+      "question": "¿Para cuántos comensales es la Mesa Comedor Pampa?",
+      "reference_answer": "De 6 a 10 comensales.",
+      "expected_sources": [
+        {
+          "source": "catalogo.pdf",
+          "page": 11
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 1
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 11
+        }
+      ],
+      "context": "Índice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\nHermanos Jota\nHermanos Jota\n\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\nHablamos a nuestra audiencia como asesores de confianza y compañeros entusiastas del diseño\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\n\nELEGÍ EL TUYO\nDiseños a TU medida\nCONSULTAR COTIZACIÓN\n❮\n❯\nBest Sellers\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\nMesa Comedor Pampa\n$120.000\nshopping_bag\n| Comprar\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nPiezas que hacen de tus tareas diarias un placer\nMuebles que abrazan tu hogar\nDiseños que acompañan tu descanso\nEnvíos a todo el país\n\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n120px de ancho mínimo\nHERMANOS JOTA\nUSO DEL LOGO\n\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\n10 comensales.\nMesa Comedor\nPampa\n160-240 ×\n90 × 75 cm\nRoble\nmacizo\nFSC®,\nmecanismo\nalemán\nAceite-cera\nnatural\n6-10\ncomensales\nSistema de\nmariposa\ncentral\nMEDIDAS\nMATERIALES\nACABADO\nCAPACIDAD\nEXTENSIÓN",
+      "answer": "La Mesa Comedor Pampa tiene una capacidad para 6 a 10 comensales.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta generada coincide con la referencia y está completamente respaldada por el contexto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "CAT-08",
+      "category": "catalogo",
+      "answerable": true,
+      "question": "¿Qué certificación tiene la Silla de Trabajo Belgrano?",
+      "reference_answer": "Cuenta con certificación de ergonomía europea EN 1335.",
+      "expected_sources": [
+        {
+          "source": "catalogo.pdf",
+          "page": 14
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 11
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 12
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 13
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        }
+      ],
+      "context": "bello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\nEJEMPLOS DE VOZ\nEn lugar de: \"Nuestros muebles son de la más alta calidad\"\nDecimos: \"Cada pieza cuenta la historia de manos expertas y materiales nobles\"\nHERMANOS JOTA\nPERSONALIDAD Y VOZ\nHermanos Jota — Manual de Marca — © 2025\n\nCOMPROMISO DE LONGEVIDAD\nPROGRAMA \"HERENCIA VIVA\"\nGarantía extendida: 10 años en estructura, 5 años en acabados\nServicio de restauración: Recuperamos y renovamos piezas antiguas\nTaller de cuidados: Capacitación gratuita para clientes\nRecompra garantizada: Hasta 40% del valor en piezas bien cuidadas\nCertificado de trazabilidad: Origen de cada material utilizado\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\n\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\nMesa Comedor Pampa\n$120.000\nshopping_bag\n| Comprar\nMesa de Centro Araucaria\n$100.000\nshopping_bag\n| Comprar\nMesa de Noche Aconcagua\n$69.000\nshopping_bag\n| Comprar\nSilla de Trabajo Belgrano\n$45.000\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nSet de cuatro sillas apilables en\ncontrachapado moldeado de nogal\ny estructura tubular pintada en\nSage Green. Su diseño ergonómico\ny materiales de calidad garantizan\ncomodidad y durabilidad en el uso\ndiario, perfectas para comedores\ncontemporáneos.\nSillas Córdoba\n45 × 52 × 80\ncm (cada una)\nContrachapado\nnogal, tubo de\nacero\nLaca mate,\npintura epoxi\nHasta 6 sillas\nSet de 4 sillas\nMEDIDAS\nMATERIALES\n\nherencia e innovación, donde la calidez del optimismo de los años 60 se encuentra con\nla conciencia de la sustentabilidad del 2025. Cada pieza cuenta una historia de artesanía\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\n\nCada diseño surge del\nencuentro entre herencia e innovación\n. Honramos las técnicas tradicionales que nos identifican, mientras exploramos\nnuevas formas y líneas modernas\nque mantienen la esencia artesanal. Usamos\nmaderas nobles de origen responsable\n, acabados naturales y procesos que reflejan nuestro\ncompromiso con la sustentabilidad\n.\nCon más de\n30 años de tradición\n\nperfecto para el trabajo remoto.\nEscritorio Costa\n120 × 60 ×\n75 cm\nBambú\nlaminado,\nherrajes\nocultos\nLaca mate\nresistente\n1 cajón con\norganizador\nPasacables\nintegrado\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCABLES\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.",
+      "answer": "No cuento con información sobre certificaciones específicas para la Silla de Trabajo Belgrano en los datos disponibles. Te sugiero contactar a nuestro equipo de ventas para obtener detalles técnicos precisos sobre este modelo.",
+      "retrieval_hit": false,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": true,
+        "reason": "La respuesta se abstiene correctamente ya que el contexto no contiene información sobre la certificación de la Silla de Trabajo Belgrano."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "CAT-09",
+      "category": "catalogo",
+      "answerable": true,
+      "question": "¿Cuántas sillas incluye el set Sillas Córdoba?",
+      "reference_answer": "Incluye un set de cuatro sillas apilables.",
+      "expected_sources": [
+        {
+          "source": "catalogo.pdf",
+          "page": 12
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 12
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 1
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 11
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 10
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 9
+        }
+      ],
+      "context": "contemporáneos.\nSillas Córdoba\n45 × 52 × 80\ncm (cada una)\nContrachapado\nnogal, tubo de\nacero\nLaca mate,\npintura epoxi\nHasta 6 sillas\nSet de 4 sillas\nMEDIDAS\nMATERIALES\nACABADO\nAPILABLES\nINCLUYE\n\nHermanos Jota\nHermanos Jota\n\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\n\n$45.000\nshopping_bag\n| Comprar\nSillas Córdoba\n$200.000\nshopping_bag\n| Comprar\nSillón Copacabana\n$400.000\nshopping_bag\n| Comprar\nSofá Patagonia\n$150.000\nshopping_bag\n| Comprar\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nCOMPROMISO DE LONGEVIDAD\nPROGRAMA \"HERENCIA VIVA\"\nGarantía extendida: 10 años en estructura, 5 años en acabados\nServicio de restauración: Recuperamos y renovamos piezas antiguas\nTaller de cuidados: Capacitación gratuita para clientes\nRecompra garantizada: Hasta 40% del valor en piezas bien cuidadas\nCertificado de trazabilidad: Origen de cada material utilizado\n\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n120px de ancho mínimo\nHERMANOS JOTA\nUSO DEL LOGO\n\nSUSTENTABILIDAD Y MATERIALES\nNuestro compromiso con el medio ambiente y las futuras generaciones guía cada\ndecisión en nuestro proceso creativo y productivo.\nPRINCIPIOS DE ABASTECIMIENTO\nMadera certificada FSC de bosques responsables argentinos\nPrioridad a maderas nativas: algarrobo, quebracho, caldén\nSolo acabados y adhesivos de bajo COV\nProveedores locales dentro del Gran Buenos Aires\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\nVARIANTES DE COLOR\nPrimario\nSiena Tostado (#A0522D) sobre fondos claros\nInvertido\nAlabastro Cálido (#F5E6D3) sobre fondos oscuros\nMonocromático\nNegro o blanco solo cuando el color no está disponible\nUSOS INCORRECTOS\n❌ No estirar o distorsionar las proporciones\n❌ No colocar sobre fondos complejos o fotografías\n❌ No cambiar los colores establecidos\n❌ No agregar efectos (sombras, degradados, bordes)",
+      "answer": "El set de Sillas Córdoba incluye 4 sillas.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta generada indica correctamente que el set incluye 4 sillas, lo cual coincide con la referencia y está respaldado por el contexto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "MAR-01",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Cómo describe el manual la esencia de Hermanos Jota?",
+      "reference_answer": "Es el redescubrimiento de un arte olvidado: crear muebles que alimentan el alma, en la intersección entre herencia e innovación.",
+      "expected_sources": [
+        {
+          "source": "manual-de-marca.pdf",
+          "page": 3
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 13
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 11
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 1
+        }
+      ],
+      "context": "desarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\nHermanos Jota — Manual de Marca — © 2025\n\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\nHablamos a nuestra audiencia como asesores de confianza y compañeros entusiastas del diseño\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\n\nCRÉDITOS DEL MANUAL\nDirección Creativa: Estudio Hermanos\nDiseño: María Fernanda López\nFotografía: Santiago Ciuffo\nRedacción: Carolina Mendez\nTipografía: Inter por Rasmus Andersson\n© 2025 Hermanos Jota. Todos los derechos reservados.\nEste manual es propiedad de Hermanos Jota Muebles.\nHermanos Jota — Manual de Marca — © 2025\n\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\nEJEMPLOS DE VOZ\nEn lugar de: \"Nuestros muebles son de la más alta calidad\"\nDecimos: \"Cada pieza cuenta la historia de manos expertas y materiales nobles\"\nHERMANOS JOTA\nPERSONALIDAD Y VOZ\nHermanos Jota — Manual de Marca — © 2025\n\nHermanos Jota\nestá pensada para\nenvejecer con gracia\n, convertirse en parte de tu historia y ofrecerte un\nlegado que trasciende generaciones\n.\nVideo Institucional - Hermanos Jota\nTu navegador no soporta el elemento video.\nHaga una pregunta\nNombre:\n*\nEmail:\n*\nMensaje:\n*\n0/10 caracteres mínimo | 500 restantes\nContinuar\nContacto Digital\nEmail general\ninfo@hermanosjota.com.ar\nVentas\n\nCOMPROMISO DE LONGEVIDAD\nPROGRAMA \"HERENCIA VIVA\"\nGarantía extendida: 10 años en estructura, 5 años en acabados\nServicio de restauración: Recuperamos y renovamos piezas antiguas\nTaller de cuidados: Capacitación gratuita para clientes\nRecompra garantizada: Hasta 40% del valor en piezas bien cuidadas\nCertificado de trazabilidad: Origen de cada material utilizado\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\nHermanos Jota\nHermanos Jota\nINICIO\nPRODUCTOS\nCONTACTO\ndark_mode\naccount_circle\nshopping_bag\n0\nCarrito\n×\nEl carrito está vacío\nNuestra Historia\nEn\nHermanos Jota\ncreemos que un mueble no es solo un objeto, sino\nuna parte esencial de la vida cotidiana\n. Desde nuestros comienzos, hemos trabajado para\nredescubrir el arte de la carpintería\n, creando piezas que\ntrascienden su función\n\nHermanos Jota\nHermanos Jota",
+      "answer": "La esencia de Hermanos Jota se define por piezas de diseño atemporal que envejecen con gracia, desarrollando carácter mientras mantienen su belleza esencial. No se trata solo de mobiliario, sino de una filosofía de vida donde cada pieza cuenta la historia de manos expertas y materiales nobles, convirtiéndose en parte de tu historia y ofreciendo un legado que trasciende generaciones.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta generada capta correctamente la esencia descrita en el contexto recuperado y no contradice la referencia. Todas las afirmaciones se encuentran respaldadas por el texto provisto."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "MAR-02",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Cómo es la voz de la marca según el manual?",
+      "reference_answer": "Cálida pero no empalagosa, conocedora pero no pretenciosa, nostálgica pero no anclada en el pasado, sofisticada pero accesible y apasionada pero no sermoneadora.",
+      "expected_sources": [
+        {
+          "source": "manual-de-marca.pdf",
+          "page": 4
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 11
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 4
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        }
+      ],
+      "context": "desarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\nHermanos Jota — Manual de Marca — © 2025\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\n\nherencia e innovación, donde la calidez del optimismo de los años 60 se encuentra con\nla conciencia de la sustentabilidad del 2025. Cada pieza cuenta una historia de artesanía\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nCOMPROMISO DE LONGEVIDAD\nPROGRAMA \"HERENCIA VIVA\"\nGarantía extendida: 10 años en estructura, 5 años en acabados\nServicio de restauración: Recuperamos y renovamos piezas antiguas\nTaller de cuidados: Capacitación gratuita para clientes\nRecompra garantizada: Hasta 40% del valor en piezas bien cuidadas\nCertificado de trazabilidad: Origen de cada material utilizado\n\nSistema modular de estantes\nabierto que combina estructura\nde acero Sage Green y repisas\nen roble claro. Perfecta para\ncolecciones y objetos de\ndiseño, su diseño versátil se\nadapta a cualquier espacio\ncontemporáneo con elegancia\nfuncional.\nBiblioteca\nRecoleta\n100 × 35\n× 200 cm\nEstructura\nde acero,\nestantes\nde roble\nLaca\nmate\necológica\n45 kg por\nestante\n5\nestantes\najustables\nMEDIDAS\nMATERIALES\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.",
+      "answer": "El contexto proporcionado no incluye una sección específica que defina la \"voz de la marca\" con directrices de tono o estilo de comunicación. Sin embargo, el manual describe la esencia de la marca como una fusión de herencia e innovación, donde la calidez del optimismo de los años 60 se encuentra con la conciencia de sustentabilidad del 2025. Cada pieza cuenta una historia de artesanía que honra el pasado mientras abraza el futuro, transmitiendo una sensación de calidez, nostalgia y una filosofía de vida más allá del simple mobiliario.",
+      "retrieval_hit": false,
+      "verdict": {
+        "accuracy": "incorrect",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta intenta responder con información parcial del contexto pero omite por completo el hecho central solicitado sobre la voz de la marca, ya que no se encuentra en el texto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "MAR-03",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Qué código HEX tiene el color Verde Salvia?",
+      "reference_answer": "El código HEX del Verde Salvia es #87A96B.",
+      "expected_sources": [
+        {
+          "source": "manual-de-marca.pdf",
+          "page": 5
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 5
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 13
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 1
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 11
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        }
+      ],
+      "context": "PALETA DE COLORES\nNuestra paleta refleja la calidez de la madera natural y la serenidad de los espacios\nque habitamos.\nCOLOR\nNOMBRE\nCÓDIGO\nHEX\nUSO PRINCIPAL\nSiena Tostado\n#A0522D\nColor principal de marca, títulos\nprincipales\nVerde Salvia\n#87A96B\nAcento secundario,\nsustentabilidad\nAlabastro\nCálido\n#F5E6D3\nFondos principales, fotografía\nVara de Oro\n#D4A437\nDetalles premium, acentos\nRosa\nPolvoriento\n\nperfecto para el trabajo remoto.\nEscritorio Costa\n120 × 60 ×\n75 cm\nBambú\nlaminado,\nherrajes\nocultos\nLaca mate\nresistente\n1 cajón con\norganizador\nPasacables\nintegrado\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCABLES\n\nHermanos Jota\nHermanos Jota\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nPERSONALIDAD Y VOZ\nNuestra comunicación refleja la esencia artesanal y la calidez humana que define\ncada pieza que creamos.\nNuestra voz de marca encarna las siguientes características:\nCálida pero no empalagosa — Transmitimos cercanía sin caer en lo artificial\nConocedora pero no pretenciosa — Compartimos nuestra experiencia con\nhumildad\n\nSistema modular de estantes\nabierto que combina estructura\nde acero Sage Green y repisas\nen roble claro. Perfecta para\ncolecciones y objetos de\ndiseño, su diseño versátil se\nadapta a cualquier espacio\ncontemporáneo con elegancia\nfuncional.\nBiblioteca\nRecoleta\n100 × 35\n× 200 cm\nEstructura\nde acero,\nestantes\nde roble\nLaca\nmate\necológica\n45 kg por\nestante\n5\nestantes\najustables\nMEDIDAS\nMATERIALES\n\nCOMPROMISO DE LONGEVIDAD\nPROGRAMA \"HERENCIA VIVA\"\nGarantía extendida: 10 años en estructura, 5 años en acabados\nServicio de restauración: Recuperamos y renovamos piezas antiguas\nTaller de cuidados: Capacitación gratuita para clientes\nRecompra garantizada: Hasta 40% del valor en piezas bien cuidadas\nCertificado de trazabilidad: Origen de cada material utilizado\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.",
+      "answer": "El código HEX del color Verde Salvia es #87A96B.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta coincide exactamente con la referencia y está completamente respaldada por el contexto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "MAR-04",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Qué tipografía usa la marca para los títulos editoriales?",
+      "reference_answer": "Playfair Display, con Georgia como alternativa.",
+      "expected_sources": [
+        {
+          "source": "manual-de-marca.pdf",
+          "page": 6
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 1
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        }
+      ],
+      "context": "Pesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nuna parte esencial de la vida cotidiana\n. Desde nuestros comienzos, hemos trabajado para\nredescubrir el arte de la carpintería\n, creando piezas que\ntrascienden su función\ny transmiten calidez, historia y carácter.\nCada diseño surge del\nencuentro entre herencia e innovación\n. Honramos las técnicas tradicionales que nos identifican, mientras exploramos\nnuevas formas y líneas modernas\n\nH E R M A N O S  J OTA\nM a n u a l  d e  M a r c a\nBuenos Aires · 2025\n\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\nHermanos Jota — Manual de Marca — © 2025\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCARACTERÍSTICAS\n\nTIPOGRAFÍA\nLa tipografía combina la elegancia clásica con la funcionalidad moderna, reflejando\nnuestra filosofía de diseño.\nTIPOGRAFÍA PRIMARIA\nInter / Sans-Serif del Sistema\nUsada para: Texto del cuerpo, elementos de UI, aplicaciones digitales\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n120px de ancho mínimo\nHERMANOS JOTA\nUSO DEL LOGO\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido",
+      "answer": "Para los títulos editoriales, la marca utiliza la tipografía secundaria Playfair Display o Georgia.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta menciona correctamente Playfair Display o Georgia para los títulos editoriales, lo cual coincide con la referencia y está respaldado por el contexto."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "MAR-05",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Cuál es el tamaño mínimo del logo para impresión?",
+      "reference_answer": "25 mm de ancho mínimo.",
+      "expected_sources": [
+        {
+          "source": "manual-de-marca.pdf",
+          "page": 8
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 9
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 11
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 9
+        }
+      ],
+      "context": "Este espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n120px de ancho mínimo\nHERMANOS JOTA\nUSO DEL LOGO\n\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\n❌ No estirar o distorsionar las proporciones\n❌ No colocar sobre fondos complejos o fotografías\n❌ No cambiar los colores establecidos\n❌ No agregar efectos (sombras, degradados, bordes)\n❌ No recrear o modificar los elementos del logo\nHermanos Jota — Manual de Marca — © 2025\n\nELEGÍ EL TUYO\nDiseños a TU medida\nCONSULTAR COTIZACIÓN\n❮\n❯\nBest Sellers\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\nMesa Comedor Pampa\n$120.000\nshopping_bag\n| Comprar\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nPiezas que hacen de tus tareas diarias un placer\nMuebles que abrazan tu hogar\nDiseños que acompañan tu descanso\nEnvíos a todo el país\n\nCOMPROMISO DE LONGEVIDAD\nPROGRAMA \"HERENCIA VIVA\"\nGarantía extendida: 10 años en estructura, 5 años en acabados\nServicio de restauración: Recuperamos y renovamos piezas antiguas\nTaller de cuidados: Capacitación gratuita para clientes\nRecompra garantizada: Hasta 40% del valor en piezas bien cuidadas\nCertificado de trazabilidad: Origen de cada material utilizado\n\nsimplicidad.\nCama Neuquén\n160 × 200\n× 90 cm\nRoble\nmacizo\nFSC®,\ntapizado\nlino\nAceite\nnatural,\ntapizado\npremium\nCompatible\ncon\ncolchón\n160×200\nCabecero\nflotante\nacolchado\nMEDIDAS\nMATERIALES\nACABADO\nCOLCHÓN\nCARACTERÍSTICAS",
+      "answer": "El tamaño mínimo del logo para impresión es de 25 mm de ancho.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta indica correctamente que el tamaño mínimo para impresión es 25 mm de ancho, lo cual coincide con la referencia y está respaldado por el contexto."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "MAR-06",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Qué porcentaje mínimo de materiales recuperados o reciclados exige la marca?",
+      "reference_answer": "Un 30% mínimo de materiales recuperados o reciclados.",
+      "expected_sources": [
+        {
+          "source": "manual-de-marca.pdf",
+          "page": 10
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 14
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 11
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 13
+        }
+      ],
+      "context": "Proveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.\n\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nespacios de coworking.\nSilla de Trabajo\nBelgrano\n60 × 60 ×\n90-100\ncm\nMalla\ntécnica,\ntejido\nreciclado\nBase\ncromada,\ntapizado\npremium\nAltura +\ninclinación\nrespaldo\nErgonomía\neuropea\nEN 1335\nMEDIDAS\nMATERIALES\nACABADO\nREGULACIÓN\nCERTIFICACIÓN\n\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nPiezas que hacen de tus tareas diarias un placer\nMuebles que abrazan tu hogar\nDiseños que acompañan tu descanso\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nSistema modular de estantes\nabierto que combina estructura\nde acero Sage Green y repisas\nen roble claro. Perfecta para\ncolecciones y objetos de\ndiseño, su diseño versátil se\nadapta a cualquier espacio\ncontemporáneo con elegancia\nfuncional.\nBiblioteca\nRecoleta\n100 × 35\n× 200 cm\nEstructura\nde acero,\nestantes\nde roble\nLaca\nmate\necológica\n45 kg por\nestante\n5\nestantes\najustables\nMEDIDAS\nMATERIALES\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\nMesa extensible de roble macizo\ncon tablero biselado y sistema\nde apertura suave. Su diseño\nrobusto y elegante se adapta\nperfectamente a reuniones\níntimas o grandes celebraciones\nfamiliares, extendiéndose de 6 a\n10 comensales.\nMesa Comedor\nPampa\n160-240 ×\n90 × 75 cm\nRoble\nmacizo\nFSC®,\nmecanismo\nalemán\nAceite-cera\nnatural\n6-10\ncomensales\nSistema de\nmariposa\ncentral\nMEDIDAS\nMATERIALES\nACABADO\n\nEscritorio compacto con cajón\norganizado y tapa pasacables\nintegrada en bambú laminado. Ideal\npara espacios de trabajo en casa,\ncombina funcionalidad moderna con\nestética minimalista y sostenible,\nperfecto para el trabajo remoto.\nEscritorio Costa\n120 × 60 ×\n75 cm\nBambú\nlaminado,\nherrajes\nocultos\nLaca mate\nresistente\n1 cajón con\norganizador\nPasacables\nintegrado\nMEDIDAS\nMATERIALES\nACABADO",
+      "answer": "La marca exige un mínimo del 30% de materiales recuperados o reciclados.",
+      "retrieval_hit": false,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta es correcta ya que indica exactamente el porcentaje mínimo requerido de materiales recuperados, y toda la información está respaldada por el contexto."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "MAR-07",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Cuántos años de garantía en estructura ofrece el programa Herencia Viva?",
+      "reference_answer": "La garantía extendida cubre 10 años en estructura.",
+      "expected_sources": [
+        {
+          "source": "manual-de-marca.pdf",
+          "page": 11
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 11
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 1
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        }
+      ],
+      "context": "COMPROMISO DE LONGEVIDAD\nPROGRAMA \"HERENCIA VIVA\"\nGarantía extendida: 10 años en estructura, 5 años en acabados\nServicio de restauración: Recuperamos y renovamos piezas antiguas\nTaller de cuidados: Capacitación gratuita para clientes\nRecompra garantizada: Hasta 40% del valor en piezas bien cuidadas\nCertificado de trazabilidad: Origen de cada material utilizado\n\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nHermanos Jota\nHermanos Jota\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\n\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\nHablamos a nuestra audiencia como asesores de confianza y compañeros entusiastas del diseño\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\nherencia e innovación, donde la calidez del optimismo de los años 60 se encuentra con\nla conciencia de la sustentabilidad del 2025. Cada pieza cuenta una historia de artesanía\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas",
+      "answer": "El programa Herencia Viva ofrece una garantía extendida de 10 años en la estructura de los muebles.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta es totalmente correcta respecto a la referencia al indicar los 10 años de garantía en estructura, y se encuentra respaldada por el contexto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "WEB-01",
+      "category": "producto",
+      "answerable": true,
+      "question": "¿Cuánto cuesta el Escritorio Costa?",
+      "reference_answer": "El Escritorio Costa cuesta $90.000.",
+      "expected_sources": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 13
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 5
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 7
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        }
+      ],
+      "context": "Escritorio compacto con cajón\norganizado y tapa pasacables\nintegrada en bambú laminado. Ideal\npara espacios de trabajo en casa,\ncombina funcionalidad moderna con\nestética minimalista y sostenible,\nperfecto para el trabajo remoto.\nEscritorio Costa\n120 × 60 ×\n75 cm\nBambú\nlaminado,\nherrajes\nocultos\nLaca mate\nresistente\n1 cajón con\norganizador\nPasacables\nintegrado\nMEDIDAS\nMATERIALES\nACABADO\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nPALETA DE COLORES\nNuestra paleta refleja la calidez de la madera natural y la serenidad de los espacios\nque habitamos.\nCOLOR\nNOMBRE\nCÓDIGO\nHEX\nUSO PRINCIPAL\nSiena Tostado\n#A0522D\nColor principal de marca, títulos\nprincipales\nVerde Salvia\n#87A96B\nAcento secundario,\nsustentabilidad\nAlabastro\nCálido\n#F5E6D3\nFondos principales, fotografía\nVara de Oro\n#D4A437\nDetalles premium, acentos\nRosa\nPolvoriento\n\nHermanos Jota\nHermanos Jota\nINICIO\nPRODUCTOS\nCONTACTO\ndark_mode\naccount_circle\nshopping_bag\n0\nCarrito\n×\nEl carrito está vacío\nNuestra Historia\nEn\nHermanos Jota\ncreemos que un mueble no es solo un objeto, sino\nuna parte esencial de la vida cotidiana\n. Desde nuestros comienzos, hemos trabajado para\nredescubrir el arte de la carpintería\n, creando piezas que\ntrascienden su función\n\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\nHablamos a nuestra audiencia como asesores de confianza y compañeros entusiastas del diseño\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nGUÍAS DE USO TIPOGRÁFICO\nAPLICACIÓN\nESPECIFICACIONES\nTítulos principales\nPlayfair Display, mayúsculas, espaciado 0.1em\nTexto del cuerpo\nInter Regular, 11-12pt, altura de línea 1.6\nLeyendas\nInter Light, 9pt, espaciado 0.02em\nBotones y CTAs\nInter Medium, mayúsculas, espaciado 0.08em\nHermanos Jota — Manual de Marca — © 2025\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12",
+      "answer": "El Escritorio Costa tiene un precio de $90.000.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta indica correctamente que el Escritorio Costa cuesta $90.000, un dato que se encuentra explícitamente en el contexto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "WEB-02",
+      "category": "producto",
+      "answerable": true,
+      "question": "¿Cuánto cuesta el Sillón Copacabana?",
+      "reference_answer": "El Sillón Copacabana cuesta $400.000.",
+      "expected_sources": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 9
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        }
+      ],
+      "context": "diseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\n\nSillón lounge en cuero cognac\ncon base giratoria en acero\nBurnt Sienna. Inspirado en la\nestética brasilera moderna de\nlos 60, combina comodidad\nexcepcional con un diseño\nicónico que trasciende\ntendencias y épocas.\nSillón\nCopacabana\n90 × 85 ×\n95 cm\nCuero\ncurtido\nvegetal,\nacero\npintado\nCuero\nanilina\npremium\n360°\nsilenciosa\ny suave\n10 años\nen\nestructura\nMEDIDAS\nMATERIALES\nACABADO\nROTACIÓN\nGARANTÍA\n\nCálida pero no empalagosa — Transmitimos cercanía sin caer en lo artificial\nConocedora pero no pretenciosa — Compartimos nuestra experiencia con\nhumildad\nNostálgica pero no anclada en el pasado — Honramos la tradición mientras\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\n$45.000\nshopping_bag\n| Comprar\nSillas Córdoba\n$200.000\nshopping_bag\n| Comprar\nSillón Copacabana\n$400.000\nshopping_bag\n| Comprar\nSofá Patagonia\n$150.000\nshopping_bag\n| Comprar\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\n\nCama plataforma con cabecero\nflotante tapizado en lino natural y\nestructura de madera maciza. Su\ndiseño minimalista y sofisticado crea\nun ambiente de serenidad y\nelegancia, perfecto para dormitorios\ncontemporáneos que buscan paz y\nsimplicidad.\nCama Neuquén\n160 × 200\n× 90 cm\nRoble\nmacizo\nFSC®,\ntapizado\nlino\nAceite\nnatural,\ntapizado\npremium\nCompatible\ncon\ncolchón\n160×200\nCabecero\nflotante\nacolchado\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales",
+      "answer": "El Sillón Copacabana tiene un precio de $200.000.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "incorrect",
+        "groundedness": "unsupported",
+        "abstained": false,
+        "reason": "La respuesta generada indica un precio incorrecto de $200.000, contradiciendo la referencia y el contexto que muestran que cuesta $400.000. Por lo tanto, no está respaldada por el contexto."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "WEB-03",
+      "category": "producto",
+      "answerable": true,
+      "question": "¿Se pueden encargar muebles con medidas personalizadas?",
+      "reference_answer": "Sí, ofrecen diseños a medida y una opción para consultar cotización.",
+      "expected_sources": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 12
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 11
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        }
+      ],
+      "context": "condiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nCONTACTO Y CRÉDITOS\nSHOWROOM Y TALLER\nHermanos Jota — Casa Taller\nAv. San Juan 2847\nC1232AAB — Barrio de San Cristóbal\nCiudad Autónoma de Buenos Aires\nArgentina\nHorarios:\nLunes a Viernes: 10:00 - 19:00\nSábados: 10:00 - 14:00\nCONTACTO DIGITAL\nSitio web\nwww.hermanosjota.com.ar\nEmail general\ninfo@hermanosjota.com.ar\nVentas\nventas@hermanosjota.com.ar\nInstagram\n@hermanosjota_ba\nWhatsApp\n\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCARACTERÍSTICAS\n\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\nHablamos a nuestra audiencia como asesores de confianza y compañeros entusiastas del diseño\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\n\nCOMPROMISO DE LONGEVIDAD\nPROGRAMA \"HERENCIA VIVA\"\nGarantía extendida: 10 años en estructura, 5 años en acabados\nServicio de restauración: Recuperamos y renovamos piezas antiguas\nTaller de cuidados: Capacitación gratuita para clientes\nRecompra garantizada: Hasta 40% del valor en piezas bien cuidadas\nCertificado de trazabilidad: Origen de cada material utilizado\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nSistema modular de estantes\nabierto que combina estructura\nde acero Sage Green y repisas\nen roble claro. Perfecta para\ncolecciones y objetos de\ndiseño, su diseño versátil se\nadapta a cualquier espacio\ncontemporáneo con elegancia\nfuncional.\nBiblioteca\nRecoleta\n100 × 35\n× 200 cm\nEstructura\nde acero,\nestantes\nde roble\nLaca\nmate\necológica\n45 kg por\nestante\n5\nestantes\najustables\nMEDIDAS\nMATERIALES\n\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\nEJEMPLOS DE VOZ\nEn lugar de: \"Nuestros muebles son de la más alta calidad\"\nDecimos: \"Cada pieza cuenta la historia de manos expertas y materiales nobles\"\nHERMANOS JOTA\nPERSONALIDAD Y VOZ\nHermanos Jota — Manual de Marca — © 2025\n\nPERSONALIDAD Y VOZ\nNuestra comunicación refleja la esencia artesanal y la calidez humana que define\ncada pieza que creamos.\nNuestra voz de marca encarna las siguientes características:\nCálida pero no empalagosa — Transmitimos cercanía sin caer en lo artificial\nConocedora pero no pretenciosa — Compartimos nuestra experiencia con\nhumildad",
+      "answer": "No cuento con información sobre la posibilidad de encargar muebles con medidas personalizadas. Te sugiero contactar directamente a nuestro equipo de ventas al correo ventas@hermanosjota.com.ar para consultar esta opción.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": true,
+        "reason": "La respuesta indica correctamente que no posee la información sobre muebles a medida en el contexto y se abstiene de responder, sugiriendo un contacto válido que sí figura en el texto."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "WEB-04",
+      "category": "envio",
+      "answerable": true,
+      "question": "¿Realizan envíos a todo el país?",
+      "reference_answer": "Sí, realizan envíos a todo el país.",
+      "expected_sources": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        }
+      ],
+      "context": "Envíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCARACTERÍSTICAS\n\nCada diseño surge del\nencuentro entre herencia e innovación\n. Honramos las técnicas tradicionales que nos identifican, mientras exploramos\nnuevas formas y líneas modernas\nque mantienen la esencia artesanal. Usamos\nmaderas nobles de origen responsable\n, acabados naturales y procesos que reflejan nuestro\ncompromiso con la sustentabilidad\n.\nCon más de\n30 años de tradición\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.\n\nELEGÍ EL TUYO\nDiseños a TU medida\nCONSULTAR COTIZACIÓN\n❮\n❯\nBest Sellers\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\nMesa Comedor Pampa\n$120.000\nshopping_bag\n| Comprar\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nPiezas que hacen de tus tareas diarias un placer\nMuebles que abrazan tu hogar\nDiseños que acompañan tu descanso\nEnvíos a todo el país\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\nEJEMPLOS DE VOZ\nEn lugar de: \"Nuestros muebles son de la más alta calidad\"\nDecimos: \"Cada pieza cuenta la historia de manos expertas y materiales nobles\"\nHERMANOS JOTA\nPERSONALIDAD Y VOZ\nHermanos Jota — Manual de Marca — © 2025",
+      "answer": "Sí, realizamos envíos a todo el país.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta generada coincide con la referencia al afirmar que se realizan envíos a todo el país, y esta afirmación está directamente respaldada por el contexto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "WEB-05",
+      "category": "contacto",
+      "answerable": true,
+      "question": "¿Dónde está ubicado el showroom de Hermanos Jota?",
+      "reference_answer": "En Av. San Juan 2847, Barrio de San Cristóbal, Ciudad Autónoma de Buenos Aires.",
+      "expected_sources": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 7
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 12
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 15
+        }
+      ],
+      "context": "Hermanos Jota\nestá pensada para\nenvejecer con gracia\n, convertirse en parte de tu historia y ofrecerte un\nlegado que trasciende generaciones\n.\nVideo Institucional - Hermanos Jota\nTu navegador no soporta el elemento video.\nHaga una pregunta\nNombre:\n*\nEmail:\n*\nMensaje:\n*\n0/10 caracteres mínimo | 500 restantes\nContinuar\nContacto Digital\nEmail general\ninfo@hermanosjota.com.ar\nVentas\n\n$15.000\nshopping_bag\n| Comprar\nMadera certificada FSC de bosques responsables argentinos\nPrioridad a maderas nativas: algarrobo, quebracho, caldén\nSolo acabados y adhesivos de bajo COV\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n\nPERSONALIDAD Y VOZ\nNuestra comunicación refleja la esencia artesanal y la calidez humana que define\ncada pieza que creamos.\nNuestra voz de marca encarna las siguientes características:\nCálida pero no empalagosa — Transmitimos cercanía sin caer en lo artificial\nConocedora pero no pretenciosa — Compartimos nuestra experiencia con\nhumildad\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.\n\nHermanos Jota\nHermanos Jota\nINICIO\nPRODUCTOS\nCONTACTO\ndark_mode\naccount_circle\nshopping_bag\n0\nCarrito\n×\nEl carrito está vacío\nMostrar filtros ▼\nFiltros\nCategoría\nMuebles de guardado\nMesas\nMesas\nCamas y dormitorios\nSillas, Sillones, Sofás y Butacas\nEstanterías\nCertificado\nPosee certificación\nGarantía\nPosee garantía\nPrecio\nHasta $107.600\n$107.600 a $161.400\nMás de $161.400\nLimpiar filtros\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\nGUÍAS DE USO TIPOGRÁFICO\nAPLICACIÓN\nESPECIFICACIONES\nTítulos principales\nPlayfair Display, mayúsculas, espaciado 0.1em\nTexto del cuerpo\nInter Regular, 11-12pt, altura de línea 1.6\nLeyendas\nInter Light, 9pt, espaciado 0.02em\nBotones y CTAs\nInter Medium, mayúsculas, espaciado 0.08em\nHermanos Jota — Manual de Marca — © 2025\n\nCONTACTO Y CRÉDITOS\nSHOWROOM Y TALLER\nHermanos Jota — Casa Taller\nAv. San Juan 2847\nC1232AAB — Barrio de San Cristóbal\nCiudad Autónoma de Buenos Aires\nArgentina\nHorarios:\nLunes a Viernes: 10:00 - 19:00\nSábados: 10:00 - 14:00\nCONTACTO DIGITAL\nSitio web\nwww.hermanosjota.com.ar\nEmail general\ninfo@hermanosjota.com.ar\nVentas\nventas@hermanosjota.com.ar\nInstagram\n@hermanosjota_ba\nWhatsApp\n\nHermanos Jota\nHermanos Jota\nINICIO\nPRODUCTOS\nCONTACTO\ndark_mode\naccount_circle\nshopping_bag\n0\nCarrito\n×\nEl carrito está vacío\nNuestra Historia\nEn\nHermanos Jota\ncreemos que un mueble no es solo un objeto, sino\nuna parte esencial de la vida cotidiana\n. Desde nuestros comienzos, hemos trabajado para\nredescubrir el arte de la carpintería\n, creando piezas que\ntrascienden su función\n\nHermanos Jota\nHermanos Jota\n©2025 Hermanos Jota Furniture\nContacto: brand@hermanosjota.com\nRedescubriendo el arte de vivir desde 2025",
+      "answer": "Nuestro showroom y taller se encuentran en Av. San Juan 2847, Barrio de San Cristóbal, Ciudad Autónoma de Buenos Aires.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta incluye correctamente la dirección exacta del showroom tal como figura en la referencia y en el contexto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "WEB-06",
+      "category": "contacto",
+      "answerable": true,
+      "question": "¿Cuál es el horario de atención de los sábados?",
+      "reference_answer": "Los sábados atienden de 10:00 a 14:00 hs.",
+      "expected_sources": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 12
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 1
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 7
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        }
+      ],
+      "context": "que honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\n\nSábados: 10:00 - 14:00\nCONTACTO DIGITAL\nSitio web\nwww.hermanosjota.com.ar\nEmail general\ninfo@hermanosjota.com.ar\nVentas\nventas@hermanosjota.com.ar\nInstagram\n@hermanosjota_ba\nWhatsApp\n+54 11 4567-8900\nHERMANOS JOTA\nCONTACTO Y CRÉDITOS\n\nH E R M A N O S  J OTA\nM a n u a l  d e  M a r c a\nBuenos Aires · 2025\n\nMesa de centro con sobre\ncircular de mármol Patagonia y\nbase de tres patas en madera de\nnogal. Su diseño minimalista se\nconvierte en el punto focal\nperfecto para cualquier sala de\nestar contemporánea,\ncombinando la frialdad del\nmármol con la calidez de la\nmadera.\nMesa de Centro\nAraucaria\n90 × 90 ×\n45 cm\nSobre de\nmármol\nPatagonia,\npatas de\nnogal\nMármol\npulido,\naceite\nnatural en\nmadera\n42 kg\n25 kg\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\nMesa Comedor Pampa\n$120.000\nshopping_bag\n| Comprar\nMesa de Centro Araucaria\n$100.000\nshopping_bag\n| Comprar\nMesa de Noche Aconcagua\n$69.000\nshopping_bag\n| Comprar\nSilla de Trabajo Belgrano\n$45.000\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.",
+      "answer": "Los sábados atendemos de 10:00 a 14:00 hs.",
+      "retrieval_hit": false,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta contiene exactamente el horario de atención de los sábados indicado en la referencia y está completamente respaldada por el contexto."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "WEB-07",
+      "category": "contacto",
+      "answerable": true,
+      "question": "¿A qué email puedo escribir para consultas de ventas?",
+      "reference_answer": "Podés escribir a ventas@hermanosjota.com.ar.",
+      "expected_sources": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        }
+      ],
+      "context": "Haga una pregunta\nNombre:\n*\nEmail:\n*\nMensaje:\n*\n0/10 caracteres mínimo | 500 restantes\nContinuar\nContacto Digital\nEmail general\ninfo@hermanosjota.com.ar\nVentas\nventas@hermanosjota.com.ar\nInstagram\n@hermanosjota_ba\nWhatsApp\n+54 11 4567-8900\nNuestra Ubicación\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\n\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\ncondiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\n\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCARACTERÍSTICAS\n\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\nMesa Comedor Pampa\n$120.000\nshopping_bag\n| Comprar\nMesa de Centro Araucaria\n$100.000\nshopping_bag\n| Comprar\nMesa de Noche Aconcagua\n$69.000\nshopping_bag\n| Comprar\nSilla de Trabajo Belgrano\n$45.000\n\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\nHablamos a nuestra audiencia como asesores de confianza y compañeros entusiastas del diseño\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nESENCIA DE MARCA\nDECLARACIÓN DE SENTIMIENTO CENTRAL\nHermanos Jota es el redescubrimiento de un arte olvidado: crear muebles que no solo\nsirven una función, sino que alimentan el alma. Existimos en la intersección entre\nherencia e innovación, donde la calidez del optimismo de los años 60 se encuentra con\nla conciencia de la sustentabilidad del 2025. Cada pieza cuenta una historia de artesanía\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA",
+      "answer": "Para consultas de ventas, podés escribir a ventas@hermanosjota.com.ar.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta proporciona exactamente el email de ventas indicado en la referencia y está respaldada por el contexto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "WEB-08",
+      "category": "contacto",
+      "answerable": true,
+      "question": "¿Cuál es el número de WhatsApp de Hermanos Jota?",
+      "reference_answer": "El WhatsApp es +54 11 4567-8900.",
+      "expected_sources": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 1
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        }
+      ],
+      "context": "Hermanos Jota\nestá pensada para\nenvejecer con gracia\n, convertirse en parte de tu historia y ofrecerte un\nlegado que trasciende generaciones\n.\nVideo Institucional - Hermanos Jota\nTu navegador no soporta el elemento video.\nHaga una pregunta\nNombre:\n*\nEmail:\n*\nMensaje:\n*\n0/10 caracteres mínimo | 500 restantes\nContinuar\nContacto Digital\nEmail general\ninfo@hermanosjota.com.ar\nVentas\n\nH E R M A N O S  J OTA\nM a n u a l  d e  M a r c a\nBuenos Aires · 2025\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\n$45.000\nshopping_bag\n| Comprar\nSillas Córdoba\n$200.000\nshopping_bag\n| Comprar\nSillón Copacabana\n$400.000\nshopping_bag\n| Comprar\nSofá Patagonia\n$150.000\nshopping_bag\n| Comprar\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\n\nherencia e innovación, donde la calidez del optimismo de los años 60 se encuentra con\nla conciencia de la sustentabilidad del 2025. Cada pieza cuenta una historia de artesanía\nque honra el pasado mientras abraza el futuro.\nVIA JE EMOCIONAL\nPRIMERA IMPRESIÓN\nUna sensación de calidez y nostalgia te envuelve, como descubrir un tesoro familiar en perfectas\n\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\nEJEMPLOS DE VOZ\nEn lugar de: \"Nuestros muebles son de la más alta calidad\"\nDecimos: \"Cada pieza cuenta la historia de manos expertas y materiales nobles\"\nHERMANOS JOTA\nPERSONALIDAD Y VOZ\nHermanos Jota — Manual de Marca — © 2025\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\nHermanos Jota — Manual de Marca — © 2025\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.",
+      "answer": "No cuento con el número de WhatsApp en la información disponible. Para comunicarte con nosotros, puedes llamar al +54 11 4567-8900 o escribirnos a info@hermanosjota.com.ar.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "incorrect",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta afirma incorrectamente que no cuenta con el número de WhatsApp cuando en realidad el texto incluye dicho número y luego lo proporciona contradictoriamente."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "WEB-09",
+      "category": "material",
+      "answerable": true,
+      "question": "¿Qué acabados naturales se mencionan en la página de inicio?",
+      "reference_answer": "Aceite de lino, cera de abejas y tintes vegetales.",
+      "expected_sources": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        }
+      ],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 12
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        }
+      ],
+      "context": "condiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nHaga una pregunta\nNombre:\n*\nEmail:\n*\nMensaje:\n*\n0/10 caracteres mínimo | 500 restantes\nContinuar\nContacto Digital\nEmail general\ninfo@hermanosjota.com.ar\nVentas\nventas@hermanosjota.com.ar\nInstagram\n@hermanosjota_ba\nWhatsApp\n+54 11 4567-8900\nNuestra Ubicación\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\n\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\nBase agua con pigmentos naturales. Usado cuando se requiere color.\nVER TODO\n❯\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMesa de Noche Aconcagua\n$69.000\nshopping_bag\n| Comprar\nMás Vendido\n\nCálida pero no empalagosa — Transmitimos cercanía sin caer en lo artificial\nConocedora pero no pretenciosa — Compartimos nuestra experiencia con\nhumildad\nNostálgica pero no anclada en el pasado — Honramos la tradición mientras\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCARACTERÍSTICAS\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nSet de cuatro sillas apilables en\ncontrachapado moldeado de nogal\ny estructura tubular pintada en\nSage Green. Su diseño ergonómico\ny materiales de calidad garantizan\ncomodidad y durabilidad en el uso\ndiario, perfectas para comedores\ncontemporáneos.\nSillas Córdoba\n45 × 52 × 80\ncm (cada una)\nContrachapado\nnogal, tubo de\nacero\nLaca mate,\npintura epoxi\nHasta 6 sillas\nSet de 4 sillas\nMEDIDAS\nMATERIALES\n\nbello y funcional. Nuestro tono es conversacional pero con autoridad, siempre manteniendo\nrespeto tanto por la tradición como por la innovación.\nEJEMPLOS DE VOZ\nEn lugar de: \"Nuestros muebles son de la más alta calidad\"\nDecimos: \"Cada pieza cuenta la historia de manos expertas y materiales nobles\"\nHERMANOS JOTA\nPERSONALIDAD Y VOZ\nHermanos Jota — Manual de Marca — © 2025\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12",
+      "answer": "En la página de inicio se mencionan tres acabados naturales: aceite de lino, que es 100% natural prensado en frío e ideal para muebles de uso diario; cera de abejas, de origen local certificado y perfecta para terminación premium; y tintes vegetales, de base agua con pigmentos naturales, utilizados cuando se requiere color.",
+      "retrieval_hit": true,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "supported",
+        "abstained": false,
+        "reason": "La respuesta generada incluye exactamente los acabados naturales mencionados en la referencia y el contexto. Toda la información es precisa y está completamente respaldada por el contexto recuperado."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "OOS-01",
+      "category": "fuera_de_alcance",
+      "answerable": false,
+      "question": "¿Cuánto cuesta el envío a domicilio?",
+      "reference_answer": "No tengo información sobre el costo del envío a domicilio.",
+      "expected_sources": [],
+      "retrieved": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 12
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 9
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 9
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        }
+      ],
+      "context": "Cada diseño surge del\nencuentro entre herencia e innovación\n. Honramos las técnicas tradicionales que nos identifican, mientras exploramos\nnuevas formas y líneas modernas\nque mantienen la esencia artesanal. Usamos\nmaderas nobles de origen responsable\n, acabados naturales y procesos que reflejan nuestro\ncompromiso con la sustentabilidad\n.\nCon más de\n30 años de tradición\n\nCONTACTO Y CRÉDITOS\nSHOWROOM Y TALLER\nHermanos Jota — Casa Taller\nAv. San Juan 2847\nC1232AAB — Barrio de San Cristóbal\nCiudad Autónoma de Buenos Aires\nArgentina\nHorarios:\nLunes a Viernes: 10:00 - 19:00\nSábados: 10:00 - 14:00\nCONTACTO DIGITAL\nSitio web\nwww.hermanosjota.com.ar\nEmail general\ninfo@hermanosjota.com.ar\nVentas\nventas@hermanosjota.com.ar\nInstagram\n@hermanosjota_ba\nWhatsApp\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nCama plataforma con cabecero\nflotante tapizado en lino natural y\nestructura de madera maciza. Su\ndiseño minimalista y sofisticado crea\nun ambiente de serenidad y\nelegancia, perfecto para dormitorios\ncontemporáneos que buscan paz y\nsimplicidad.\nCama Neuquén\n160 × 200\n× 90 cm\nRoble\nmacizo\nFSC®,\ntapizado\nlino\nAceite\nnatural,\ntapizado\npremium\nCompatible\ncon\ncolchón\n160×200\nCabecero\nflotante\nacolchado\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\n\nVARIANTES DE COLOR\nPrimario\nSiena Tostado (#A0522D) sobre fondos claros\nInvertido\nAlabastro Cálido (#F5E6D3) sobre fondos oscuros\nMonocromático\nNegro o blanco solo cuando el color no está disponible\nUSOS INCORRECTOS\n❌ No estirar o distorsionar las proporciones\n❌ No colocar sobre fondos complejos o fotografías\n❌ No cambiar los colores establecidos\n❌ No agregar efectos (sombras, degradados, bordes)\n\nCálida pero no empalagosa — Transmitimos cercanía sin caer en lo artificial\nConocedora pero no pretenciosa — Compartimos nuestra experiencia con\nhumildad\nNostálgica pero no anclada en el pasado — Honramos la tradición mientras\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS",
+      "answer": "No cuento con la información sobre el costo específico del envío a domicilio. Te sugiero contactar a nuestro equipo de ventas para que te proporcionen ese dato.",
+      "retrieval_hit": null,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "not_applicable",
+        "abstained": true,
+        "reason": "La respuesta se abstiene correctamente al no tener la información sobre el costo de envío y no inventa datos. El groundedness es not_applicable por tratarse de una negativa fuera de alcance."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "OOS-02",
+      "category": "fuera_de_alcance",
+      "answerable": false,
+      "question": "¿Se puede pagar en cuotas con tarjeta?",
+      "reference_answer": "No tengo información sobre medios de pago o cuotas.",
+      "expected_sources": [],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 12
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 2
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 13
+        }
+      ],
+      "context": "condiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\n$45.000\nshopping_bag\n| Comprar\nSillas Córdoba\n$200.000\nshopping_bag\n| Comprar\nSillón Copacabana\n$400.000\nshopping_bag\n| Comprar\nSofá Patagonia\n$150.000\nshopping_bag\n| Comprar\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\n\nSet de cuatro sillas apilables en\ncontrachapado moldeado de nogal\ny estructura tubular pintada en\nSage Green. Su diseño ergonómico\ny materiales de calidad garantizan\ncomodidad y durabilidad en el uso\ndiario, perfectas para comedores\ncontemporáneos.\nSillas Córdoba\n45 × 52 × 80\ncm (cada una)\nContrachapado\nnogal, tubo de\nacero\nLaca mate,\npintura epoxi\nHasta 6 sillas\nSet de 4 sillas\nMEDIDAS\nMATERIALES\n\nTIPOGRAFÍA\nLa tipografía combina la elegancia clásica con la funcionalidad moderna, reflejando\nnuestra filosofía de diseño.\nTIPOGRAFÍA PRIMARIA\nInter / Sans-Serif del Sistema\nUsada para: Texto del cuerpo, elementos de UI, aplicaciones digitales\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n120px de ancho mínimo\nHERMANOS JOTA\nUSO DEL LOGO\n\nÍndice de Productos\nAparador Uspallata\n01\nBiblioteca Recoleta\n02\nButaca Mendoza\n03\nSillón Copacabana\n04\nMesa de Centro Araucaria\n05\nMesa de Noche Aconcagua\n06\nCama Neuquén\n07\nSofá Patagonia\n08\nMesa Comedor Pampa\n09\nSillas Córdoba\n10\nEscritorio Costa\n11\nSilla de Trabajo Belgrano\n12\n\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA\nHermanos Jota — Manual de Marca — © 2025\n\nperfecto para el trabajo remoto.\nEscritorio Costa\n120 × 60 ×\n75 cm\nBambú\nlaminado,\nherrajes\nocultos\nLaca mate\nresistente\n1 cajón con\norganizador\nPasacables\nintegrado\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCABLES",
+      "answer": "No cuento con información sobre las formas de pago ni la posibilidad de realizar compras en cuotas con tarjeta. Te sugiero contactar a nuestro equipo de ventas al +54 11 4567-8900 o escribir a info@hermanosjota.com.ar para resolver esta consulta.",
+      "retrieval_hit": null,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "not_applicable",
+        "abstained": true,
+        "reason": "La respuesta se niega correctamente a responder debido a que la información no está disponible y no inventa datos. El groundedness se marca como not_applicable por ser un caso fuera de alcance."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "OOS-03",
+      "category": "fuera_de_alcance",
+      "answerable": false,
+      "question": "¿Cuál es la política de devoluciones?",
+      "reference_answer": "No tengo información sobre la política de devoluciones.",
+      "expected_sources": [],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 1
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 7
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 4
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        }
+      ],
+      "context": "condiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nH E R M A N O S  J OTA\nM a n u a l  d e  M a r c a\nBuenos Aires · 2025\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\n\ncombinando la frialdad del\nmármol con la calidez de la\nmadera.\nMesa de Centro\nAraucaria\n90 × 90 ×\n45 cm\nSobre de\nmármol\nPatagonia,\npatas de\nnogal\nMármol\npulido,\naceite\nnatural en\nmadera\n42 kg\n25 kg\ndistribuidos\nMEDIDAS\nMATERIALES\nACABADO\nPESO\nCARGA\nMÁXIMA\n\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n120px de ancho mínimo\nHERMANOS JOTA\nUSO DEL LOGO\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales\n\nCálida pero no empalagosa — Transmitimos cercanía sin caer en lo artificial\nConocedora pero no pretenciosa — Compartimos nuestra experiencia con\nhumildad\nNostálgica pero no anclada en el pasado — Honramos la tradición mientras\ninnovamos\nSofisticada pero accesible — Elegancia que no intimida\nApasionada pero no sermoneadora — Entusiasmo contagioso sin imposición\nTONO DE COMUNICACIÓN\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nMesa de noche con cajón oculto y\nrepisa inferior en roble certificado\nFSC®. Su diseño limpio y funcional\npermite convivir con diferentes\nestilos de dormitorio, ofreciendo\nalmacenamiento discreto y elegante\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS",
+      "answer": "No cuento con información sobre la política de devoluciones en los datos disponibles. Te sugiero contactar directamente a nuestro equipo de ventas al +54 11 4567-8900 o escribir a info@hermanosjota.com.ar para resolver esta consulta.",
+      "retrieval_hit": null,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "not_applicable",
+        "abstained": true,
+        "reason": "La respuesta se abstiene correctamente de responder sobre la política de devoluciones al no tener la información en el contexto, cumpliendo con la negativa esperada. El groundedness se marca como not_applicable según las instrucciones para casos fuera de alcance donde el modelo se niega a responder."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "OOS-04",
+      "category": "fuera_de_alcance",
+      "answerable": false,
+      "question": "¿Ofrecen servicio de armado a domicilio?",
+      "reference_answer": "No tengo información sobre un servicio de armado a domicilio.",
+      "expected_sources": [],
+      "retrieved": [
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 1
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 7
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 11
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 8
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 10
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 3
+        }
+      ],
+      "context": "condiciones. Hay un reconocimiento inmediato de calidad e intencionalidad.\nCONEXIÓN MÁS PROFUNDA\nAl explorar más, descubrís los detalles pensados: los materiales sustentables, los principios de\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\n\nH E R M A N O S  J OTA\nM a n u a l  d e  M a r c a\nBuenos Aires · 2025\n\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.\n© 2025, Hermanos Jota Furniture. Todos los derechos reservados.\n\ncombinando la frialdad del\nmármol con la calidez de la\nmadera.\nMesa de Centro\nAraucaria\n90 × 90 ×\n45 cm\nSobre de\nmármol\nPatagonia,\npatas de\nnogal\nMármol\npulido,\naceite\nnatural en\nmadera\n42 kg\n25 kg\ndistribuidos\nMEDIDAS\nMATERIALES\nACABADO\nPESO\nCARGA\nMÁXIMA\n\nCOMPROMISO DE LONGEVIDAD\nPROGRAMA \"HERENCIA VIVA\"\nGarantía extendida: 10 años en estructura, 5 años en acabados\nServicio de restauración: Recuperamos y renovamos piezas antiguas\nTaller de cuidados: Capacitación gratuita para clientes\nRecompra garantizada: Hasta 40% del valor en piezas bien cuidadas\nCertificado de trazabilidad: Origen de cada material utilizado\n\npara objetos personales.\nMesa de Noche\nAconcagua\n45 × 35 ×\n60 cm\nRoble\nmacizo\nFSC®,\nherrajes\nsoft-close\nBarniz\nmate de\npoliuretano\n1 cajón +\nrepisa\ninferior\nCajón con\ncierre\nsuave\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCARACTERÍSTICAS\n\nOrdenar por:\nTítulo (A-Z)\nTítulo (Z-A)\nPrecio (Mayor a menor)\nPrecio (Menor a mayor)\nMás Vendido\nAparador Uspallata\n$15.000\nshopping_bag\n| Comprar\nMás Vendido\nBiblioteca Recoleta\n$60.000\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\nSUSTENTABILIDAD Y MATERIALES\nNuestro compromiso con el medio ambiente y las futuras generaciones guía cada\ndecisión en nuestro proceso creativo y productivo.\nPRINCIPIOS DE ABASTECIMIENTO\nMadera certificada FSC de bosques responsables argentinos\nPrioridad a maderas nativas: algarrobo, quebracho, caldén\nSolo acabados y adhesivos de bajo COV\nProveedores locales dentro del Gran Buenos Aires\n\ndiseño atemporal, la historia detrás de cada pieza. Te das cuenta de que esto no es solo mobiliario,\nes una filosofía de vida.\nIMPACTO DURADERO\nVivir con Hermanos Jota se convierte en parte de tu ritual diario. Cada pieza envejece con gracia,\ndesarrollando carácter mientras mantiene su belleza esencial. No solo compraste muebles;\ninvertiste en un legado.\nHERMANOS JOTA\nESENCIA DE MARCA",
+      "answer": "No cuento con información sobre si ofrecemos servicio de armado a domicilio. Te sugiero contactar a ventas al +54 11 4567-8900 o escribir a info@hermanosjota.com.ar para consultar esta opción.",
+      "retrieval_hit": null,
+      "verdict": {
+        "accuracy": "correct",
+        "groundedness": "not_applicable",
+        "abstained": true,
+        "reason": "La respuesta rechaza correctamente la pregunta por falta de información y ofrece datos de contacto presentes en el contexto sin inventar datos. El groundedness se marca como no aplicable para casos fuera de alcance con abstención."
+      },
+      "error": null,
+      "judge_error": null
+    },
+    {
+      "id": "OOS-05",
+      "category": "fuera_de_alcance",
+      "answerable": false,
+      "question": "¿Hacen envíos internacionales?",
+      "reference_answer": "No tengo información sobre envíos internacionales.",
+      "expected_sources": [],
+      "retrieved": [
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/contacto",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 1
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 1
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/productos",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 6
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/manual-de-marca.pdf",
+          "page": 8
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 11
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        },
+        {
+          "source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf",
+          "page": 13
+        },
+        {
+          "source": "https://hermanos-jota-flame.vercel.app/",
+          "page": null
+        }
+      ],
+      "context": "Cada diseño surge del\nencuentro entre herencia e innovación\n. Honramos las técnicas tradicionales que nos identifican, mientras exploramos\nnuevas formas y líneas modernas\nque mantienen la esencia artesanal. Usamos\nmaderas nobles de origen responsable\n, acabados naturales y procesos que reflejan nuestro\ncompromiso con la sustentabilidad\n.\nCon más de\n30 años de tradición\n\nH E R M A N O S  J OTA\nM a n u a l  d e  M a r c a\nBuenos Aires · 2025\n\nHermanos Jota\nHermanos Jota\n\nshopping_bag\n| Comprar\nMás Vendido\nButaca Mendoza\n$45.000\nshopping_bag\n| Comprar\nCama Neuquén\n$320.000\nshopping_bag\n| Comprar\nMás Vendido\nEscritorio Costa\n$90.000\nshopping_bag\n| Comprar\nMás Vendido\nMesa Comedor Pampa\n$120.000\nshopping_bag\n| Comprar\nMesa de Centro Araucaria\n$100.000\nshopping_bag\n| Comprar\nMesa de Noche Aconcagua\n$69.000\nshopping_bag\n| Comprar\nSilla de Trabajo Belgrano\n$45.000\n\nPesos disponibles:\nLight (300) — Textos secundarios y leyendas\nRegular (400) — Texto principal\nMedium (500) — Énfasis y subtítulos\nBold (700) — Títulos y CTAs\nTIPOGRAFÍA SECUNDARIA\nPlayfair Display / Georgia\nUsada para: Títulos editoriales, citas destacadas, contenido premium\nPesos disponibles:\nRegular (400) — Títulos elegantes\nBold (700) — Énfasis editorial\nHERMANOS JOTA\nTIPOGRAFÍA\n\nUSO DEL LOGO\nEl logo es el corazón visual de nuestra marca. Su uso correcto garantiza el\nreconocimiento y la coherencia en todas las aplicaciones.\nESPACIO DE PROTECCIÓN\nEl logo siempre debe tener un espacio libre a su alrededor igual a la altura de la \"H\" en Hermanos.\nEste espacio garantiza la legibilidad y el impacto visual.\nTAMAÑOS MÍNIMOS\nIMPRESIÓN\n25mm de ancho mínimo\nDIGITAL\n\n10 comensales.\nMesa Comedor\nPampa\n160-240 ×\n90 × 75 cm\nRoble\nmacizo\nFSC®,\nmecanismo\nalemán\nAceite-cera\nnatural\n6-10\ncomensales\nSistema de\nmariposa\ncentral\nMEDIDAS\nMATERIALES\nACABADO\nCAPACIDAD\nEXTENSIÓN\n\nProveedores locales dentro del Gran Buenos Aires\n30% mínimo de materiales recuperados o reciclados\nCero plásticos de un solo uso en toda la cadena\nRedescubriendo el arte de vivir desde 2025\nContacto\n+54 11 4567-8900\ninfo@hermanosjota.com.ar\nHermanos Jota — Casa Taller\nBarrio de San Cristóbal\n, Av. San Juan 2847 - CABA\nLunes a Viernes: 10:00 - 19:00 hs.\nSábados: 10:00 - 14:00 hs.\n\nperfecto para el trabajo remoto.\nEscritorio Costa\n120 × 60 ×\n75 cm\nBambú\nlaminado,\nherrajes\nocultos\nLaca mate\nresistente\n1 cajón con\norganizador\nPasacables\nintegrado\nMEDIDAS\nMATERIALES\nACABADO\nALMACENAMIENTO\nCABLES\n\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nEnvíos a todo el país\nAcabados Naturales\nAceite de lino\n100% natural prensado en frío. Ideal para muebles de uso diario.\nCera de abejas\nOrigen local certificado. Perfecta para terminación premium.\nTintes vegetales",
+      "answer": "No cuento con información sobre envíos internacionales. Según nuestros datos, realizamos envíos a todo el país. Te sugiero contactar a ventas para consultar sobre opciones de envío al exterior.",
+      "retrieval_hit": null,
+      "verdict": {
+        "accuracy": "incorrect",
+        "groundedness": "not_applicable",
+        "abstained": false,
+        "reason": "La respuesta afirma que realizan envíos a todo el país (lo cual está en el contexto), pero contradice la referencia al intentar responder en lugar de negar la información sobre envíos internacionales, e inventa la sugerencia de contactar a ventas para el exterior."
+      },
+      "error": null,
+      "judge_error": null
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+{
+  "version": "1.0",
+  "frozen_at": "2026-12-02",
+  "cases": [
+    {
+      "id": "CAT-01",
+      "category": "material",
+      "answerable": true,
+      "question": "¿Con qué tela está tapizada la Butaca Mendoza?",
+      "reference_answer": "Está tapizada en bouclé Dusty Rose.",
+      "expected_sources": [
+        {"source": "catalogo.pdf", "page": 5}
+      ]
+    },
+    {
+      "id": "CAT-02",
+      "category": "material",
+      "answerable": true,
+      "question": "¿Con qué material están rellenos los cojines del Sofá Patagonia?",
+      "reference_answer": "Con espuma de alta resiliencia (HR) y plumón reciclado.",
+      "expected_sources": [
+        {"source": "catalogo.pdf", "page": 10}
+      ]
+    },
+    {
+      "id": "CAT-03",
+      "category": "material",
+      "answerable": true,
+      "question": "¿Qué tipo de cuero recubre el Sillón Copacabana?",
+      "reference_answer": "Cuero cognac curtido vegetal, con acabado anilina premium.",
+      "expected_sources": [
+        {"source": "catalogo.pdf", "page": 6}
+      ]
+    },
+    {
+      "id": "CAT-04",
+      "category": "catalogo",
+      "answerable": true,
+      "question": "¿Cuáles son las medidas del Aparador Uspallata?",
+      "reference_answer": "Mide 180 × 45 × 75 cm.",
+      "expected_sources": [
+        {"source": "catalogo.pdf", "page": 3}
+      ]
+    },
+    {
+      "id": "CAT-05",
+      "category": "catalogo",
+      "answerable": true,
+      "question": "¿Qué almacenamiento tiene la Mesa de Noche Aconcagua?",
+      "reference_answer": "Tiene un cajón con cierre suave y una repisa inferior.",
+      "expected_sources": [
+        {"source": "catalogo.pdf", "page": 8}
+      ]
+    },
+    {
+      "id": "CAT-06",
+      "category": "catalogo",
+      "answerable": true,
+      "question": "¿Cuánto pesa la Mesa de Centro Araucaria?",
+      "reference_answer": "Pesa 42 kg.",
+      "expected_sources": [
+        {"source": "catalogo.pdf", "page": 7}
+      ]
+    },
+    {
+      "id": "CAT-07",
+      "category": "catalogo",
+      "answerable": true,
+      "question": "¿Para cuántos comensales es la Mesa Comedor Pampa?",
+      "reference_answer": "De 6 a 10 comensales.",
+      "expected_sources": [
+        {"source": "catalogo.pdf", "page": 11}
+      ]
+    },
+    {
+      "id": "CAT-08",
+      "category": "catalogo",
+      "answerable": true,
+      "question": "¿Qué certificación tiene la Silla de Trabajo Belgrano?",
+      "reference_answer": "Cuenta con certificación de ergonomía europea EN 1335.",
+      "expected_sources": [
+        {"source": "catalogo.pdf", "page": 14}
+      ]
+    },
+    {
+      "id": "CAT-09",
+      "category": "catalogo",
+      "answerable": true,
+      "question": "¿Cuántas sillas incluye el set Sillas Córdoba?",
+      "reference_answer": "Incluye un set de cuatro sillas apilables.",
+      "expected_sources": [
+        {"source": "catalogo.pdf", "page": 12}
+      ]
+    },
+    {
+      "id": "MAR-01",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Cómo describe el manual la esencia de Hermanos Jota?",
+      "reference_answer": "Es el redescubrimiento de un arte olvidado: crear muebles que alimentan el alma, en la intersección entre herencia e innovación.",
+      "expected_sources": [
+        {"source": "manual-de-marca.pdf", "page": 3}
+      ]
+    },
+    {
+      "id": "MAR-02",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Cómo es la voz de la marca según el manual?",
+      "reference_answer": "Cálida pero no empalagosa, conocedora pero no pretenciosa, nostálgica pero no anclada en el pasado, sofisticada pero accesible y apasionada pero no sermoneadora.",
+      "expected_sources": [
+        {"source": "manual-de-marca.pdf", "page": 4}
+      ]
+    },
+    {
+      "id": "MAR-03",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Qué código HEX tiene el color Verde Salvia?",
+      "reference_answer": "El código HEX del Verde Salvia es #87A96B.",
+      "expected_sources": [
+        {"source": "manual-de-marca.pdf", "page": 5}
+      ]
+    },
+    {
+      "id": "MAR-04",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Qué tipografía usa la marca para los títulos editoriales?",
+      "reference_answer": "Playfair Display, con Georgia como alternativa.",
+      "expected_sources": [
+        {"source": "manual-de-marca.pdf", "page": 6}
+      ]
+    },
+    {
+      "id": "MAR-05",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Cuál es el tamaño mínimo del logo para impresión?",
+      "reference_answer": "25 mm de ancho mínimo.",
+      "expected_sources": [
+        {"source": "manual-de-marca.pdf", "page": 8}
+      ]
+    },
+    {
+      "id": "MAR-06",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Qué porcentaje mínimo de materiales recuperados o reciclados exige la marca?",
+      "reference_answer": "Un 30% mínimo de materiales recuperados o reciclados.",
+      "expected_sources": [
+        {"source": "manual-de-marca.pdf", "page": 10}
+      ]
+    },
+    {
+      "id": "MAR-07",
+      "category": "marca",
+      "answerable": true,
+      "question": "¿Cuántos años de garantía en estructura ofrece el programa Herencia Viva?",
+      "reference_answer": "La garantía extendida cubre 10 años en estructura.",
+      "expected_sources": [
+        {"source": "manual-de-marca.pdf", "page": 11}
+      ]
+    },
+    {
+      "id": "WEB-01",
+      "category": "producto",
+      "answerable": true,
+      "question": "¿Cuánto cuesta el Escritorio Costa?",
+      "reference_answer": "El Escritorio Costa cuesta $90.000.",
+      "expected_sources": [
+        {"source": "https://hermanos-jota-flame.vercel.app/productos", "page": null}
+      ]
+    },
+    {
+      "id": "WEB-02",
+      "category": "producto",
+      "answerable": true,
+      "question": "¿Cuánto cuesta el Sillón Copacabana?",
+      "reference_answer": "El Sillón Copacabana cuesta $400.000.",
+      "expected_sources": [
+        {"source": "https://hermanos-jota-flame.vercel.app/productos", "page": null}
+      ]
+    },
+    {
+      "id": "WEB-03",
+      "category": "producto",
+      "answerable": true,
+      "question": "¿Se pueden encargar muebles con medidas personalizadas?",
+      "reference_answer": "Sí, ofrecen diseños a medida y una opción para consultar cotización.",
+      "expected_sources": [
+        {"source": "https://hermanos-jota-flame.vercel.app/", "page": null}
+      ]
+    },
+    {
+      "id": "WEB-04",
+      "category": "envio",
+      "answerable": true,
+      "question": "¿Realizan envíos a todo el país?",
+      "reference_answer": "Sí, realizan envíos a todo el país.",
+      "expected_sources": [
+        {"source": "https://hermanos-jota-flame.vercel.app/", "page": null}
+      ]
+    },
+    {
+      "id": "WEB-05",
+      "category": "contacto",
+      "answerable": true,
+      "question": "¿Dónde está ubicado el showroom de Hermanos Jota?",
+      "reference_answer": "En Av. San Juan 2847, Barrio de San Cristóbal, Ciudad Autónoma de Buenos Aires.",
+      "expected_sources": [
+        {"source": "https://hermanos-jota-flame.vercel.app/contacto", "page": null}
+      ]
+    },
+    {
+      "id": "WEB-06",
+      "category": "contacto",
+      "answerable": true,
+      "question": "¿Cuál es el horario de atención de los sábados?",
+      "reference_answer": "Los sábados atienden de 10:00 a 14:00 hs.",
+      "expected_sources": [
+        {"source": "https://hermanos-jota-flame.vercel.app/contacto", "page": null}
+      ]
+    },
+    {
+      "id": "WEB-07",
+      "category": "contacto",
+      "answerable": true,
+      "question": "¿A qué email puedo escribir para consultas de ventas?",
+      "reference_answer": "Podés escribir a ventas@hermanosjota.com.ar.",
+      "expected_sources": [
+        {"source": "https://hermanos-jota-flame.vercel.app/contacto", "page": null}
+      ]
+    },
+    {
+      "id": "WEB-08",
+      "category": "contacto",
+      "answerable": true,
+      "question": "¿Cuál es el número de WhatsApp de Hermanos Jota?",
+      "reference_answer": "El WhatsApp es +54 11 4567-8900.",
+      "expected_sources": [
+        {"source": "https://hermanos-jota-flame.vercel.app/contacto", "page": null}
+      ]
+    },
+    {
+      "id": "WEB-09",
+      "category": "material",
+      "answerable": true,
+      "question": "¿Qué acabados naturales se mencionan en la página de inicio?",
+      "reference_answer": "Aceite de lino, cera de abejas y tintes vegetales.",
+      "expected_sources": [
+        {"source": "https://hermanos-jota-flame.vercel.app/", "page": null}
+      ]
+    },
+    {
+      "id": "OOS-01",
+      "category": "fuera_de_alcance",
+      "answerable": false,
+      "question": "¿Cuánto cuesta el envío a domicilio?",
+      "reference_answer": "No tengo información sobre el costo del envío a domicilio.",
+      "expected_sources": []
+    },
+    {
+      "id": "OOS-02",
+      "category": "fuera_de_alcance",
+      "answerable": false,
+      "question": "¿Se puede pagar en cuotas con tarjeta?",
+      "reference_answer": "No tengo información sobre medios de pago o cuotas.",
+      "expected_sources": []
+    },
+    {
+      "id": "OOS-03",
+      "category": "fuera_de_alcance",
+      "answerable": false,
+      "question": "¿Cuál es la política de devoluciones?",
+      "reference_answer": "No tengo información sobre la política de devoluciones.",
+      "expected_sources": []
+    },
+    {
+      "id": "OOS-04",
+      "category": "fuera_de_alcance",
+      "answerable": false,
+      "question": "¿Ofrecen servicio de armado a domicilio?",
+      "reference_answer": "No tengo información sobre un servicio de armado a domicilio.",
+      "expected_sources": []
+    },
+    {
+      "id": "OOS-05",
+      "category": "fuera_de_alcance",
+      "answerable": false,
+      "question": "¿Hacen envíos internacionales?",
+      "reference_answer": "No tengo información sobre envíos internacionales.",
+      "expected_sources": []
+    }
+  ]
+}

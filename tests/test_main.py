@@ -3,6 +3,8 @@ from unittest.mock import patch, MagicMock, AsyncMock
 import pytest
 from fastapi.testclient import TestClient
 
+from app.services.chat_service import ChatTrace
+
 
 @pytest.fixture
 def mock_app_dependencies():
@@ -67,7 +69,9 @@ class TestChatEndpoint:
         mock_get_model.return_value = mock_model
 
         mock_chat_svc = MagicMock()
-        mock_chat_svc.chat.return_value = "Respuesta de prueba."
+        mock_chat_svc.chat.return_value = ChatTrace(
+            response="Respuesta de prueba.", documents=[], context=""
+        )
         mock_chat_svc_class.return_value = mock_chat_svc
 
         response = client.post("/api/chat", json={
@@ -120,7 +124,9 @@ class TestRagChain:
         mock_get_model.return_value = mock_model
 
         mock_svc = MagicMock()
-        mock_svc.chat.return_value = "Respuesta RAG"
+        mock_svc.chat.return_value = ChatTrace(
+            response="Respuesta RAG", documents=[], context=""
+        )
         mock_chat_svc_class.return_value = mock_svc
 
         from app.main import rag_chain
