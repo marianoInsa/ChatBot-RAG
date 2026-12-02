@@ -59,6 +59,9 @@ def compute_summary(results: list[CaseResult]) -> dict:
         and result.verdict.abstained
         and result.verdict.accuracy == "correct"
     )
+    answerable_abstentions = sum(
+        1 for verdict in verdicts if verdict and verdict.abstained
+    )
 
     return {
         "retrieval_hit_rate": _ratio(
@@ -69,6 +72,7 @@ def compute_summary(results: list[CaseResult]) -> dict:
         "groundedness": _ratio(supported, len(answerable)),
         "hallucination_rate": _ratio(unsupported, len(answerable)),
         "abstention_accuracy": _ratio(abstained_correct, len(out_of_scope)),
+        "answerable_abstentions": answerable_abstentions,
         "partial": {
             "accuracy": partial_accuracy,
             "groundedness": partial_groundedness,

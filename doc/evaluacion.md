@@ -124,7 +124,7 @@ Reglas de errores:
 Cada reporte contiene:
 
 - `run`: fecha, duración, commit git, estado dirty, hashes del índice y del golden set, proveedor/modelo/temperatura de generador y juez, versiones de paquetes y Python.
-- `summary`: las cinco métricas con numerador, denominador y valor; conteos de `partial`, `judge_errors`, `generation_errors` y desglose por veredicto.
+- `summary`: las cinco métricas con numerador, denominador y valor; conteos de `partial`, `answerable_abstentions`, `judge_errors`, `generation_errors` y desglose por veredicto.
 - `cases`: por caso, pregunta, referencia, fuentes esperadas, fuentes recuperadas, contexto exacto enviado al generador, respuesta generada, `retrieval_hit`, veredicto y errores.
 
 El contexto guardado es el contexto truncado que realmente vio el generador (`max_context_length=4000`).

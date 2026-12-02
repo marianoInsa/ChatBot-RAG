@@ -87,3 +87,16 @@ def test_summary_usa_denominadores_fijos_y_no_convierte_errores_en_hallucination
     assert summary["partial"] == {"accuracy": 1, "groundedness": 1}
     assert summary["judge_errors"] == 1
     assert summary["generation_errors"] == 0
+    assert summary["answerable_abstentions"] == 0
+
+
+def test_summary_cuenta_abstenciones_de_casos_respondibles():
+    results = [
+        _result("ABSTAINED", accuracy="incorrect", groundedness="supported", abstained=True),
+        _result("ANSWERED"),
+        _result("OOS", answerable=False, accuracy="correct", groundedness="not_applicable", abstained=True, hit=None),
+    ]
+
+    summary = compute_summary(results)
+
+    assert summary["answerable_abstentions"] == 1
