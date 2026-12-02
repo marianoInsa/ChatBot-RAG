@@ -8,6 +8,8 @@ from langchain_groq import ChatGroq
 from app.config.config import get_settings
 from evals.models import GoldenCase, Verdict
 
+JUDGE_TEMPERATURE = 0.0
+
 JUDGE_RUBRIC = """Sos un juez independiente que evalúa respuestas de un chatbot RAG de una mueblería.
 
 Evaluá solo el contenido factual. No evalúes estilo, longitud, tono ni formato.
@@ -85,7 +87,7 @@ def build_judge(provider: str) -> Any:
         model = ChatGoogleGenerativeAI(
             model=settings.google_model,
             api_key=settings.google_api_key,
-            temperature=0.0,
+            temperature=JUDGE_TEMPERATURE,
         )
     elif provider == "groq":
         if not settings.groq_api_key:
@@ -93,7 +95,7 @@ def build_judge(provider: str) -> Any:
         model = ChatGroq(
             api_key=settings.groq_api_key,
             model=settings.groq_model,
-            temperature=0.0,
+            temperature=JUDGE_TEMPERATURE,
             max_tokens=512,
         )
     else:

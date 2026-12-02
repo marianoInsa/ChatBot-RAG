@@ -14,7 +14,7 @@ from typing import Any
 from dotenv import load_dotenv
 from langchain_core.documents import Document
 
-from evals.judge import build_judge, judge_case
+from evals.judge import JUDGE_TEMPERATURE, build_judge, judge_case
 from evals.metrics import compute_summary, normalize_source, retrieval_hit
 from evals.models import (
     CaseResult,
@@ -226,12 +226,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "generator": {
                 "provider": args.generator,
                 "model": _provider_model(args.generator),
-                "temperature": 0.1 if args.generator == "groq" else None,
+                "temperature": getattr(generator, "temperature", None),
             },
             "judge": {
                 "provider": args.judge,
                 "model": _provider_model(args.judge),
-                "temperature": 0.0,
+                "temperature": JUDGE_TEMPERATURE,
             },
             "versions": _versions(),
             "python": platform.python_version(),
