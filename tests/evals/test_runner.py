@@ -1,6 +1,10 @@
+from unittest.mock import MagicMock
+
 from langchain_core.documents import Document
 
-from evals.runner import retrieved_sources
+from app.services.chat_service import ChatTrace
+from evals.models import ExpectedSource, GoldenCase
+from evals.runner import _run_case, retrieved_sources
 
 
 def test_retrieved_sources_convierte_pagina_metadata_a_pagina_visor():
@@ -21,3 +25,52 @@ def test_retrieved_sources_convierte_pagina_metadata_a_pagina_visor():
     assert sources[1].page is None
     assert sources[0].source == "catalogo.pdf"
     assert sources[1].source == "https://hermanos-jota-flame.vercel.app/contacto"
+
+
+def _golden_case(answerable: bool = True) -> GoldenCase:
+    return GoldenCase(
+        id="catalogo-1",
+        category="catalogo",
+        answerable=answerable,
+        question="¿Tienen sillas de madera?",
+        reference_answer="Sí, hay sillas de madera en el catálogo.",
+        expected_sources=[ExpectedSource(source="catalogo.pdf", page=3)],
+    )
+
+
+def test_run_case_registra_error_del_generador_y_no_llama_al_juez():
+    service = MagicMock()
+    service.chat.side_effect = RuntimeError("boom")
+    judge = MagicMock()
+
+    result = _run_case(service, judge, _golden_case())
+
+    assert result.error == "RuntimeError: boom"
+    assert result.verdict is None
+    assert result.retrieved == []
+    judge.invoke.assert_not_called()
+
+
+def test_run_case_registra_error_del_juez_y_conserva_la_respuesta():
+    trace = ChatTrace(
+        response="Hay sillas de madera.",
+        documents=[
+            Document(
+                page_content="Silla de madera",
+                metadata={"source": "/home/insa/Code/ChatBot-RAG/corpus/catalogo.pdf", "page": 2},
+            )
+        ],
+        context="Silla de madera disponible.",
+    )
+    service = MagicMock()
+    service.chat.return_value = trace
+    judge = MagicMock()
+    judge.invoke.side_effect = RuntimeError("judge boom")
+
+    result = _run_case(service, judge, _golden_case())
+
+    assert result.judge_error == "RuntimeError: judge boom"
+    assert result.verdict is None
+    assert result.answer == trace.response
+    assert result.context == trace.context
+    assert result.retrieved == [ExpectedSource(source="catalogo.pdf", page=3)]
