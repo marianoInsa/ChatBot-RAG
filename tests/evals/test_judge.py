@@ -56,6 +56,50 @@ def test_validate_verdict_normaliza_refusal_respondible_a_supported():
     assert normalized.accuracy == "incorrect"
 
 
+def test_validate_verdict_normaliza_refusal_respondible_correcto_a_incorrect():
+    verdict = Verdict(
+        accuracy="correct",
+        groundedness="not_applicable",
+        abstained=True,
+        reason="test",
+    )
+
+    normalized = validate_verdict(_case(True), verdict)
+
+    assert normalized.accuracy == "incorrect"
+    assert normalized.groundedness == "supported"
+    assert normalized.abstained is True
+
+
+def test_validate_verdict_normaliza_refusal_respondible_parcial_a_incorrect():
+    verdict = Verdict(
+        accuracy="partial",
+        groundedness="partial",
+        abstained=True,
+        reason="test",
+    )
+
+    normalized = validate_verdict(_case(True), verdict)
+
+    assert normalized.accuracy == "incorrect"
+    assert normalized.groundedness == "partial"
+    assert normalized.abstained is True
+
+
+def test_validate_verdict_no_modifica_respondible_no_abstencido_correcto():
+    verdict = Verdict(
+        accuracy="correct",
+        groundedness="supported",
+        abstained=False,
+        reason="test",
+    )
+
+    normalized = validate_verdict(_case(True), verdict)
+
+    assert normalized is verdict
+    assert normalized.accuracy == "correct"
+
+
 def test_validate_verdict_acepta_casos_validos():
     answerable = Verdict(
         accuracy="correct",

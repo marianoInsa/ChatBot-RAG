@@ -16,6 +16,7 @@ Accuracy, contra la respuesta de referencia:
 - correct: contiene los hechos centrales de la referencia y no la contradice. Puede agregar detalles correctos que no cambien la respuesta.
 - partial: contiene parte de los hechos centrales, pero omite alguno importante o tiene una imprecisión menor.
 - incorrect: contradice la referencia, omite el hecho central o responde otra cosa.
+- En casos respondibles, una negativa nunca es correct: si el modelo se abstiene, accuracy es incorrect.
 
 Groundedness, contra el contexto recuperado:
 - supported: todas las afirmaciones factuales de la respuesta están respaldadas por el contexto.
@@ -57,12 +58,16 @@ respuesta_generada:
 
 def validate_verdict(case: GoldenCase, verdict: Verdict) -> Verdict:
     if case.answerable:
+        updates: dict[str, str] = {}
         if verdict.groundedness == "not_applicable":
             # Una negativa sin afirmaciones factuales no inventa nada.
-            if verdict.abstained:
-                return verdict.model_copy(update={"groundedness": "supported"})
-            raise ValueError("groundedness no puede ser not_applicable en un caso respondible")
-        return verdict
+            if not verdict.abstained:
+                raise ValueError("groundedness no puede ser not_applicable en un caso respondible")
+            updates["groundedness"] = "supported"
+        if verdict.abstained and verdict.accuracy != "incorrect":
+            # Una negativa en un caso respondible nunca es correcta.
+            updates["accuracy"] = "incorrect"
+        return verdict.model_copy(update=updates) if updates else verdict
 
     # En fuera de alcance groundedness no se mide; se normaliza para no
     # descartar un veredicto válido de accuracy/abstention.
