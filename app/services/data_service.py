@@ -109,9 +109,9 @@ if __name__ == "__main__":
     from dotenv import load_dotenv
     load_dotenv()
     # from app.embeddings.gemini import get_gemini_embeddings
-    from app.embedding_models.huggingface import hugging_face_embeddings
+    from app.embedding_models.huggingface import get_huggingface_embeddings
     # embeddings = get_gemini_embeddings()
-    data_service = DataIngestionService(embeddings=hugging_face_embeddings)
+    data_service = DataIngestionService(embeddings=get_huggingface_embeddings())
     vector_store = data_service.vectorize()
     print("--- INFORMACION DEL PIPELINE ---")
     print(f"Fuente de datos          : {data_service.settings.file_path}")

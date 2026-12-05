@@ -2,4 +2,9 @@
 .env
 .vscode/
 __pycache__/
+node_modules/
+.pytest_cache/
+.coverage
+htmlcov/
+*.sarif
 evals/reports/

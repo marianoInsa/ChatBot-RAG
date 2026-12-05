@@ -113,12 +113,11 @@ if __name__ == "__main__":
     from dotenv import load_dotenv
 
     load_dotenv()
-    from app.chat_models.gemini import get_gemini
     from app.chat_models.groq import get_groq
-    from app.embedding_models.huggingface import hugging_face_embeddings
+    from app.embedding_models.huggingface import get_huggingface_embeddings
     from app.services.data_service import DataIngestionService
 
-    data_service = DataIngestionService(hugging_face_embeddings)
+    data_service = DataIngestionService(get_huggingface_embeddings())
     vector_store = data_service.load_vector_store()
 
     chat_service = ChatService(vector_store=vector_store, chat_model=get_groq())

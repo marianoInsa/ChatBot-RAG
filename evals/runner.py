@@ -185,7 +185,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         raise SystemExit("El generador y el juez deben usar proveedores distintos")
 
     from app.chat_models.factory import get_chat_model
-    from app.embedding_models.huggingface import hugging_face_embeddings
+    from app.embedding_models.huggingface import get_huggingface_embeddings
     from app.services.chat_service import ChatService
     from app.services.data_service import DataIngestionService
 
@@ -198,7 +198,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     judge = build_judge(args.judge)
 
     index_dir = _ensure_index()
-    vector_store = DataIngestionService(hugging_face_embeddings).load_vector_store()
+    vector_store = DataIngestionService(get_huggingface_embeddings()).load_vector_store()
     service = ChatService(vector_store, generator)
 
     started = datetime.now(timezone.utc)

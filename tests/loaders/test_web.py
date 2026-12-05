@@ -1,7 +1,6 @@
 """Tests para app/loaders/web.py"""
-from unittest.mock import patch, MagicMock, PropertyMock
+from unittest.mock import patch, MagicMock
 from langchain_core.documents import Document
-import pytest
 
 
 class TestSeleniumURLLoaderWithWait:

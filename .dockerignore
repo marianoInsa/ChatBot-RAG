@@ -1,27 +1,45 @@
-# Git
+# Git & Hooks
 .git
 .gitignore
 .github/
+.husky/
 
-# Entorno
+# Entorno & Node
 .env
 .env.example
 venv/
 .venv/
+node_modules/
+package.json
+package-lock.json
+commitlint.config.mjs
 
-# Python
+# Python & Tests
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+pytest.ini
+ruff.toml
+requirements-dev.txt
+tests/
+evals/
+e2e/
 
-# IDE
+# IDE & Tools
 .vscode/
+.superpowers/
+*.sarif
 
-# Docker
+# Docker & Infra
 Dockerfile
 Dockerfile.ollama
 docker-compose.yml
+docker-compose.ci.yml
+infra/
 
 # Docs
 doc/

@@ -41,6 +41,14 @@ class Settings(BaseSettings):
     max_context_length: int = 4000
 
     port: int = 8000
+    cors_origins: str = os.getenv(
+        "CORS_ORIGINS",
+        "https://chatbot-rag-ui.streamlit.app,http://localhost:8501,http://127.0.0.1:8501",
+    )
+
+    @property
+    def cors_origins_list(self) -> List[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
     model_config = SettingsConfigDict(
         env_file = ".env"

@@ -1,8 +1,6 @@
 """Tests para app/services/chat_service.py"""
 
 from unittest.mock import MagicMock, patch
-
-import pytest
 from langchain_core.documents import Document
 
 
@@ -179,5 +177,7 @@ class TestChatService:
         mock_model.invoke.assert_called_once()
         # Verificar que el contexto pasado al prompt no exceda 500 caracteres
         call_args = mock_model.invoke.call_args[0][0]
-        # El contexto en el prompt debería estar truncado
+        prompt_text = str(call_args)
+        assert "A" * 500 in prompt_text
+        assert "A" * 501 not in prompt_text
         assert result == "Respuesta."

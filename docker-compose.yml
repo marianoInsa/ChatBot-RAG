@@ -1,29 +1,43 @@
 services:
   chatbot:
     image: marianoinsa/chatbot-rag:dev
-    build: .
+    build:
+      context: .
+      target: dev
     container_name: chatbot
     ports:
       - "8000:8000"
     environment:
       - ENABLE_OLLAMA=true
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import json, urllib.request; d = json.loads(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()); assert d['status'] == 'ok'\"",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
     depends_on:
       - ollama
 
   chatbot-ui:
-    build: .
+    build:
+      context: .
+      target: ui
     container_name: chatbot-ui
     ports:
       - "8501:8501"
     environment:
       - API_URL=http://chatbot:8000
-    command: ["streamlit", "run", "streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
     depends_on:
-      - chatbot
+      chatbot:
+        condition: service_healthy
 
   # Ollama con LLaMa 2 pre-cargado
   ollama:
-    image: marianoinsa/ollama-llama2:latest
+    image: docker.io/marianoinsa/ollama-llama2:latest
     container_name: ollama-preloaded
     ports:
       - "11434:11434"

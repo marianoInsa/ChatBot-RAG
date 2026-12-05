@@ -1,0 +1,7 @@
+MAX_FILES="${MAX_COMMIT_FILES:-10}"
+STAGED_COUNT=$(git diff --cached --name-only --diff-filter=ACMRTD | wc -l | tr -d ' ')
+
+if [ "${ALLOW_LARGE_COMMIT:-0}" != "1" ] && [ "$STAGED_COUNT" -gt "$MAX_FILES" ]; then
+  echo "ERROR: $STAGED_COUNT staged files exceed limit ($MAX_FILES). Split into atomic commits or use ALLOW_LARGE_COMMIT=1." >&2
+  exit 1
+fi

@@ -2,7 +2,6 @@
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 from langchain_core.documents import Document
-import pytest
 
 
 class TestPDFLoader:

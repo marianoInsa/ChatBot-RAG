@@ -1,6 +1,5 @@
 """Tests para app/loaders/normalizer.py"""
 from langchain_core.documents import Document
-import pytest
 
 from app.loaders.normalizer import normalize_documents
 
