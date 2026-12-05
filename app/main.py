@@ -1,8 +1,7 @@
-from dotenv import load_dotenv
-load_dotenv()
-
 import logging
 from contextlib import asynccontextmanager
+
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 import uvicorn
@@ -19,6 +18,8 @@ from app.services.data_service import DataIngestionService
 from app.services.chat_service import ChatService
 
 from app.config.config import get_settings
+
+load_dotenv()
 settings = get_settings()
 
 # CONFIGURACIÓN DE LOGGER
@@ -55,15 +56,38 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 @app.get("/", response_class=JSONResponse)
-def health_check():
+def root_status():
     return {"status": "ok", "service": "ChatBot RAG API"}
+
+@app.get("/health", response_class=JSONResponse)
+def health_check():
+    chunks = getattr(getattr(vector_store, "index", None), "ntotal", 0)
+    if vector_store is not None and isinstance(chunks, int) and chunks > 0:
+        return JSONResponse(
+            status_code=200,
+            content={
+                "status": "ok",
+                "service": "ChatBot RAG API",
+                "vector_store": "loaded",
+                "chunks": chunks,
+            },
+        )
+    return JSONResponse(
+        status_code=503,
+        content={
+            "status": "degraded",
+            "service": "ChatBot RAG API",
+            "vector_store": "unavailable",
+            "chunks": 0,
+        },
+    )
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat_endpoint(request: ChatQuestion):
@@ -93,9 +117,9 @@ async def chat_endpoint(request: ChatQuestion):
     except HTTPException as http_exc:
         raise http_exc
 
-    except Exception as e:
-        logger.error(f"Error en el endpoint de chat: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Error en el endpoint de chat")
+        raise HTTPException(status_code=500, detail="Error interno del servidor.")
 
 # SERVIDOR LANGSERVE
 def rag_chain(request: ChatQuestion | dict) -> ChatResponse:
