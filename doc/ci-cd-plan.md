@@ -1,0 +1,37 @@
+# Plan CI/CD — ChatBot-RAG
+
+Plan de implementación por fases para llevar el pipeline de **ChatBot-RAG** al estándar de `HermanosJota` y `Bienal-Chaco-DS-TPI-2024`.
+
+## Flujo Objetivo
+
+`PR / push main / schedule semanal / workflow_dispatch(image_tag)` -> `Semgrep SAST (SARIF)` + `Ruff Lint & Unit Tests` + `Integration & API Regression (FAISS real)` -> `Docker Compose CI & HTTP E2E` -> `Publish GHCR (sha-7 + latest)` -> `Deploy Azure Container Apps (OIDC)` -> `HTTPS Smoke Test` -> `Auto-Rollback` + `GITHUB_STEP_SUMMARY`.
+
+*(La evaluación RAG offline en `evals/` permanece manual; no se ejecuta en CI).*
+
+## Decisiones Aprobadas
+
+| ID | Tema | Decisión |
+| :--- | :--- | :--- |
+| D-01 | Cómputo Azure | Azure Container Apps (ACA) Consumption + Bicep + OIDC (`0.5–1.0 vCPU / 1–2 GiB`) |
+| D-02 | Registry | GHCR público (`ghcr.io/<owner>/chatbot-rag`) con `GITHUB_TOKEN` |
+| D-03 | UI Streamlit | Producción en Streamlit Community Cloud; sin imagen UI en GHCR |
+| D-04 | Dependencias y HF | Split `requirements.txt` (UI), `requirements-api.txt` (API), `requirements-dev.txt` (dev/CI) + `all-MiniLM-L6-v2` pre-cacheado en `HF_HOME` |
+| D-05 | E2E en CI | `docker-compose.ci.yml` (`api:prod`) + suite HTTP con `pytest`/`httpx` (sin Playwright) |
+| D-06 | Seguridad y lint | Remediación baseline en Fase 0 + Ruff + Semgrep bloqueante (`--severity ERROR --error`) |
+| D-07 | Commits atómicos | Husky v9 + commitlint + límite de 10 archivos staged |
+
+## Estado de Fases
+
+| Fase | Descripción | Estado |
+| :--- | :--- | :--- |
+| Prep | Rama `feat/ci-cd-pipeline` + Husky v9 + commitlint | En progreso |
+| Fase 0 | Lazy HF embeddings, `/health`, `CORS_ORIGINS`, HTTP 500 sanitizado, split requirements, Ruff | Pendiente |
+| Fase 1 | Dockerfile multi-stage no-root + `.dockerignore` + `docker-compose.ci.yml` | Pendiente |
+| Fase 2 | Testing 4 niveles (Unit, Integration FAISS, Regression API, Container HTTP E2E) | Pendiente |
+| Fase 3 | `.semgrepignore`, `.github/workflows/ci-cd.yml` y Branch Protection en `main` | Pendiente |
+| Fase 4 | Publicación en GHCR e infraestructura Bicep + OIDC en Azure | Pendiente |
+| Fase 5 | CD automático, Smoke Test HTTPS, rollback automático/manual y actualización `README.md` | Pendiente |
+
+## Registro de Progreso
+
+- `[2026-12-05]` Rama `feat/ci-cd-pipeline` creada desde `main`. Decisiones `D-01` a `D-07` aprobadas.
