@@ -167,3 +167,51 @@ jobs:
       - name: Tear down Compose CI stack
         if: always()
         run: docker compose -f docker-compose.ci.yml down -v
+
+  publish-ghcr:
+    name: Publish Image to GHCR
+    runs-on: ubuntu-latest
+    needs: [e2e-regression]
+    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+    outputs:
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+      owner_lc: ${{ steps.meta.outputs.owner_lc }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set short SHA tag and lowercase owner
+        id: meta
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          OWNER_LC="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "image_tag=sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "owner_lc=${OWNER_LC}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API image to GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: prod
+          push: true
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner_lc }}/chatbot-rag:sha-${{ steps.meta.outputs.short_sha }}
+            ghcr.io/${{ steps.meta.outputs.owner_lc }}/chatbot-rag:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
