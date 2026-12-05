@@ -1,5 +1,5 @@
 """Tests para app/main.py — endpoints FastAPI."""
-from unittest.mock import patch, MagicMock, AsyncMock
+from unittest.mock import patch, MagicMock
 import pytest
 from fastapi.testclient import TestClient
 

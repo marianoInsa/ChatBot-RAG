@@ -1,6 +1,5 @@
 """Tests para app/chat_models/factory.py"""
 from unittest.mock import patch, MagicMock
-import pytest
 
 
 class TestGetChatModel:

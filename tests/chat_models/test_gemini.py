@@ -1,6 +1,5 @@
 """Tests para app/chat_models/gemini.py"""
 from unittest.mock import patch, MagicMock
-import pytest
 
 
 class TestGetGemini:

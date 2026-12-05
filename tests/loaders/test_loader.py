@@ -2,7 +2,6 @@
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 from langchain_core.documents import Document
-import pytest
 
 
 class TestLoadDocuments:
@@ -107,7 +106,7 @@ class TestLoadDocuments:
              patch.object(Path, "exists", return_value=False):
 
             from app.loaders.loader import load_documents
-            docs = load_documents("/tmp/corpus", include_web=False)
+            load_documents("/tmp/corpus", include_web=False)
 
         mock_web_class.assert_not_called()
 
