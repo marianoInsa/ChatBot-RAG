@@ -81,7 +81,7 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Run Ruff lint check
-        run: ruff check app tests streamlit_app.py
+        run: ruff check app evals tests streamlit_app.py
 
       - name: Run unit tests with coverage gate
         run: pytest -m "not integration and not e2e" --cov=app --cov-report=term-missing --cov-fail-under=80

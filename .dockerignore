@@ -26,6 +26,7 @@ pytest.ini
 ruff.toml
 requirements-dev.txt
 tests/
+evals/
 e2e/
 
 # IDE & Tools
