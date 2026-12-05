@@ -181,3 +181,32 @@ class TestChatService:
         assert "A" * 500 in prompt_text
         assert "A" * 501 not in prompt_text
         assert result == "Respuesta."
+
+    def test_format_response_normaliza_lista_de_bloques(self):
+        """Debe extraer texto y omitir bloques de pensamiento si el modelo devuelve una lista."""
+        from app.services.chat_service import ChatService
+
+        blocks = [
+            {"type": "thinking", "thinking": "Razonamiento interno"},
+            {"type": "text", "text": "Respuesta válida."},
+        ]
+        assert ChatService.format_response(blocks) == "Respuesta válida."
+
+    def test_chat_con_respuesta_en_bloques_de_lista(self):
+        """chat() debe manejar AIMessage.content como lista de bloques sin fallar."""
+        mock_vs = MagicMock()
+        mock_retriever = MagicMock()
+        mock_retriever.invoke.return_value = [
+            Document(page_content="Catálogo de muebles", metadata={})
+        ]
+        mock_vs.as_retriever.return_value = mock_retriever
+
+        mock_model = MagicMock()
+        mock_response = MagicMock()
+        mock_response.content = [{"type": "text", "text": "Ofrecemos sofás y mesas."}]
+        mock_model.invoke.return_value = mock_response
+
+        service = self._create_service(mock_vs, mock_model)
+        trace = service.chat("¿Qué productos tienen?")
+
+        assert trace.response == "Ofrecemos sofás y mesas."
