@@ -1,8 +1,7 @@
 import logging
-import re
 from dataclasses import dataclass
 from textwrap import dedent
-from typing import List
+from typing import Any, List
 
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
@@ -10,6 +9,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
 
+from app.chat_models.response_utils import clean_model_response, extract_text_content
 from app.config.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -77,12 +77,12 @@ class ChatService:
     def generate_response(self, question: str, context: str) -> str:
         messages = self.prompt.format_messages(context=context, question=question)
         response = self.chat_model.invoke(messages)
-        return response.content
+        return extract_text_content(response.content)
 
     @staticmethod
-    def format_response(response: str) -> str:
-        # eliminar bloques <think>
-        return re.sub(r"<think>.*?</think>", "", response, flags=re.DOTALL).strip()
+    def format_response(response: Any) -> str:
+        # eliminar bloques <think> y normalizar listas de bloques
+        return clean_model_response(response)
 
     def chat(self, question: str) -> ChatTrace:
         logger.info("Procesando la pregunta...")
