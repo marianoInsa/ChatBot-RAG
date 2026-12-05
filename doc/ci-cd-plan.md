@@ -26,7 +26,7 @@ Plan de implementación por fases para llevar el pipeline de **ChatBot-RAG** al 
 | :--- | :--- | :--- |
 | Prep | Rama `feat/ci-cd-pipeline` + Husky v9 + commitlint | Completada |
 | Fase 0 | Lazy HF embeddings, `/health`, `CORS_ORIGINS`, HTTP 500 sanitizado, split requirements, Ruff | Completada |
-| Fase 1 | Dockerfile multi-stage no-root + `.dockerignore` + `docker-compose.ci.yml` | Pendiente |
+| Fase 1 | Dockerfile multi-stage no-root + `.dockerignore` + `docker-compose.ci.yml` | Completada |
 | Fase 2 | Testing 4 niveles (Unit, Integration FAISS, Regression API, Container HTTP E2E) | Pendiente |
 | Fase 3 | `.semgrepignore`, `.github/workflows/ci-cd.yml` y Branch Protection en `main` | Pendiente |
 | Fase 4 | Publicación en GHCR e infraestructura Bicep + OIDC en Azure | Pendiente |
@@ -37,3 +37,4 @@ Plan de implementación por fases para llevar el pipeline de **ChatBot-RAG** al 
 - `[2026-12-05]` Rama `feat/ci-cd-pipeline` creada desde `main`. Decisiones `D-01` a `D-07` aprobadas.
 - `[2026-12-05]` Prep completada: Husky v9 + commitlint + límite atómico de 10 archivos configurados (`8c4b761`).
 - `[2026-12-05]` Fase 0 completada: lazy HF embeddings, `GET /health` (`200`/`503`), `CORS_ORIGINS`, 500 sanitizado, split `requirements*.txt`, `ruff.toml` (`0` errores) y `pytest` unitario (`56 passed` en `11.27s`, `83.46%` cobertura, `0` warnings).
+- `[2026-12-05]` Fase 1 completada: `Dockerfile` multi-stage `python:3.12-slim` (`chatbot-rag:ci` 2.17 GB, `uid=100(appuser)`, sin `.env`/`pytest`, `HF_HOME` offline pre-cacheado) + `docker-compose.ci.yml` saludable en `/health` (`chunks: 78`).
