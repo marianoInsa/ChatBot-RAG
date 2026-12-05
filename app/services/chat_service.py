@@ -1,15 +1,26 @@
+import logging
+import re
+from dataclasses import dataclass
+from textwrap import dedent
 from typing import List
+
+from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
+from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
-from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_community.vectorstores import FAISS
-from textwrap import dedent
-import re
-import logging
+
 from app.config.config import get_settings
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class ChatTrace:
+    response: str
+    documents: List[Document]
+    context: str
+
 
 class ChatService:
     def __init__(self, vector_store: FAISS, chat_model: BaseChatModel):
@@ -21,19 +32,19 @@ class ChatService:
 
     def _build_retriever(self) -> BaseRetriever:
         return self.vector_store.as_retriever(
-            search_type="mmr", # Maximal Marginal Relevance
+            search_type="mmr",  # Maximal Marginal Relevance
             search_kwargs={
                 "k": self.settings.mmr_k,
                 "fetch_k": self.settings.mmr_fetch_k,
-                "lambda_mult": self.settings.mmr_lambda_mult
-            }
+                "lambda_mult": self.settings.mmr_lambda_mult,
+            },
         )
-    
+
     def retrieve(self, query: str) -> List[Document]:
         logger.info("Recuperando documentos...")
         relevant_docs = self.retriever.invoke(query)
         return relevant_docs
-    
+
     def _build_prompt(self) -> ChatPromptTemplate:
         system_template = dedent("""
         Eres un Asistente Virtual experto de la mueblería "Hermanos Jota".
@@ -56,35 +67,34 @@ class ChatService:
 
         Pregunta del cliente: {question}
         """)
-        
+
         return ChatPromptTemplate.from_template(system_template)
-    
+
     @staticmethod
     def format_docs(docs: List[Document]) -> str:
-        return "\n\n".join(
-            doc.page_content for doc in docs if doc.page_content
-        )
-    
+        return "\n\n".join(doc.page_content for doc in docs if doc.page_content)
+
     def generate_response(self, question: str, context: str) -> str:
-        messages = self.prompt.format_messages(
-            context=context,
-            question=question
-        )
+        messages = self.prompt.format_messages(context=context, question=question)
         response = self.chat_model.invoke(messages)
         return response.content
-    
+
     @staticmethod
     def format_response(response: str) -> str:
-        #eliminar bloques <think>
+        # eliminar bloques <think>
         return re.sub(r"<think>.*?</think>", "", response, flags=re.DOTALL).strip()
-    
-    def chat(self, question: str) -> str:
+
+    def chat(self, question: str) -> ChatTrace:
         logger.info("Procesando la pregunta...")
-        
+
         relevant_docs = self.retrieve(question)
         if not relevant_docs:
-            return "Lo siento, no tengo información disponible para responder a su pregunta."
-        
+            return ChatTrace(
+                response="Lo siento, no tengo información disponible para responder a su pregunta.",
+                documents=[],
+                context="",
+            )
+
         context = self.format_docs(relevant_docs)
         if len(context) > self.settings.max_context_length:
             context = context[: self.settings.max_context_length]
@@ -92,23 +102,26 @@ class ChatService:
 
         response = self.generate_response(question, context)
         response = self.format_response(response)
-        return response
+        return ChatTrace(
+            response=response,
+            documents=relevant_docs,
+            context=context,
+        )
+
 
 if __name__ == "__main__":
     from dotenv import load_dotenv
+
     load_dotenv()
     from app.chat_models.groq import get_groq
-    from app.services.data_service import DataIngestionService
     from app.embedding_models.huggingface import get_huggingface_embeddings
+    from app.services.data_service import DataIngestionService
 
     data_service = DataIngestionService(get_huggingface_embeddings())
     vector_store = data_service.load_vector_store()
 
-    chat_service = ChatService(
-        vector_store=vector_store, 
-        chat_model=get_groq()
-    )
+    chat_service = ChatService(vector_store=vector_store, chat_model=get_groq())
     query = "Hola, cuáles son los productos más vendidos?"
 
     response = chat_service.chat(query)
-    print(response)
+    print(response.response)

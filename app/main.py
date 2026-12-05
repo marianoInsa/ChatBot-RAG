@@ -110,7 +110,7 @@ async def chat_endpoint(request: ChatQuestion):
 
         chat_service = ChatService(vector_store, chat_model)
 
-        response = chat_service.chat(request.question)
+        response = chat_service.chat(request.question).response
 
         return ChatResponse(response=response)
 
@@ -146,7 +146,7 @@ def rag_chain(request: ChatQuestion | dict) -> ChatResponse:
         raise ValueError("Modelo de chat no soportado.")
 
     chat_service = ChatService(vector_store, chat_model)
-    response = chat_service.chat(question)
+    response = chat_service.chat(question).response
     return ChatResponse(response=response)
 
 rag = RunnableLambda(rag_chain).with_types(

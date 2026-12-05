@@ -45,6 +45,12 @@ The solution is fully containerized using **Docker**, allowing for seamless hybr
 - **Design Patterns**: Implements the **Factory Pattern** for scalable model integration (dynamic selection of LLMs and Embeddings) and the **Service Layer Pattern** to strictly decouple business logic from the API endpoints.
 - **CI/CD Pipeline**: Automated testing, building and deploying the application using GitHub Actions.
 
+## RAG Evaluation
+
+Offline evaluation with a frozen 30-case golden set, an LLM judge from a different provider, and per-case plus aggregate reports. Manual execution only; it does not run in CI and does not change the chatbot API.
+
+See [doc/evaluacion.md](doc/evaluacion.md) for setup, metrics, baseline, and limitations.
+
 ## Component Diagram
 
 ![Component Diagram](doc/component_diagram.png)
