@@ -29,8 +29,8 @@ Plan de implementación por fases para llevar el pipeline de **ChatBot-RAG** al 
 | Fase 1 | Dockerfile multi-stage no-root + `.dockerignore` + `docker-compose.ci.yml` | Completada |
 | Fase 2 | Testing 4 niveles (Unit, Integration FAISS, Regression API, Container HTTP E2E) | Completada |
 | Fase 3 | `.semgrepignore`, `.github/workflows/ci-cd.yml` y Branch Protection en `main` | Completada |
-| Fase 4 | Publicación en GHCR e infraestructura Bicep + OIDC en Azure | Pendiente |
-| Fase 5 | CD automático, Smoke Test HTTPS, rollback automático/manual y actualización `README.md` | Pendiente |
+| Fase 4 | Publicación en GHCR e infraestructura Bicep + OIDC en Azure | Completada |
+| Fase 5 | CD automático, Smoke Test HTTPS, rollback automático/manual y actualización `README.md` | Completada |
 
 ## Registro de Progreso
 
@@ -41,3 +41,5 @@ Plan de implementación por fases para llevar el pipeline de **ChatBot-RAG** al 
 - `[2026-12-05]` Fase 2 completada: `60` unit tests (`10.74s`, `84.81%` cov), `7` integration/regression tests contra FAISS real (`3/3` corridas en verde), `3` E2E HTTP contra `docker-compose.ci.yml` (`3/3` corridas en verde + prueba negativa exit `1`).
 - `[2026-12-05]` Fase 3 (local): `.semgrepignore` + `.github/workflows/ci-cd.yml` (reemplaza `main.yml`). Semgrep OSS (`125` reglas, `66` archivos): `0` hallazgos `ERROR`; YAML y Ruff en verde. Pendiente push/PR y Branch Protection en `main`.
 - `[2026-12-05]` Fase 3 completada: PR #8 pasó los 4 jobs CI (`Semgrep SAST`, `Lint & Unit Tests`, `Integration & API Regression`, `Docker Compose CI & HTTP E2E`) y SARIF aceptado en GitHub Code Scanning.
+- `[2026-12-05]` Fase 4 completada: `infra/main.bicep` + `infra/deploy.ps1` + `publish-ghcr` (PR #9); imagen `sha-eee5a02` publicada en GHCR, infraestructura ACA + OIDC aprovisionada, GitHub Environment `Production` configurado y `/health` productivo en `200`.
+- `[2026-12-05]` Fase 5 completada: `deploy-azure` (OIDC, `az containerapp update`, Smoke Test HTTPS, rollback automático y manual por `image_tag`) y `README.md` actualizados.
