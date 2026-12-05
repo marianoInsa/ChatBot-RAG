@@ -1,0 +1,57 @@
+param(
+  [string]$ResourceGroup = "rg-chatbot-rag-prod",
+  [string]$Location = "brazilsouth",
+  [string]$GitHubOwner = "marianoinsa",
+  [string]$ImageTag = "latest",
+  [string]$CorsOrigins = "https://chatbot-rag-ui.streamlit.app",
+  [int]$ApiMinReplicas = 0,
+  [int]$ApiMaxReplicas = 2
+)
+
+$ErrorActionPreference = "Stop"
+
+foreach ($ns in @("Microsoft.App", "Microsoft.OperationalInsights", "Microsoft.ManagedIdentity")) {
+  $state = az provider show --namespace $ns --query registrationState -o tsv
+  if ($state -ne "Registered") {
+    Write-Host "Registrando provider $ns..."
+    az provider register --namespace $ns --wait | Out-Null
+  }
+}
+
+Write-Host "Asegurando Resource Group $ResourceGroup en $Location..."
+az group create --name $ResourceGroup --location $Location -o none
+
+$ownerLc = $GitHubOwner.ToLowerInvariant()
+$apiImage = "ghcr.io/${ownerLc}/chatbot-rag:${ImageTag}"
+$templateFile = Join-Path $PSScriptRoot "main.bicep"
+
+Write-Host "Desplegando infraestructura Bicep ($ImageTag)..."
+$tmpParams = [System.IO.Path]::GetTempFileName()
+try {
+  @{
+    location       = @{ value = $Location }
+    apiImage       = @{ value = $apiImage }
+    corsOrigins    = @{ value = $CorsOrigins }
+    apiMinReplicas = @{ value = $ApiMinReplicas }
+    apiMaxReplicas = @{ value = $ApiMaxReplicas }
+  } | ConvertTo-Json -Depth 4 | Set-Content -Path $tmpParams -Encoding UTF8
+
+  $outputs = az deployment group create `
+    --resource-group $ResourceGroup `
+    --template-file $templateFile `
+    --parameters "@$tmpParams" `
+    --query "properties.outputs" `
+    -o json | ConvertFrom-Json
+} finally {
+  Remove-Item -Path $tmpParams -Force -ErrorAction SilentlyContinue
+}
+
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+[PSCustomObject]@{
+  apiUrl          = $outputs.apiUrl.value
+  apiFqdn         = $outputs.apiFqdn.value
+  oidcClientId    = $outputs.oidcClientId.value
+  oidcPrincipalId = $outputs.oidcPrincipalId.value
+  environmentName = $outputs.environmentName.value
+} | ConvertTo-Json
