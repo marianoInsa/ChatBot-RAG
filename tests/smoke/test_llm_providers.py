@@ -1,6 +1,5 @@
 """Smoke tests livianos en vivo para verificar disponibilidad de modelos Groq y Gemini."""
 import os
-import re
 
 import httpx
 import pytest
@@ -8,13 +7,10 @@ from dotenv import load_dotenv
 
 from app.chat_models.gemini import get_gemini
 from app.chat_models.groq import get_groq
+from app.chat_models.response_utils import clean_model_response
 from app.config.config import get_settings
 
 load_dotenv()
-
-
-def _clean_response(text: str) -> str:
-    return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
 
 
 @pytest.mark.live_models
@@ -37,7 +33,7 @@ def test_groq_model_catalog_and_ping():
     chat_model = get_groq(user_api_key=api_key)
     assert chat_model is not None
     result = chat_model.invoke("Responde únicamente OK")
-    cleaned = _clean_response(str(result.content))
+    cleaned = clean_model_response(result.content)
     assert cleaned, f"Groq devolvió respuesta vacía para '{model_id}'."
 
 
@@ -62,5 +58,5 @@ def test_gemini_model_catalog_and_ping():
     chat_model = get_gemini(user_api_key=api_key)
     assert chat_model is not None
     result = chat_model.invoke("Responde únicamente OK")
-    cleaned = _clean_response(str(result.content))
+    cleaned = clean_model_response(result.content)
     assert cleaned, f"Gemini devolvió respuesta vacía para '{model_id}'."
