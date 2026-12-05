@@ -249,7 +249,7 @@ pip install -r requirements-dev.txt
 ruff check app evals tests streamlit_app.py
 
 # Run unit tests with coverage gate
-pytest -m "not integration and not e2e" --cov=app --cov-report=term-missing --cov-fail-under=80
+pytest -m "not integration and not e2e and not live_models" --cov=app --cov-report=term-missing --cov-fail-under=80
 
 # Run integration & API regression tests (real FAISS)
 pytest tests/integration -v

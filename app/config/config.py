@@ -11,8 +11,8 @@ class Settings(BaseSettings):
     ollama_model : str = os.getenv("OLLAMA_MODEL", "llama2")
     enable_ollama : bool = os.getenv("ENABLE_OLLAMA", "false").lower() == "true"
     
-    groq_model : str = os.getenv("GROQ_MODEL", "qwen/qwen3-32b")
-    google_model : str = os.getenv("GOOGLE_MODEL", "gemini-2.5-flash-lite")
+    groq_model : str = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    google_model : str = os.getenv("GOOGLE_MODEL", "gemini-flash-lite-latest")
 
     groq_api_key: str = os.getenv("GROQ_API_KEY", "")
     google_api_key: str = os.getenv("GOOGLE_API_KEY", "")

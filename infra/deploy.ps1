@@ -4,6 +4,8 @@ param(
   [string]$GitHubOwner = "marianoinsa",
   [string]$ImageTag = "latest",
   [string]$CorsOrigins = "https://chatbot-rag-ui.streamlit.app",
+  [string]$GroqModel = "openai/gpt-oss-20b",
+  [string]$GoogleModel = "gemini-flash-lite-latest",
   [int]$ApiMinReplicas = 0,
   [int]$ApiMaxReplicas = 2
 )
@@ -32,6 +34,8 @@ try {
     location       = @{ value = $Location }
     apiImage       = @{ value = $apiImage }
     corsOrigins    = @{ value = $CorsOrigins }
+    groqModel      = @{ value = $GroqModel }
+    googleModel    = @{ value = $GoogleModel }
     apiMinReplicas = @{ value = $ApiMinReplicas }
     apiMaxReplicas = @{ value = $ApiMaxReplicas }
   } | ConvertTo-Json -Depth 4 | Set-Content -Path $tmpParams -Encoding UTF8
