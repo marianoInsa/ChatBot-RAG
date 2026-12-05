@@ -1,6 +1,6 @@
 # ChatBot RAG
 
-[![Build and Deploy](https://github.com/marianoInsa/ChatBot-RAG/actions/workflows/main.yml/badge.svg)](https://github.com/marianoInsa/ChatBot-RAG/actions/workflows/main.yml)
+[![CI/CD Pipeline](https://github.com/marianoInsa/ChatBot-RAG/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/marianoInsa/ChatBot-RAG/actions/workflows/ci-cd.yml)
 
 ![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
 ![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)
@@ -15,10 +15,10 @@
 
 The chatbot leverages **LangChain**, **FastAPI**, and a Multi-LLM architecture (**Ollama**, **Groq**, **Gemini**) to answer questions based on web documents and PDF files using RAG (Retrieval-Augmented Generation).
 
-The solution is fully containerized using **Docker**, allowing for seamless hybrid deployment: a lightweight version for **Azure App Service** and a full version with local LLMs (LLaMa 2) for local development, with a **Streamlit** interface hosted on **Streamlit Community Cloud**. The architecture focuses on modularity, efficient information retrieval using **FAISS**, and "Lazy Loading" strategies for resource optimization.
+The solution is fully containerized using **Docker**, allowing for seamless hybrid deployment: a lightweight, non-root production image for **Azure Container Apps** and a full version with local LLMs (LLaMa 2) for local development, with a **Streamlit** interface hosted on **Streamlit Community Cloud**. The architecture focuses on modularity, efficient information retrieval using **FAISS**, and "Lazy Loading" strategies for resource optimization.
 
 - **UI (Streamlit):** [chatbot-rag-ui.streamlit.app](https://chatbot-rag-ui.streamlit.app/)
-- **API (Azure):** [chatbot-hermanosjota.azurewebsites.net](https://chatbot-hermanosjota.azurewebsites.net)
+- **API (Azure Container Apps):** Configured via `API_URL` in Streamlit Community Cloud secrets.
 
 ## Technologies Used
 
@@ -31,8 +31,8 @@ The solution is fully containerized using **Docker**, allowing for seamless hybr
 - **FAISS**: VectorStore for efficient similarity search and information retrieval.
 - **HuggingFace**: Used for generating embeddings locally.
 - **Docker**: Containerization of services (API + Ollama) for seamless deployment.
-- **GitHub Actions**: CI/CD automation for building and pushing images to Docker Hub and Azure.
-- **Azure App Service**: Cloud platform used for the API backend deployment (Web App for Containers).
+- **GitHub Actions**: CI/CD automation for SAST (Semgrep), linting (Ruff), 4-level testing, publishing to **GHCR**, and deploying to Azure with OIDC.
+- **Azure Container Apps**: Cloud platform used for the API backend deployment (provisioned with Bicep in `infra/`).
 - **Streamlit Community Cloud**: Free hosting platform for the Streamlit frontend.
 
 ## Key Features
@@ -96,23 +96,24 @@ The project follows a clean, modular architecture designed for maintainability a
 
 # Deployment
 
-## API — Azure Web App for Containers
+## API — Azure Container Apps (GHCR + OIDC)
 
-- **Container image**: The Azure Web App is configured to run the image built by GitHub Actions from this repository.
-- **Image name**: `${DOCKERHUB_USERNAME}/chatbot-rag`, where `DOCKERHUB_USERNAME` is the Docker Hub username stored as a GitHub secret.
+- **Container image**: Built by GitHub Actions (`Dockerfile` `target: prod`, non-root `appuser`, pre-cached embeddings) and published to **GitHub Container Registry (GHCR)**.
+- **Image name**: `ghcr.io/<owner>/chatbot-rag`
 - **Tags**:
-  - `latest`: always points to the most recent successful build from the `main` branch.
-  - Short commit SHA tag (e.g. `abc1234`): allows you to know exactly which commit is deployed and to roll back quickly.
-- **CI/CD flow**:
-  - On every push to `main`, GitHub Actions builds the image from the `Dockerfile`, pushes it to Docker Hub with both tags (`latest` and the short SHA), and then updates the Azure Web App to use the new SHA tag.
-  - Azure Web App for Containers pulls the new tagged image and restarts the container, ensuring that each deployment uses a fresh image version.
+  - `latest`: points to the most recent successful build from `main`.
+  - `sha-<7-chars>`: immutable commit SHA tag used for deployments and instant rollbacks.
+- **CI/CD & Rollback flow**:
+  - Pull Requests and pushes to `main` run **Semgrep SAST** (SARIF), **Ruff + Unit Tests**, **FAISS Integration & API Regression**, and **Docker Compose CI + HTTP E2E**.
+  - Merges to `main` publish to GHCR and deploy to **Azure Container Apps** via **OIDC (`azure/login@v2`)**, followed by an **HTTPS Smoke Test** (`/health`, `/`, `/api/chat` contract, CORS) and **automatic rollback** on failure.
+  - Manual rollback/redeploy: trigger `workflow_dispatch` on `main` with `image_tag=sha-<7-chars>` to skip CI/build and roll out an existing GHCR tag directly.
 
 ## UI — Streamlit Community Cloud
 
-- **Entry point**: `streamlit_app.py`
+- **Entry point**: `streamlit_app.py` (uses root `requirements.txt` for fast cloud builds).
 - **Live URL**: [https://chatbot-rag-ui.streamlit.app/](https://chatbot-rag-ui.streamlit.app/)
-- **Deploy**: Connected directly to this GitHub repository. Deploys automatically on every push to `main`. No changes to the GitHub Actions workflow required.
-- **Environment variable**: `API_URL = "https://chatbot-hermanosjota.azurewebsites.net"` configured in Streamlit Cloud secrets.
+- **Deploy**: Connected directly to this GitHub repository. Deploys automatically on every push to `main`.
+- **Environment variable**: `API_URL = "<azure-container-app-url>"` configured in Streamlit Cloud secrets.
 
 ---
 
@@ -223,39 +224,35 @@ docker compose down
 
 ## Strategy
 
-The project uses **PyTest** with **pytest-cov** for unit testing and code coverage. All tests are located in the `tests/` directory, mirroring the structure of `app/`:
+The project uses **PyTest**, **pytest-cov**, **httpx**, and **Ruff** (`pip install -r requirements-dev.txt`) across 4 testing levels:
 
-```text
-tests/
-├── chat_models/          # Tests for LLM factories (Gemini, Groq, Factory)
-├── embedding_models/     # Tests for Embedding factory
-├── loaders/              # Tests for PDF, Web, Normalizer, and Loader
-├── services/             # Tests for DataIngestionService and ChatService
-├── test_main.py          # Tests for FastAPI endpoints and rag_chain
-└── conftest.py           # Shared fixtures (mock settings, embeddings, etc.)
-```
-
-All tests use **mocks** to isolate dependencies (API keys, Selenium, FAISS, LLM providers), so they run fast and don't require any external services or credentials.
+1. **Unit tests** (`tests/chat_models/`, `tests/embedding_models/`, `tests/loaders/`, `tests/services/`, `tests/evals/`, `tests/test_main.py`): isolated with mocks (`>= 80%` coverage gate).
+2. **Integration & API Regression** (`tests/integration/`): loads the real FAISS index (`vector_store/huggingface`) and verifies HTTP contracts with a deterministic LLM.
+3. **Container E2E** (`tests/e2e/`): runs HTTP checks against the production container started via `docker-compose.ci.yml`.
+4. **SAST**: **Semgrep** (`p/python`, `p/owasp-top-ten`, `p/secrets`, `p/dockerfile`) blocking `ERROR` findings and uploading SARIF to GitHub Code Scanning.
 
 ## CI/CD Integration
 
-Tests are automatically executed in the **GitHub Actions** pipeline as the first step before building and deploying. If any test fails, the pipeline stops and the deployment is blocked:
+All checks run automatically in `.github/workflows/ci-cd.yml` on Pull Requests and pushes to `main`:
 
 ```text
-test → build-and-push → deploy
+semgrep + lint-and-unit + integration-regression → docker-compose e2e → publish-ghcr → deploy-azure (OIDC + smoke + auto-rollback)
 ```
 
 ## Running Tests Manually
 
 ```sh
-# Run all tests with verbose output
-pytest -v
+# Install dev & test dependencies
+pip install -r requirements-dev.txt
 
-# Run with coverage report in terminal
-pytest --cov=app --cov-report=term-missing -v
+# Lint check
+ruff check app evals tests streamlit_app.py
 
-# Generate HTML coverage report (saved to htmlcov/)
-pytest --cov=app --cov-report=html
+# Run unit tests with coverage gate
+pytest -m "not integration and not e2e" --cov=app --cov-report=term-missing --cov-fail-under=80
+
+# Run integration & API regression tests (real FAISS)
+pytest tests/integration -v
 ```
 
 ---
