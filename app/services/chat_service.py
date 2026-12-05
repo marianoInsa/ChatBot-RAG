@@ -98,7 +98,6 @@ if __name__ == "__main__":
     from dotenv import load_dotenv
     load_dotenv()
     from app.chat_models.groq import get_groq
-    from app.chat_models.gemini import get_gemini
     from app.services.data_service import DataIngestionService
     from app.embedding_models.huggingface import get_huggingface_embeddings
 

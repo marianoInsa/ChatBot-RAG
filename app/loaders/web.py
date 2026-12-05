@@ -78,7 +78,7 @@ class SeleniumURLLoaderWithWait:
                         time.sleep(2) 
                     else:
                         # Espera mínima para carga básica
-                        logger.info(f"No se requiere espera")
+                        logger.info("No se requiere espera")
                         driver.implicitly_wait(2)
 
                     # Parseo manual

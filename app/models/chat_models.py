@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import Optional, Literal
+from typing import Literal
 
 class ChatQuestion(BaseModel):
     question: str
