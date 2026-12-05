@@ -18,6 +18,12 @@ param apiImage string
 @description('Comma-separated allowed CORS origins')
 param corsOrigins string = 'https://chatbot-rag-ui.streamlit.app'
 
+@description('Default Groq chat model ID')
+param groqModel string = 'openai/gpt-oss-20b'
+
+@description('Default Google Gemini chat model ID')
+param googleModel string = 'gemini-flash-lite-latest'
+
 @description('Minimum API replicas')
 param apiMinReplicas int = 0
 
@@ -141,6 +147,14 @@ resource apiApp 'Microsoft.App/containerApps@2024-03-01' = {
             {
               name: 'USER_AGENT'
               value: 'ChatBot-RAG'
+            }
+            {
+              name: 'GROQ_MODEL'
+              value: groqModel
+            }
+            {
+              name: 'GOOGLE_MODEL'
+              value: googleModel
             }
           ]
           probes: [
