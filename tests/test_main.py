@@ -55,6 +55,30 @@ class TestHealthCheck:
         assert data["status"] == "ok"
         assert "service" in data
 
+    def test_health_endpoint_retorna_200_con_vector_store(self, client, mock_app_dependencies):
+        """GET /health debe retornar 200 cuando vector_store está cargado."""
+        import app.main as main_module
+        main_module.vector_store = mock_app_dependencies["vector_store"]
+
+        response = client.get("/health")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "ok"
+        assert data["vector_store"] == "loaded"
+        assert data["chunks"] == 10
+
+    def test_health_endpoint_retorna_503_sin_vector_store(self, client):
+        """GET /health debe retornar 503 si vector_store no está disponible."""
+        import app.main as main_module
+        main_module.vector_store = None
+
+        response = client.get("/health")
+        assert response.status_code == 503
+        data = response.json()
+        assert data["status"] == "degraded"
+        assert data["vector_store"] == "unavailable"
+        assert data["chunks"] == 0
+
 
 class TestChatEndpoint:
     """Tests para el endpoint POST /api/chat."""
@@ -104,6 +128,46 @@ class TestChatEndpoint:
         })
 
         assert response.status_code == 400
+
+    @patch("app.main.ChatService")
+    @patch("app.main.get_chat_model")
+    def test_error_inesperado_retorna_500_generico(self, mock_get_model, mock_chat_svc_class, client):
+        """Debe retornar 500 sin filtrar detalles internos de la excepción."""
+        mock_get_model.return_value = MagicMock()
+        mock_chat_svc = MagicMock()
+        mock_chat_svc.chat.side_effect = RuntimeError("secret-internal-stack-info")
+        mock_chat_svc_class.return_value = mock_chat_svc
+
+        response = client.post("/api/chat", json={
+            "question": "Hola",
+            "model_provider": "gemini",
+            "api_key": "fake-key"
+        })
+
+        assert response.status_code == 500
+        detail = response.json()["detail"]
+        assert detail == "Error interno del servidor."
+        assert "secret-internal-stack-info" not in detail
+
+    def test_cors_permite_origen_configurado_y_rechaza_no_autorizado(self, client):
+        """OPTIONS /api/chat refleja origen permitido y omite orígenes no autorizados."""
+        allowed = client.options(
+            "/api/chat",
+            headers={
+                "Origin": "https://chatbot-rag-ui.streamlit.app",
+                "Access-Control-Request-Method": "POST",
+            },
+        )
+        assert allowed.headers.get("access-control-allow-origin") == "https://chatbot-rag-ui.streamlit.app"
+
+        disallowed = client.options(
+            "/api/chat",
+            headers={
+                "Origin": "https://evil.example.com",
+                "Access-Control-Request-Method": "POST",
+            },
+        )
+        assert "access-control-allow-origin" not in disallowed.headers
 
 
 class TestRagChain:
