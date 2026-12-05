@@ -100,9 +100,9 @@ if __name__ == "__main__":
     from app.chat_models.groq import get_groq
     from app.chat_models.gemini import get_gemini
     from app.services.data_service import DataIngestionService
-    from app.embedding_models.huggingface import hugging_face_embeddings
+    from app.embedding_models.huggingface import get_huggingface_embeddings
 
-    data_service = DataIngestionService(hugging_face_embeddings)
+    data_service = DataIngestionService(get_huggingface_embeddings())
     vector_store = data_service.load_vector_store()
 
     chat_service = ChatService(
