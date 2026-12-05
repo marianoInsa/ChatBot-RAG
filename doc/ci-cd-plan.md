@@ -43,3 +43,4 @@ Plan de implementación por fases para llevar el pipeline de **ChatBot-RAG** al 
 - `[2026-12-05]` Fase 3 completada: PR #8 pasó los 4 jobs CI (`Semgrep SAST`, `Lint & Unit Tests`, `Integration & API Regression`, `Docker Compose CI & HTTP E2E`) y SARIF aceptado en GitHub Code Scanning.
 - `[2026-12-05]` Fase 4 completada: `infra/main.bicep` + `infra/deploy.ps1` + `publish-ghcr` (PR #9); imagen `sha-eee5a02` publicada en GHCR, infraestructura ACA + OIDC aprovisionada, GitHub Environment `Production` configurado y `/health` productivo en `200`.
 - `[2026-12-05]` Fase 5 completada: `deploy-azure` (OIDC, `az containerapp update`, Smoke Test HTTPS, rollback automático y manual por `image_tag`) y `README.md` actualizados.
+- `[2026-12-05]` Hardening modelos LLM: defaults actualizados a `openai/gpt-oss-20b` (Groq) y `gemini-flash-lite-latest` (Gemini), `streamlit_app.py` con manejo seguro de `HTTPError` y job `LLM Provider Smoke` obligatorio antes de `main`.

@@ -92,7 +92,7 @@ jobs:
         run: ruff check app evals tests streamlit_app.py
 
       - name: Run unit tests with coverage gate
-        run: pytest -m "not integration and not e2e" --cov=app --cov-report=term-missing --cov-fail-under=80
+        run: pytest -m "not integration and not e2e and not live_models" --cov=app --cov-report=term-missing --cov-fail-under=80
 
   integration-regression:
     name: Integration & API Regression
@@ -121,10 +121,32 @@ jobs:
       - name: Run integration and API regression tests
         run: pytest tests/integration -v
 
+  llm-provider-smoke:
+    name: LLM Provider Smoke
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.image_tag == '' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight LLM smoke dependencies
+        run: pip install pytest httpx langchain-groq langchain-google-genai pydantic-settings python-dotenv
+
+      - name: Run live LLM provider smoke tests
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: pytest tests/smoke -v --noconftest
+
   e2e-regression:
     name: Docker Compose CI & HTTP E2E
     runs-on: ubuntu-latest
-    needs: [semgrep, lint-and-unit, integration-regression]
+    needs: [semgrep, lint-and-unit, integration-regression, llm-provider-smoke]
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.image_tag == '' }}
     steps:
       - name: Checkout repository
