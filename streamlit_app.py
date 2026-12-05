@@ -176,7 +176,12 @@ else:
                 except requests.exceptions.Timeout:
                     answer = "❌ La solicitud tardó demasiado. Intentá de nuevo."
                 except requests.exceptions.HTTPError as e:
-                    detail = e.response.json().get("detail", str(e)) if e.response else str(e)
+                    detail = str(e)
+                    if e.response is not None:
+                        try:
+                            detail = e.response.json().get("detail", detail)
+                        except ValueError:
+                            detail = e.response.text or detail
                     answer = f"❌ Error del servidor: {detail}"
                 except Exception as e:
                     answer = f"❌ Error inesperado: {e}"
