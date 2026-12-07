@@ -4,12 +4,22 @@ from langchain_core.documents import Document
 import logging
 
 from app.loaders.pdf import PDFLoader
+from app.loaders.markdown import MarkdownLoader
 from app.loaders.web import WebLoader
 from app.loaders.normalizer import normalize_documents
 from app.config.config import get_settings
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
+
+
+def _load_file(file: Path) -> List[Document]:
+    if file.suffix.lower() == ".pdf":
+        return PDFLoader(file).load()
+    if file.suffix.lower() == ".md":
+        return MarkdownLoader(file).load()
+    return []
+
 
 def load_documents(path: str, include_web: bool = True) -> List[Document]:
     path = Path(path).resolve()
@@ -20,10 +30,10 @@ def load_documents(path: str, include_web: bool = True) -> List[Document]:
     try:
         if path.exists():
             if path.is_dir():
-                for pdf in path.glob("**/*.pdf"):
-                    all_docs.extend(PDFLoader(pdf).load())
-            elif path.is_file() and path.suffix.lower() == ".pdf":
-                all_docs.extend(PDFLoader(path).load())
+                for file in path.glob("**/*"):
+                    all_docs.extend(_load_file(file))
+            elif path.is_file() and path.suffix.lower() in {".pdf", ".md"}:
+                all_docs.extend(_load_file(path))
             else:
                 logger.warning(f"Ruta no soportada: {path}")
         logger.info(f"Carga local completada. Documentos cargados: {len(all_docs)}")

@@ -32,6 +32,30 @@ class TestLoadDocuments:
         assert len(docs) == 1
 
     @patch("app.loaders.loader.normalize_documents", side_effect=lambda x: x)
+    @patch("app.loaders.loader.MarkdownLoader")
+    @patch("app.loaders.loader.settings")
+    def test_carga_directorio_con_markdown(self, mock_settings, mock_markdown_class, mock_normalize):
+        """Debe cargar Markdown de un directorio recursivamente."""
+        mock_settings.urls = []
+
+        with patch.object(Path, "resolve", return_value=Path("/tmp/corpus")), \
+             patch.object(Path, "exists", return_value=True), \
+             patch.object(Path, "is_dir", return_value=True), \
+             patch.object(Path, "glob", return_value=[Path("/tmp/corpus/doc.md")]):
+
+            mock_loader = MagicMock()
+            mock_loader.load.return_value = [
+                Document(page_content="Markdown content", metadata={"source": "doc.md"})
+            ]
+            mock_markdown_class.return_value = mock_loader
+
+            from app.loaders.loader import load_documents
+            docs = load_documents("/tmp/corpus", include_web=False)
+
+        assert len(docs) == 1
+        mock_markdown_class.assert_called_once_with(Path("/tmp/corpus/doc.md"))
+
+    @patch("app.loaders.loader.normalize_documents", side_effect=lambda x: x)
     @patch("app.loaders.loader.PDFLoader")
     @patch("app.loaders.loader.settings")
     def test_carga_archivo_pdf_individual(self, mock_settings, mock_pdf_class, mock_normalize):
@@ -55,6 +79,31 @@ class TestLoadDocuments:
             docs = load_documents("/tmp/doc.pdf", include_web=False)
 
         assert len(docs) == 1
+
+    @patch("app.loaders.loader.normalize_documents", side_effect=lambda x: x)
+    @patch("app.loaders.loader.MarkdownLoader")
+    @patch("app.loaders.loader.settings")
+    def test_carga_archivo_markdown_individual(self, mock_settings, mock_markdown_class, mock_normalize):
+        """Debe cargar un archivo Markdown individual."""
+        mock_settings.urls = []
+
+        path = Path("/tmp/doc.md")
+        with patch.object(Path, "resolve", return_value=path), \
+             patch.object(Path, "exists", return_value=True), \
+             patch.object(Path, "is_dir", return_value=False), \
+             patch.object(Path, "is_file", return_value=True):
+
+            mock_loader = MagicMock()
+            mock_loader.load.return_value = [
+                Document(page_content="Contenido", metadata={})
+            ]
+            mock_markdown_class.return_value = mock_loader
+
+            from app.loaders.loader import load_documents
+            docs = load_documents("/tmp/doc.md", include_web=False)
+
+        assert len(docs) == 1
+        mock_markdown_class.assert_called_once_with(path)
 
     @patch("app.loaders.loader.normalize_documents", side_effect=lambda x: x)
     @patch("app.loaders.loader.settings")
