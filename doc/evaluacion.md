@@ -66,14 +66,14 @@ El generador y el juez deben usar proveedores distintos. El runner aborta si son
 
 ## 4. Conjunto dorado
 
-Archivo: `evals/golden_set.json`, versión `1.0`, congelado el `2026-12-02`.
+Archivo: `evals/golden_set.json`, versión `2.0`, congelado el `2026-12-07`.
 
 Esquema:
 
 ```json
 {
-  "version": "1.0",
-  "frozen_at": "2026-12-02",
+  "version": "2.0",
+  "frozen_at": "2026-12-07",
   "cases": [
     {
       "id": "CAT-01",
@@ -82,7 +82,7 @@ Esquema:
       "question": "¿Con qué tela está tapizada la Butaca Mendoza?",
       "reference_answer": "Está tapizada en bouclé Dusty Rose.",
       "expected_sources": [
-        {"source": "catalogo.pdf", "page": 5}
+        {"source": "catalogo.md", "page": null}
       ]
     }
   ]
@@ -94,10 +94,11 @@ Reglas:
 - 30 casos, 25 respondibles y 5 fuera de alcance; IDs y preguntas únicos.
 - Cada caso respondible tiene al menos una fuente esperada.
 - Cada caso fuera de alcance tiene `expected_sources: []` y una negativa de referencia.
-- `page` es la página del visor PDF, 1-based. No es el número impreso del catálogo.
-- Para PDFs, `source` es el nombre de archivo (`catalogo.pdf`, `manual-de-marca.pdf`).
+- `page` es la página del visor PDF, 1-based. No es el número impreso del catálogo. En Markdown es `null`.
+- Para PDFs y Markdown, `source` es el nombre de archivo (`catalogo.md`, `politica-de-envios.pdf`).
 - Para web, `source` es la URL exacta sin barra final.
 - El runner normaliza paths absolutos a basename antes de comparar.
+- El test de fuentes verifica que cada archivo exista en `corpus/` y que cada URL esté en `app/config/config.py`.
 
 El validador Pydantic rechaza cantidades incorrectas, IDs duplicados, preguntas duplicadas, casos fuera de alcance con fuentes y respondibles sin fuentes.
 
@@ -128,31 +129,31 @@ Cada reporte contiene:
 - `summary`: las cinco métricas con numerador, denominador y valor; conteos de `partial`, `answerable_abstentions`, `judge_errors`, `generation_errors` y desglose por veredicto.
 - `cases`: por caso, pregunta, referencia, fuentes esperadas, fuentes recuperadas, contexto exacto enviado al generador, respuesta generada, `retrieval_hit`, veredicto y errores.
 
-El contexto guardado es el contexto truncado que realmente vio el generador (`max_context_length=4000`).
+El contexto guardado es el contexto truncado que realmente vio el generador (`max_context_length=8000`).
 
-## 7. Baseline inicial
+## 7. Baseline vigente
 
-Archivo: `evals/baselines/2026-12-02.json`.
+Archivo: `evals/baselines/2026-12-07.json`.
 
 | Métrica | Resultado |
 |---|---:|
-| Retrieval hit rate | 20/25 = 80% |
-| Accuracy | 18/25 = 72% |
-| Groundedness | 24/25 = 96% |
+| Retrieval hit rate | 25/25 = 100% |
+| Accuracy | 14/25 = 56% |
+| Groundedness | 23/25 = 92% |
 | Hallucination rate | 1/25 = 4% |
-| Abstention accuracy | 4/5 = 80% |
-| Partial accuracy | 1 |
-| Answerable abstentions | 5 |
-| Judge errors | 0 |
+| Abstention accuracy | 3/5 = 60% |
+| Partial accuracy | 2 |
+| Answerable abstentions | 6 |
+| Judge errors | 1 |
 | Generation errors | 0 |
 
-Desglose de accuracy: 18 `correct`, 1 `partial` (CAT-01) y 6 `incorrect`. Desglose de groundedness: 24 `supported`, 0 `partial` y 1 `unsupported` (WEB-02, precio contradictorio). Los 6 `incorrect` de accuracy son 5 abstenciones en casos respondibles (CAT-04, CAT-08, MAR-02, WEB-03, WEB-08) más WEB-02.
+Desglose: 14 `correct`, 2 `partial` (CAT-01, MAR-02) y 8 `incorrect`. Groundedness: 23 `supported`, 0 `partial` y 1 `unsupported` (OOS-04). Las 6 abstenciones en casos respondibles son CAT-06, CAT-08, MAR-07, WEB-01, WEB-03 y WEB-04. Hay 1 error del juez (CAT-03). OOS-01 y OOS-04 respondieron sin abstenerse; OOS-04 además sin respaldo.
 
-El baseline se generó con el árbol de trabajo sucio por dos documentos locales sin commitear (`doc/debilidades_mejoras.md` y `doc/roadmap_innovacion.md`), que no afectan el índice ni el golden set; commit `90bcd8f`, el `2026-12-02` (inicio `23:27:16Z`, duración 288.191 s), índice `index.faiss` SHA-256 `a35ca84e...` e `index.pkl` SHA-256 `2b3e723c...`. Los hashes completos están en el reporte. El baseline queda congelado; no se ajustan métricas ni casos para hacerlo pasar.
+La baseline se generó el `2026-12-07` (inicio `20:33:02Z`, duración 489.665 s), commit `3873d52`, con el árbol sucio por el fix de Groq y documentos de plan; no afecta el índice ni el golden set. La baseline `2026-12-02` queda como histórico.
 
-**Brecha documentada:** accuracy 72% queda por debajo del umbral de 80%. La causa principal son las 5 abstenciones en casos respondibles, visibles en `answerable_abstentions`, más el error de precio de WEB-02. Se abre backlog de mejora del RAG; no se cambian umbrales ni casos. Retrieval hit rate 80% cumple el umbral, con 5 fallos (CAT-04, CAT-08, MAR-02, MAR-06, WEB-06).
+**Brecha documentada:** accuracy 56% queda por debajo del 80%. La causa principal es el chunking de 400 caracteres: separa nombre de producto y tabla de especificaciones, aunque el retrieval acierte la fuente. Los embeddings actuales (`all-MiniLM-L6-v2`) están orientados a inglés. No se cambian umbrales ni casos para hacerla pasar.
 
-Umbrales de referencia: retrieval ≥80%, accuracy ≥80%, groundedness ≥85%, hallucination ≤10%, abstention ≥4/5. El 4/5 de abstention se reporta, no bloquea.
+Umbrales de referencia: retrieval ≥80%, accuracy ≥80%, groundedness ≥85%, hallucination ≤10%, abstention ≥4/5. El 3/5 de abstention se reporta, no bloquea.
 
 ## 8. Calibración pendiente
 
@@ -168,11 +169,13 @@ Falta la calibración contra etiquetas humanas:
 ## 9. Limitaciones
 
 - 30 casos y una sola ejecución: señal direccional, no afirmaciones estadísticas.
-- Una negativa en un caso respondible cuenta siempre como `accuracy=incorrect`. En groundedness, solo se normaliza a `supported` una negativa **sin afirmaciones factuales**; si el juez la evalúa como `partial` o `unsupported`, se conserva ese veredicto. Las 5 negativas del baseline quedaron como `supported` (`answerable_abstentions`) y son la causa principal de la accuracy de 72%.
+- Una negativa en un caso respondible cuenta siempre como `accuracy=incorrect`. En groundedness, solo se normaliza a `supported` una negativa **sin afirmaciones factuales**; si el juez la evalúa como `partial` o `unsupported`, se conserva ese veredicto. Las 6 negativas del baseline quedaron como `supported` (`answerable_abstentions`) y son la causa principal de la accuracy de 56%.
 - Generador con temperatura 0.1: no determinista. Comparar contra baseline y repetir ante anomalías.
 - Juez LLM: puede tener sesgos; la calibración humana es obligatoria.
 - Índice congelado: si cambia el corpus o el sitio, el baseline deja de ser comparable. Revisar el golden set y regenerar baseline.
-- Los `source` de PDFs en el índice son paths absolutos de la máquina que lo construyó; se normalizan a basename.
+- El retrieval hit se mide por fuente; en Markdown, cualquier chunk del archivo cuenta. Puede dar 100% aunque el fragmento exacto no esté en el contexto.
+- El chunking de 400/200 separa nombre de producto y tabla. Una prueba de 1200/200 en memoria no mejoró y no se aplicó.
+- Los `source` locales en el índice son paths absolutos de la máquina que lo construyó; se normalizan a basename.
 - El juez gratuito de Gemini tiene límites diarios; el modelo `gemini-3.5-flash-lite` se eligió por 500 RPD frente a 20 RPD de `gemini-2.5-flash-lite`.
 - No se evalúan latencia, costo ni seguridad.
 

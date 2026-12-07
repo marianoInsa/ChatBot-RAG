@@ -67,14 +67,14 @@ The project follows a clean, modular architecture designed for maintainability a
 │   ├── chat_models          # Factory implementations for LLMs (Groq, Gemini, Ollama)
 │   ├── embedding_models     # Factory implementations for Embeddings (HuggingFace, Gemini)
 │   ├── config               # Configuration settings and environment variable management
-│   ├── loaders              # Strategies for data ingestion (PDF, Web scraping)
+│   ├── loaders              # Strategies for data ingestion (PDF, Markdown, Web scraping)
 │   ├── models               # Pydantic data models for request/response validation
 │   ├── services             # Core business logic (RAG orchestration, Vectorization)
 │   └── main.py              # FastAPI entry point (API only)
 ├── tests                    # Unit tests for the application
 ├── .streamlit
 │   └── config.toml          # Streamlit theme configuration (dark/blue)
-├── corpus                   # Source documents (PDFs) for the Knowledge Base
+├── corpus                   # Source documents (PDF + Markdown) for the Knowledge Base
 ├── vector_store             # Persistent storage for FAISS vector indices
 ├── streamlit_app.py         # Streamlit frontend entry point
 ├── pytest.ini               # PyTest configuration (test paths, coverage, asyncio)
@@ -89,8 +89,18 @@ The project follows a clean, modular architecture designed for maintainability a
 - `app/chat_models` & `app/embedding_models`: Contains the **Factory** logic to instantiate the correct model provider based on user configuration or environment variables.
 - `app/services`: Implements the **Service Layer**. `ChatService` handles the RAG flow (Retrieve + Generate), while `DataService` manages document loading and vector store creation.
 - `app/loaders`: Contains the logic to parse different data sources, normalizing them into a standard format for the vector store.
-- `corpus`: Directory where raw documents (PDFs) are placed to be ingested by the system.
-- `vector_store`: Generated at runtime/build time; stores the FAISS indices to avoid re-calculating embeddings on every restart.
+- `corpus`: Directory where raw documents (PDF and Markdown) are placed to be ingested by the system.
+- `vector_store`: Versioned FAISS index; rebuilt locally when the corpus changes.
+
+### Reindex corpus
+
+The corpus combines local `corpus/*.pdf` and `corpus/*.md` files with the web sources in `app/config/config.py`. Rebuild the tracked FAISS index locally:
+
+```powershell
+.venv\Scripts\python.exe -m app.services.data_service
+```
+
+The command scrapes the configured URLs, embeds all sources and overwrites `vector_store/huggingface`. Commit the resulting index. CI and Docker copy the committed index; they do not scrape or rebuild it.
 
 ---
 
@@ -145,7 +155,7 @@ docker compose up
 
 Open a browser and navigate to the Streamlit UI at [http://localhost:8501](http://localhost:8501). Select a model, enter your API Key if needed, and start chatting. You can also access the FastAPI docs at [http://localhost:8000/docs](http://localhost:8000/docs).
 
-Ask sample questions related to the loaded corpus (e.g., "Hermanos Jota" furniture), such as:
+Ask sample questions related to the loaded corpus (e.g., "Hermanos Jota" furniture, consumer rights, shipping, or postal services), such as:
 
 1. _¿Qué productos ofrecen en Hermanos Jota? (What products do you offer at Hermanos Jota?)_
 
