@@ -16,12 +16,14 @@ class SeleniumURLLoaderWithWait:
         self,
         urls: List[str],
         wait_map: dict[str, tuple] | None = None,
+        expand_map: dict[str, str] | None = None,
         wait_time: int = 10,
         headless: bool = True,
         arguments: List[str] | None = None
     ):
         self.urls = urls
         self.wait_map = wait_map or {}
+        self.expand_map = expand_map or {}
         self.wait_time = wait_time
         self.headless = headless
         self.arguments = arguments or []
@@ -81,6 +83,15 @@ class SeleniumURLLoaderWithWait:
                         logger.info("No se requiere espera")
                         driver.implicitly_wait(2)
 
+                    expand_selector = self.expand_map.get(url)
+                    if expand_selector:
+                        logger.info(f"Expandiendo {expand_selector} en {url}...")
+                        driver.execute_script(
+                            "document.querySelectorAll(arguments[0]).forEach(el => el.click())",
+                            expand_selector,
+                        )
+                        time.sleep(2)
+
                     # Parseo manual
                     page_source = driver.page_source
                     soup = BeautifulSoup(page_source, "html.parser")
@@ -89,7 +100,8 @@ class SeleniumURLLoaderWithWait:
                     for script in soup(["script", "style", "noscript", "svg"]):
                         script.extract()
 
-                    text = soup.get_text(separator="\n", strip=True)
+                    container = soup.find("main") or soup.body or soup
+                    text = container.get_text(separator="\n", strip=True)
 
                     if text:
                         metadata = {
@@ -123,11 +135,15 @@ class WebLoader(BaseLoader):
             self.urls[0]: (By.TAG_NAME, "body"),
             self.urls[1]: (By.TAG_NAME, "body"),
         }
-        
+        expand_map = {
+            url: "main h4" for url in self.urls if "andreani.com" in url
+        }
+
         loader = SeleniumURLLoaderWithWait(
             urls=self.urls,
             wait_time=20,
             wait_map=wait_map,
+            expand_map=expand_map,
             headless=True,
             arguments=[
                 "--no-sandbox",

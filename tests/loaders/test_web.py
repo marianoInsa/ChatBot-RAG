@@ -31,6 +31,28 @@ class TestSeleniumURLLoaderWithWait:
 
     @patch("app.loaders.web.webdriver.Chrome")
     @patch("app.loaders.web.webdriver.ChromeOptions")
+    def test_prefiere_contenido_de_main(self, mock_options_class, mock_chrome_class):
+        """Debe extraer <main> y descartar navegación y footer."""
+        mock_driver = MagicMock()
+        mock_driver.page_source = (
+            "<html><body>"
+            "<nav>Menú</nav>"
+            "<main><p>Contenido principal</p></main>"
+            "<footer>Pie</footer>"
+            "</body></html>"
+        )
+        mock_driver.title = "Principal"
+        mock_chrome_class.return_value = mock_driver
+
+        from app.loaders.web import SeleniumURLLoaderWithWait
+
+        docs = SeleniumURLLoaderWithWait(urls=["https://example.com"]).load()
+
+        assert len(docs) == 1
+        assert docs[0].page_content == "Contenido principal"
+
+    @patch("app.loaders.web.webdriver.Chrome")
+    @patch("app.loaders.web.webdriver.ChromeOptions")
     def test_contenido_vacio_no_genera_documento(self, mock_options_class, mock_chrome_class):
         """No debe generar documentos si la página no tiene texto."""
         mock_driver = MagicMock()
@@ -94,6 +116,34 @@ class TestSeleniumURLLoaderWithWait:
         assert len(docs) == 1
         mock_wait.assert_called_once()
 
+    @patch("app.loaders.web.time.sleep")
+    @patch("app.loaders.web.webdriver.Chrome")
+    @patch("app.loaders.web.webdriver.ChromeOptions")
+    def test_expande_selectores_configurados(
+        self, mock_options_class, mock_chrome_class, mock_sleep
+    ):
+        """Debe expandir los selectores configurados antes de parsear."""
+        mock_driver = MagicMock()
+        mock_driver.page_source = "<html><body><main><p>Contenido</p></main></body></html>"
+        mock_driver.title = "Expandida"
+        mock_chrome_class.return_value = mock_driver
+
+        from app.loaders.web import SeleniumURLLoaderWithWait
+
+        loader = SeleniumURLLoaderWithWait(
+            urls=["https://www.andreani.com/preguntas-frecuentes"],
+            expand_map={
+                "https://www.andreani.com/preguntas-frecuentes": "main h4"
+            },
+        )
+        docs = loader.load()
+
+        assert len(docs) == 1
+        mock_driver.execute_script.assert_called_once()
+        script, selector = mock_driver.execute_script.call_args.args
+        assert "click" in script
+        assert selector == "main h4"
+
 
 class TestWebLoader:
     """Tests para WebLoader."""
@@ -112,3 +162,23 @@ class TestWebLoader:
 
         mock_selenium_class.assert_called_once()
         assert docs == expected_docs
+
+    @patch("app.loaders.web.SeleniumURLLoaderWithWait")
+    def test_configura_expansion_solo_para_andreani(self, mock_selenium_class):
+        """WebLoader debe expandir Andreani y dejar el resto sin cambios."""
+        mock_loader = MagicMock()
+        mock_loader.load.return_value = []
+        mock_selenium_class.return_value = mock_loader
+
+        from app.loaders.web import WebLoader
+
+        urls = [
+            "https://www.andreani.com/preguntas-frecuentes",
+            "https://example.com",
+        ]
+        WebLoader(urls).load()
+
+        expand_map = mock_selenium_class.call_args.kwargs["expand_map"]
+        assert expand_map == {
+            "https://www.andreani.com/preguntas-frecuentes": "main h4"
+        }
