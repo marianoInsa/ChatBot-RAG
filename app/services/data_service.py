@@ -115,7 +115,6 @@ if __name__ == "__main__":
     vector_store = data_service.vectorize()
     print("--- INFORMACION DEL PIPELINE ---")
     print(f"Fuente de datos          : {data_service.settings.file_path}")
-    print(f"Documentos cargados      : {len(data_service.load_and_chunk()[0])}")
     print(f"Chunks generados         : {vector_store.index.ntotal}")
     print(f"Tamaño de chunk          : {data_service.settings.chunk_size}")
     print(f"Overlap de chunk         : {data_service.settings.chunk_overlap}")
