@@ -55,6 +55,7 @@ class ChatService:
         2. Si la respuesta no está en el contexto, di amablemente que no tienes esa información y sugiere contactar a ventas.
         3. Sé breve y conciso. Evita introducciones largas como "Basado en el contexto...". Ve al grano.
         4. Mantén un tono cordial y servicial.
+        5. Si la consulta trata sobre arrepentimiento, reclamos o envíos por correo, respondé con la información del contexto y aclará si proviene de un organismo oficial o de una empresa de correos. No atribuyas esas políticas a Hermanos Jota.
 
         Instrucciones de Formato:
         1. Tu respuesta debe ser TEXTO PLANO PURO.

@@ -23,6 +23,15 @@ class TestChatService:
                 vector_store=mock_vector_store, chat_model=mock_chat_model
             )
 
+    def test_prompt_incluye_fuentes_externas(self):
+        """Debe indicar cómo responder sobre organismos y correos."""
+        service = self._create_service(MagicMock(), MagicMock())
+        prompt_text = service.prompt.messages[0].prompt.template
+
+        assert "arrepentimiento" in prompt_text
+        assert "organismo oficial" in prompt_text
+        assert "No atribuyas" in prompt_text
+
     def test_format_docs(self):
         """Debe concatenar page_content de los documentos con doble salto de línea."""
         from app.services.chat_service import ChatService
