@@ -28,9 +28,10 @@ class Settings(BaseSettings):
     persist_path_gemini: Path = BASE_DIR / "vector_store/gemini"
     
     urls: List[str] = [
-        "https://hermanos-jota-flame.vercel.app/",
-        "https://hermanos-jota-flame.vercel.app/productos",
-        "https://hermanos-jota-flame.vercel.app/contacto"
+        "https://www.argentina.gob.ar/justicia/derechofacil/leysimple/boton-arrepentimiento",
+        "https://www.argentina.gob.ar/servicio/iniciar-un-reclamo-ante-defensa-del-consumidor",
+        "https://www.andreani.com/preguntas-frecuentes",
+        "https://www.correoargentino.com.ar/atencion-al-cliente/preguntas-frecuentes"
     ]
     file_path: Path = BASE_DIR / "corpus"
 
