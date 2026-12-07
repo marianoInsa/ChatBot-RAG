@@ -21,7 +21,7 @@ class TestGetGroq:
             api_key="user-key",
             model="groq-test",
             temperature=0.1,
-            max_tokens=1024
+            max_tokens=900
         )
         assert result == mock_instance
 
@@ -41,7 +41,7 @@ class TestGetGroq:
             api_key="settings-key",
             model="groq-test",
             temperature=0.1,
-            max_tokens=1024
+            max_tokens=900
         )
         assert result == mock_instance
 

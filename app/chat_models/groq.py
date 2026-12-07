@@ -16,5 +16,5 @@ def get_groq(user_api_key: str | None = None) -> ChatGroq | None:
         api_key=api_key,
         model=settings.groq_model,
         temperature=0.1,
-        max_tokens=1024
+        max_tokens=900
     )
