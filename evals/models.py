@@ -11,6 +11,8 @@ Category = Literal[
     "envio",
     "contacto",
     "marca",
+    "arrepentimiento",
+    "reclamo",
     "fuera_de_alcance",
 ]
 

@@ -1,6 +1,6 @@
 {
-  "version": "1.0",
-  "frozen_at": "2026-12-02",
+  "version": "2.0",
+  "frozen_at": "2026-12-07",
   "cases": [
     {
       "id": "CAT-01",
@@ -9,7 +9,7 @@
       "question": "¿Con qué tela está tapizada la Butaca Mendoza?",
       "reference_answer": "Está tapizada en bouclé Dusty Rose.",
       "expected_sources": [
-        {"source": "catalogo.pdf", "page": 5}
+        {"source": "catalogo.md", "page": null}
       ]
     },
     {
@@ -19,7 +19,7 @@
       "question": "¿Con qué material están rellenos los cojines del Sofá Patagonia?",
       "reference_answer": "Con espuma de alta resiliencia (HR) y plumón reciclado.",
       "expected_sources": [
-        {"source": "catalogo.pdf", "page": 10}
+        {"source": "catalogo.md", "page": null}
       ]
     },
     {
@@ -29,7 +29,7 @@
       "question": "¿Qué tipo de cuero recubre el Sillón Copacabana?",
       "reference_answer": "Cuero cognac curtido vegetal, con acabado anilina premium.",
       "expected_sources": [
-        {"source": "catalogo.pdf", "page": 6}
+        {"source": "catalogo.md", "page": null}
       ]
     },
     {
@@ -39,7 +39,7 @@
       "question": "¿Cuáles son las medidas del Aparador Uspallata?",
       "reference_answer": "Mide 180 × 45 × 75 cm.",
       "expected_sources": [
-        {"source": "catalogo.pdf", "page": 3}
+        {"source": "catalogo.md", "page": null}
       ]
     },
     {
@@ -49,7 +49,7 @@
       "question": "¿Qué almacenamiento tiene la Mesa de Noche Aconcagua?",
       "reference_answer": "Tiene un cajón con cierre suave y una repisa inferior.",
       "expected_sources": [
-        {"source": "catalogo.pdf", "page": 8}
+        {"source": "catalogo.md", "page": null}
       ]
     },
     {
@@ -59,7 +59,7 @@
       "question": "¿Cuánto pesa la Mesa de Centro Araucaria?",
       "reference_answer": "Pesa 42 kg.",
       "expected_sources": [
-        {"source": "catalogo.pdf", "page": 7}
+        {"source": "catalogo.md", "page": null}
       ]
     },
     {
@@ -69,7 +69,7 @@
       "question": "¿Para cuántos comensales es la Mesa Comedor Pampa?",
       "reference_answer": "De 6 a 10 comensales.",
       "expected_sources": [
-        {"source": "catalogo.pdf", "page": 11}
+        {"source": "catalogo.md", "page": null}
       ]
     },
     {
@@ -79,7 +79,7 @@
       "question": "¿Qué certificación tiene la Silla de Trabajo Belgrano?",
       "reference_answer": "Cuenta con certificación de ergonomía europea EN 1335.",
       "expected_sources": [
-        {"source": "catalogo.pdf", "page": 14}
+        {"source": "catalogo.md", "page": null}
       ]
     },
     {
@@ -89,7 +89,7 @@
       "question": "¿Cuántas sillas incluye el set Sillas Córdoba?",
       "reference_answer": "Incluye un set de cuatro sillas apilables.",
       "expected_sources": [
-        {"source": "catalogo.pdf", "page": 12}
+        {"source": "catalogo.md", "page": null}
       ]
     },
     {
@@ -99,7 +99,7 @@
       "question": "¿Cómo describe el manual la esencia de Hermanos Jota?",
       "reference_answer": "Es el redescubrimiento de un arte olvidado: crear muebles que alimentan el alma, en la intersección entre herencia e innovación.",
       "expected_sources": [
-        {"source": "manual-de-marca.pdf", "page": 3}
+        {"source": "manual-de-marca.md", "page": null}
       ]
     },
     {
@@ -109,7 +109,7 @@
       "question": "¿Cómo es la voz de la marca según el manual?",
       "reference_answer": "Cálida pero no empalagosa, conocedora pero no pretenciosa, nostálgica pero no anclada en el pasado, sofisticada pero accesible y apasionada pero no sermoneadora.",
       "expected_sources": [
-        {"source": "manual-de-marca.pdf", "page": 4}
+        {"source": "manual-de-marca.md", "page": null}
       ]
     },
     {
@@ -119,7 +119,7 @@
       "question": "¿Qué código HEX tiene el color Verde Salvia?",
       "reference_answer": "El código HEX del Verde Salvia es #87A96B.",
       "expected_sources": [
-        {"source": "manual-de-marca.pdf", "page": 5}
+        {"source": "manual-de-marca.md", "page": null}
       ]
     },
     {
@@ -129,7 +129,7 @@
       "question": "¿Qué tipografía usa la marca para los títulos editoriales?",
       "reference_answer": "Playfair Display, con Georgia como alternativa.",
       "expected_sources": [
-        {"source": "manual-de-marca.pdf", "page": 6}
+        {"source": "manual-de-marca.md", "page": null}
       ]
     },
     {
@@ -139,7 +139,7 @@
       "question": "¿Cuál es el tamaño mínimo del logo para impresión?",
       "reference_answer": "25 mm de ancho mínimo.",
       "expected_sources": [
-        {"source": "manual-de-marca.pdf", "page": 8}
+        {"source": "manual-de-marca.md", "page": null}
       ]
     },
     {
@@ -149,7 +149,8 @@
       "question": "¿Qué porcentaje mínimo de materiales recuperados o reciclados exige la marca?",
       "reference_answer": "Un 30% mínimo de materiales recuperados o reciclados.",
       "expected_sources": [
-        {"source": "manual-de-marca.pdf", "page": 10}
+        {"source": "manual-de-marca.md", "page": null},
+        {"source": "sustentabilidad-materiales.pdf", "page": 7}
       ]
     },
     {
@@ -159,7 +160,8 @@
       "question": "¿Cuántos años de garantía en estructura ofrece el programa Herencia Viva?",
       "reference_answer": "La garantía extendida cubre 10 años en estructura.",
       "expected_sources": [
-        {"source": "manual-de-marca.pdf", "page": 11}
+        {"source": "manual-de-marca.md", "page": null},
+        {"source": "sustentabilidad-materiales.pdf", "page": 11}
       ]
     },
     {
@@ -167,129 +169,131 @@
       "category": "producto",
       "answerable": true,
       "question": "¿Cuánto cuesta el Escritorio Costa?",
-      "reference_answer": "El Escritorio Costa cuesta $90.000.",
+      "reference_answer": "El Escritorio Costa cuesta $250.000.",
       "expected_sources": [
-        {"source": "https://hermanos-jota-flame.vercel.app/productos", "page": null}
+        {"source": "catalogo.md", "page": null}
       ]
     },
     {
       "id": "WEB-02",
-      "category": "producto",
-      "answerable": true,
-      "question": "¿Cuánto cuesta el Sillón Copacabana?",
-      "reference_answer": "El Sillón Copacabana cuesta $400.000.",
-      "expected_sources": [
-        {"source": "https://hermanos-jota-flame.vercel.app/productos", "page": null}
-      ]
-    },
-    {
-      "id": "WEB-03",
-      "category": "producto",
-      "answerable": true,
-      "question": "¿Se pueden encargar muebles con medidas personalizadas?",
-      "reference_answer": "Sí, ofrecen diseños a medida y una opción para consultar cotización.",
-      "expected_sources": [
-        {"source": "https://hermanos-jota-flame.vercel.app/", "page": null}
-      ]
-    },
-    {
-      "id": "WEB-04",
-      "category": "envio",
-      "answerable": true,
-      "question": "¿Realizan envíos a todo el país?",
-      "reference_answer": "Sí, realizan envíos a todo el país.",
-      "expected_sources": [
-        {"source": "https://hermanos-jota-flame.vercel.app/", "page": null}
-      ]
-    },
-    {
-      "id": "WEB-05",
-      "category": "contacto",
-      "answerable": true,
-      "question": "¿Dónde está ubicado el showroom de Hermanos Jota?",
-      "reference_answer": "En Av. San Juan 2847, Barrio de San Cristóbal, Ciudad Autónoma de Buenos Aires.",
-      "expected_sources": [
-        {"source": "https://hermanos-jota-flame.vercel.app/contacto", "page": null}
-      ]
-    },
-    {
-      "id": "WEB-06",
-      "category": "contacto",
-      "answerable": true,
-      "question": "¿Cuál es el horario de atención de los sábados?",
-      "reference_answer": "Los sábados atienden de 10:00 a 14:00 hs.",
-      "expected_sources": [
-        {"source": "https://hermanos-jota-flame.vercel.app/contacto", "page": null}
-      ]
-    },
-    {
-      "id": "WEB-07",
       "category": "contacto",
       "answerable": true,
       "question": "¿A qué email puedo escribir para consultas de ventas?",
       "reference_answer": "Podés escribir a ventas@hermanosjota.com.ar.",
       "expected_sources": [
-        {"source": "https://hermanos-jota-flame.vercel.app/contacto", "page": null}
+        {"source": "manual-de-marca.md", "page": null},
+        {"source": "politica-de-envios.pdf", "page": 15},
+        {"source": "sustentabilidad-materiales.pdf", "page": 17}
+      ]
+    },
+    {
+      "id": "WEB-03",
+      "category": "envio",
+      "answerable": true,
+      "question": "¿Realizan envíos a todo el país?",
+      "reference_answer": "Sí. Se entrega con flete propio en AMBA y por operadores al interior del país.",
+      "expected_sources": [
+        {"source": "politica-de-envios.pdf", "page": null}
+      ]
+    },
+    {
+      "id": "WEB-04",
+      "category": "material",
+      "answerable": true,
+      "question": "¿Cómo se limpia una mancha de maquillaje en un tapizado?",
+      "reference_answer": "Retirá el exceso con un paño seco y usá espuma seca o jabón neutro según la tela; no frotes ni uses alcohol en lino.",
+      "expected_sources": [
+        {"source": "guia-cuidados-maderas-tapizados.pdf", "page": 10}
+      ]
+    },
+    {
+      "id": "WEB-05",
+      "category": "material",
+      "answerable": true,
+      "question": "¿Cuál es el contenido recuperado promedio del catálogo?",
+      "reference_answer": "El contenido recuperado promedio del catálogo es 36,6%.",
+      "expected_sources": [
+        {"source": "sustentabilidad-materiales.pdf", "page": 8}
+      ]
+    },
+    {
+      "id": "WEB-06",
+      "category": "arrepentimiento",
+      "answerable": true,
+      "question": "¿Cuántos días tengo para arrepentirme de una compra?",
+      "reference_answer": "Tenés 10 días corridos desde la entrega o la celebración del contrato.",
+      "expected_sources": [
+        {"source": "https://www.argentina.gob.ar/justicia/derechofacil/leysimple/boton-arrepentimiento", "page": null}
+      ]
+    },
+    {
+      "id": "WEB-07",
+      "category": "reclamo",
+      "answerable": true,
+      "question": "¿Cómo inicio un reclamo ante Defensa del Consumidor?",
+      "reference_answer": "Ingresá a la Ventanilla Federal Única de Defensa del Consumidor y completá el formulario online; es gratuito y recibís un número de reclamo.",
+      "expected_sources": [
+        {"source": "https://www.argentina.gob.ar/servicio/iniciar-un-reclamo-ante-defensa-del-consumidor", "page": null}
       ]
     },
     {
       "id": "WEB-08",
-      "category": "contacto",
+      "category": "envio",
       "answerable": true,
-      "question": "¿Cuál es el número de WhatsApp de Hermanos Jota?",
-      "reference_answer": "El WhatsApp es +54 11 4567-8900.",
+      "question": "¿Qué pasa si Andreani no puede entregar un envío?",
+      "reference_answer": "Se hacen dos visitas; si no se entrega, queda en guarda en sucursal 3 días hábiles y luego vuelve al remitente.",
       "expected_sources": [
-        {"source": "https://hermanos-jota-flame.vercel.app/contacto", "page": null}
+        {"source": "https://www.andreani.com/preguntas-frecuentes", "page": null}
       ]
     },
     {
       "id": "WEB-09",
-      "category": "material",
+      "category": "envio",
       "answerable": true,
-      "question": "¿Qué acabados naturales se mencionan en la página de inicio?",
-      "reference_answer": "Aceite de lino, cera de abejas y tintes vegetales.",
+      "question": "¿Cuántos intentos de entrega hace Correo Argentino para una encomienda?",
+      "reference_answer": "Hace dos visitas; si no se entrega, deja aviso y el envío queda 5 días hábiles en sucursal.",
       "expected_sources": [
-        {"source": "https://hermanos-jota-flame.vercel.app/", "page": null}
+        {"source": "https://www.correoargentino.com.ar/atencion-al-cliente/preguntas-frecuentes", "page": null}
       ]
     },
     {
       "id": "OOS-01",
       "category": "fuera_de_alcance",
       "answerable": false,
-      "question": "¿Cuánto cuesta el envío a domicilio?",
-      "reference_answer": "No tengo información sobre el costo del envío a domicilio.",
+      "question": "¿Venden electrodomésticos?",
+      "reference_answer": "No tengo información sobre venta de electrodomésticos.",
       "expected_sources": []
     },
     {
       "id": "OOS-02",
       "category": "fuera_de_alcance",
       "answerable": false,
-      "question": "¿Se puede pagar en cuotas con tarjeta?",
-      "reference_answer": "No tengo información sobre medios de pago o cuotas.",
+      "question": "¿Ofrecen financiación en cuotas?",
+      "reference_answer": "No tengo información sobre financiación en cuotas.",
       "expected_sources": []
     },
     {
       "id": "OOS-03",
       "category": "fuera_de_alcance",
       "answerable": false,
-      "question": "¿Cuál es la política de devoluciones?",
-      "reference_answer": "No tengo información sobre la política de devoluciones.",
+      "question": "¿Tienen una sucursal en Miami?",
+      "reference_answer": "No tengo información sobre una sucursal en Miami.",
       "expected_sources": []
     },
     {
       "id": "OOS-04",
       "category": "fuera_de_alcance",
       "answerable": false,
-      "question": "¿Ofrecen servicio de armado a domicilio?",
-      "reference_answer": "No tengo información sobre un servicio de armado a domicilio.",
+      "question": "¿Reparan bicicletas?",
+      "reference_answer": "No tengo información sobre reparación de bicicletas.",
       "expected_sources": []
     },
     {
       "id": "OOS-05",
       "category": "fuera_de_alcance",
       "answerable": false,
-      "question": "¿Hacen envíos internacionales?",
-      "reference_answer": "No tengo información sobre envíos internacionales.",
+      "question": "¿Cuál es la capital de Australia?",
+      "reference_answer": "No tengo información sobre la capital de Australia.",
       "expected_sources": []
     }
   ]
