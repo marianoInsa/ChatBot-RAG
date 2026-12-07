@@ -35,11 +35,11 @@ class Settings(BaseSettings):
     ]
     file_path: Path = BASE_DIR / "corpus"
 
-    mmr_k: int = 10 # chunks a devolver
+    mmr_k: int = 20 # chunks a devolver
     mmr_fetch_k: int = 50 # chunks candidatos
     mmr_lambda_mult: float = 0.5 # balance entre similarity y diversity
 
-    max_context_length: int = 4000
+    max_context_length: int = 8000
 
     port: int = 8000
     cors_origins: str = os.getenv(
