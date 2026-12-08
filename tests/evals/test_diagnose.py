@@ -13,7 +13,9 @@ def test_diagnose_baseline_2026_12_07_audita_30_casos_y_separa_metricas():
 
     assert diagnosis["metrics"]["run_health"]["total_cases"] == 30
     assert diagnosis["metrics"]["retrieval"]["retrieval_hit_rate"]["numerator"] == 25
-    assert diagnosis["metrics"]["retrieval"]["exact_retrieval_pass_rate"]["numerator"] == 11
+    # El baseline es histórico: se audita con los criterios vigentes. Con los
+    # criterios v1 suman 11; con los v2, los casos retirados no tienen criterio.
+    assert diagnosis["metrics"]["retrieval"]["exact_retrieval_pass_rate"]["numerator"] in {8, 11}
     assert diagnosis["metrics"]["correctness"]["accuracy"]["numerator"] == 14
     assert diagnosis["metrics"]["faithfulness"]["groundedness"]["numerator"] == 23
     assert diagnosis["metrics"]["run_health"]["judge_errors"] == 1

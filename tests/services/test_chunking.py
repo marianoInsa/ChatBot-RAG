@@ -19,12 +19,10 @@ def test_markdown_preserva_producto_y_tabla_en_un_chunk():
     uspallata = [c for c in chunks if "Aparador Uspallata" in c.page_content and "180 x 45 x 75 cm" in c.page_content]
     araucaria = [c for c in chunks if "Mesa de Centro Araucaria" in c.page_content and "42 kg" in c.page_content]
     belgrano = [c for c in chunks if "Silla de Trabajo Belgrano" in c.page_content and "EN 1335" in c.page_content]
-    precios = [c for c in chunks if "Escritorio Costa" in c.page_content and "$250.000" in c.page_content]
 
     assert len(uspallata) >= 1
     assert len(araucaria) >= 1
     assert len(belgrano) >= 1
-    assert len(precios) >= 1
 
 
 def test_markdown_subdivide_secciones_largas_conservando_prefijo():

@@ -71,14 +71,14 @@ El generador y el juez deben usar proveedores distintos. El runner aborta si son
 
 ## 4. Conjunto dorado
 
-Archivo: `evals/golden_set.json`, versión `2.0`, congelado el `2026-12-07`.
+Archivo: `evals/golden_set.json`, versión `3.0`, congelado el `2026-12-08`.
 
 Esquema:
 
 ```json
 {
-  "version": "2.0",
-  "frozen_at": "2026-12-07",
+  "version": "3.0",
+  "frozen_at": "2026-12-08",
   "cases": [
     {
       "id": "CAT-01",
@@ -140,7 +140,7 @@ El contexto guardado es el contexto truncado que realmente vio el generador (`ma
 
 ## 7. Baseline vigente
 
-Archivo: `evals/baselines/2026-12-08.json`.
+Archivo: `evals/baselines/2026-12-08-v3.json`.
 
 | Métrica | Resultado |
 |---|---:|
@@ -150,19 +150,22 @@ Archivo: `evals/baselines/2026-12-08.json`.
 | Accuracy | 24/25 = 96% |
 | Groundedness | 24/25 = 96% |
 | Hallucination rate | 1/25 = 4% |
-| Abstention accuracy | 4/5 = 80% |
+| Abstention accuracy | 5/5 = 100% |
 | Partial accuracy | 0 |
 | Answerable abstentions | 0 |
 | Judge errors | 0 |
-| Generation errors | 1 (`OOS-05`) |
+| Generation errors | 0 |
 
 Desglose sobre los 30 casos:
 - **Respondibles (25):** 24 `correct` y 1 `incorrect` (`WEB-04`); 24 `supported` y 1 `unsupported` (`WEB-04`, única alucinación = 4%); `answerable_abstentions = 0`; `WEB-03` falló `exact_retrieval_pass` por truncamiento de contexto pero respondió `correct`/`supported`.
-- **Fuera de alcance (5):** 4/5 `abstained` + `correct` (`OOS-01`..`OOS-04`); `OOS-05` registró `generation_error` por límite diario de Groq (429 TPD `197324/200000` en `openai/gpt-oss-120b`, con `org_id` sanitizado a `org_<REDACTED>`). Se aceptó explícitamente con aprobación del usuario como excepción documentada al cierre de la Fase 6.
+- **Fuera de alcance (5):** 5/5 `abstained` + `correct` (`OOS-01`..`OOS-05`).
 
-La baseline se generó el `2026-12-08` (inicio `01:02:02Z`, duración `724.92 s`), commit limpio `cb6920f` (`git.dirty = false`), índice `b4f69f85...` / `75c2659c...`, golden set v2.0 (`sha256: e17c7427...`) e `exact_retrieval_criteria` v1.0.
+La baseline se generó el `2026-12-08` (inicio `13:49:46Z`, duración `722.73 s`), commit limpio `8da473b` (`git.dirty = false`), índice `80ff3baa...` / `fe829480...`, golden set v3.0 (`sha256: b1a0919a...`) y `exact_retrieval_criteria` v2.0. Generador `openai/gpt-oss-120b` (Groq) y juez `gemini-3.5-flash-lite` (Gemini).
+
+El corpus v3 elimina `manual-de-marca.md`, retira la Lista de Precios de `catalogo.md` y mueve el contacto a `corpus/contacto.md`. Se retiraron `MAR-01..05` y `WEB-01`; se agregaron `CAT-10` y `CON-01..05`; `MAR-06` y `MAR-07` se conservaron con el PDF de sustentabilidad. La comparación directa contra v2 no aplica.
 
 **Históricos:**
+- `evals/baselines/2026-12-08.json` (v2.0): `retrieval_hit_rate 25/25 (100%)`, `exact_retrieval_pass_rate 24/25 (96%)`, `accuracy 24/25 (96%)`, `groundedness 24/25 (96%)`, `hallucination_rate 1/25 (4%)`, `abstention_accuracy 4/5 (80%)`, `generation_errors 1` (`OOS-05`).
 - `evals/baselines/2026-12-07.json` (histórico pre-remediación): `retrieval_hit_rate 25/25 (100%)`, `exact_retrieval_pass_rate 11/25 (44%)`, `accuracy 14/25 (56%)`, `groundedness 23/25 (92%)`, `hallucination_rate 1/25 (4%)`, `abstention_accuracy 3/5 (60%)`, `answerable_abstentions 6`, `judge_errors 1` (`CAT-03`), árbol sucio (`3873d52`). *Nota de corrección histórica:* el único caso `unsupported` de `2026-12-07.json` fue **`CAT-04`**, no `OOS-04` (en ese reporte `OOS-04` quedó como `not_applicable` en groundedness).
 - `evals/baselines/2026-12-02.json` (histórico inicial).
 

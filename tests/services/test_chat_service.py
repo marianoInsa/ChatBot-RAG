@@ -32,6 +32,14 @@ class TestChatService:
         assert "organismo oficial" in prompt_text
         assert "No atribuyas" in prompt_text
 
+    def test_prompt_incluye_voz_de_marca(self):
+        """Debe conservar el tono de marca sin depender del corpus."""
+        service = self._create_service(MagicMock(), MagicMock())
+        prompt_text = service.prompt.messages[0].prompt.template
+
+        assert "cálido pero no empalagoso" in prompt_text
+        assert "asesor de confianza" in prompt_text
+
     def test_format_docs(self):
         """Debe concatenar page_content de los documentos con doble salto de línea."""
         from app.services.chat_service import ChatService
