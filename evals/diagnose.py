@@ -26,7 +26,7 @@ MANUAL_AUDIT_NOTES: dict[str, dict[str, str]] = {
     "CAT-04": {
         "kind": "discrepancia_doc_evaluacion",
         "note": (
-            "En doc/evaluacion.md §7 se atribuyó el único `unsupported` a OOS-04, pero en "
+            "En docs/evaluacion.md §7 se atribuyó el único `unsupported` a OOS-04, pero en "
             "evals/baselines/2026-12-07.json el único caso con `groundedness=unsupported` es CAT-04 "
             "(atribuye 220 x 90 x 80 cm al Aparador Uspallata)."
         ),

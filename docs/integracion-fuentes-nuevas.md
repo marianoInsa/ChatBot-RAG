@@ -73,7 +73,7 @@
 ### 7. Documentación y operación
 
 - Actualizar `README.md`: corpus PDF + Markdown, fuentes web y comando de reindexado.
-- Actualizar `doc/evaluacion.md`: fuentes `.md`, URLs nuevas, baseline v2.
+- Actualizar `docs/evaluacion.md`: fuentes `.md`, URLs nuevas, baseline v2.
 - Documentar que el índice se reconstruye localmente y se commitea; CI/Docker no scrapean.
 - Commits atómicos por fase: ingesta local, ingesta web, índice, evaluación, prompt, docs.
 

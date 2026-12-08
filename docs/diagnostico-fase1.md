@@ -45,7 +45,7 @@
 
 ## 3. Auditoría manual preservada y discrepancias
 
-- **CAT-04 (`discrepancia_doc_evaluacion`):** En doc/evaluacion.md §7 se atribuyó el único `unsupported` a OOS-04, pero en evals/baselines/2026-12-07.json el único caso con `groundedness=unsupported` es CAT-04 (atribuye 220 x 90 x 80 cm al Aparador Uspallata).
+- **CAT-04 (`discrepancia_doc_evaluacion`):** En docs/evaluacion.md §7 se atribuyó el único `unsupported` a OOS-04, pero en evals/baselines/2026-12-07.json el único caso con `groundedness=unsupported` es CAT-04 (atribuye 220 x 90 x 80 cm al Aparador Uspallata).
 - **CAT-05 (`revision_manual_cierre_suave_omitido`):** El juez marcó `accuracy=correct`, pero la tabla con 'Cajón con cierre suave' no estuvo en el contexto; el modelo respondió con el párrafo descriptivo ('cajón oculto y repisa inferior').
 - **MAR-01 (`revision_manual_parcial_omitido`):** El juez marcó `accuracy=correct`, pero `exact_retrieval_pass=False` porque la declaración central literal ('redescubrimiento de un arte olvidado', 'alimentan el alma') no estuvo en contexto.
 - **WEB-02 (`falso_positivo_juez`):** Falso positivo del juez: respondió `info@hermanosjota.com.ar` en lugar de `ventas@hermanosjota.com.ar`, y el email de ventas ni siquiera estaba en el contexto recuperado.

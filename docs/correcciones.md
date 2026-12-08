@@ -2,11 +2,11 @@
 
 **Objetivo:** llevar el RAG integrado con las 9 fuentes activas (5 locales en `corpus/` + 4 URLs) desde la baseline `2026-12-07` (`accuracy 56%`, `abstention 60%`, 1 `judge_error`, 6 abstenciones respondibles, sin citas y con ingesta frágil) hasta calidad productiva verificable y operación reproducible.
 
-**Alcance:** sólo estas brechas; no se agregan fuentes ni se rediseña la UI. La calibración humana de [doc/evaluacion.md](evaluacion.md) §8 (etiquetado manual de 20 respuestas) queda **explícitamente fuera del alcance** de estas 6 fases y permanece como tarea posterior al cierre.
+**Alcance:** sólo estas brechas; no se agregan fuentes ni se rediseña la UI. La calibración humana de [docs/evaluacion.md](evaluacion.md) §8 (etiquetado manual de 20 respuestas) queda **explícitamente fuera del alcance** de estas 6 fases y permanece como tarea posterior al cierre.
 
-**Estado:** 5/6 fases cerradas. Fase actual: 6 (En progreso).
+**Estado:** 6/6 fases cerradas. Fase actual: Completado.
 
-**Progreso:** 5 / 6 fases `Hecho`.
+**Progreso:** 6 / 6 fases `Hecho`.
 
 **Regla:** una fase pasa a `Hecho` sólo cuando todos sus criterios de aceptación, pruebas obligatorias y compuertas transversales se verifican y queda evidencia registrada. Cada decisión de diseño importante se consulta al usuario antes de actuar.
 
@@ -29,12 +29,12 @@ Ninguna fase pasa a `Hecho` sin cumplir simultáneamente:
 
 | # | Fase | Estado | Decisión a consultar al iniciar | Criterios de aceptación resumidos |
 |---|------|--------|--------------------------------|-----------------------------------|
-| 1 | Diagnóstico | Hecho | Definición de retrieval exacto, estructura de diagnóstico y retry/backoff del juez | 30/30 casos auditados (`evals.diagnose` + `doc/diagnostico-fase1.md`), `exact_retrieval_criteria.json` determinista, retry/backoff en `evals/judge.py` (`max_retries=0` en cliente), `CAT-04` vs `OOS-04` aclarado, falsos positivos documentados y backlog mapeado 1-a-1 |
+| 1 | Diagnóstico | Hecho | Definición de retrieval exacto, estructura de diagnóstico y retry/backoff del juez | 30/30 casos auditados (`evals.diagnose` + `docs/diagnostico-fase1.md`), `exact_retrieval_criteria.json` determinista, retry/backoff en `evals/judge.py` (`max_retries=0` en cliente), `CAT-04` vs `OOS-04` aclarado, falsos positivos documentados y backlog mapeado 1-a-1 |
 | 2 | Recuperación | Hecho | Chunking, embeddings/reranker, parámetros MMR e índice | `exact_retrieval_pass_rate >= 20/25` (`>=80%`); `retrieval_hit_rate >= 20/25`; `answerable_abstentions <= 2/25`; 9/9 fuentes activas con `chunks > 0` y 0 PDFs viejos; sincronía con `Dockerfile`/`ci-cd.yml` y carga offline |
 | 3 | Generación y abstención | Hecho | Prompt, criterio de abstención, límites de respuesta y atribución externa | `accuracy >= 20/25` (`>=80%`); `groundedness >= 22/25` (`>=85%`); `hallucination_rate <= 2/25` (`<=10%`); `abstention_accuracy >= 4/5` (`>=80%`) y 0/5 OOS inventando capacidades; `answerable_abstentions <= 2/25`; `WEB-06..09` sin mezclar marca y organismo; texto plano sin Markdown ni `<think>`; `0` errores |
 | 4 | Fuentes y citas | Hecho | Esquema de `sources` en `ChatResponse`, comportamiento ante abstención y render en UI | `sources` verificables en `/api/chat` y `/rag/invoke`; `0` paths absolutos en FAISS, API y UI; citas visibles en mensaje e historial de `streamlit_app.py`; contrato y UI probados |
 | 5 | Ingesta y operación | Hecho | Rebuild atómico, fallback web, configuración externa, solapamiento y URL del manual | Rebuild atómico sin `raise` desnudos; fallo web preserva índice previo (`sha256` intacto); 2 rebuilds estables con 9/9 fuentes; config externa + `.env.example`; solapamiento resuelto sin regresión; URL vigente HTTP 200 (`0` `hermanos-jota-flame.vercel.app`); `0` errores `429` |
-| 6 | Baseline y cierre | En progreso | Entorno E2E de contenedor y cierre documental | Baseline limpia (`git.dirty == false`) cumpliendo todos los umbrales con `0` `judge_errors` y `0` `generation_errors`; E2E contenedor `prod` verde offline; suite completa verde; docs actualizados; `6/6` |
+| 6 | Baseline y cierre | Hecho | Entorno E2E de contenedor, excepción `OOS-05` 429 TPD y reestructuración documental | Baseline limpia (`git.dirty == false`) cumpliendo todos los umbrales en 29/30 evaluados (con excepción aprobada en `OOS-05` por 429 TPD); E2E contenedor `prod` (Podman) verde offline; suite completa verde; docs reestructurados en `docs/` + `public/` (sin `doc/`); `6/6` |
 
 ---
 
@@ -42,7 +42,7 @@ Ninguna fase pasa a `Hecho` sin cumplir simultáneamente:
 
 ### Fase 1 — Diagnóstico (incluye retry del juez)
 - **Criterios de aceptación:**
-  1. Los **30/30 casos** de `evals/baselines/2026-12-07.json` auditados en `doc/diagnostico-fase1.md` mediante `python -m evals.diagnose`.
+  1. Los **30/30 casos** de `evals/baselines/2026-12-07.json` auditados en `docs/diagnostico-fase1.md` mediante `python -m evals.diagnose`.
   2. Métrica determinista de retrieval exacto (`ExactRetrievalPass` y `EvidenceRecall`) en `evals/exact_retrieval.py` + `evals/exact_retrieval_criteria.json`, con grupos AND/OR normalizados y normalización versionada, evaluada **sobre `context` truncado** (`max_context_length`), manteniendo `evals/golden_set.json` v2.0 inmutable.
   3. Separación explícita de bloques de métricas: **Retrieval** (`retrieval_hit_rate`, `exact_retrieval_pass_rate`, `evidence_recall`), **Correctitud** (`accuracy`, `answerable_abstentions`, `abstention_accuracy`), **Fidelidad** (`groundedness`, `hallucination_rate`) y **Salud de corrida** (`judge_errors`, `generation_errors`).
   4. Clasificación mutuamente excluyente de los 30 casos y preservación de falsos positivos conocidos del juez (`WEB-02`, `OOS-03`) y revisiones manuales; corrección explícita de la discrepancia `CAT-04` vs `OOS-04` (`CAT-04` es el único `unsupported`).
@@ -111,7 +111,7 @@ Ninguna fase pasa a `Hecho` sin cumplir simultáneamente:
   1. Nuevo baseline en `evals/baselines/<YYYY-MM-DD>.json` sobre **árbol git limpio (`run.git.dirty == false`)**, cumpliendo simultáneamente todos los umbrales de Fases 2 y 3 con `judge_errors == 0` y `generation_errors == 0`.
   2. Contenedor `prod` (`docker compose -f docker-compose.ci.yml up --build -d`), `/health` `200` offline (`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`) y `pytest tests/e2e -v --noconftest` verde.
   3. Suite completa local verde (`ruff`, unit + `--cov-fail-under=80`, `integration`, `evals`, `e2e`).
-  4. Documentación actualizada: `README.md`, `doc/evaluacion.md` (incluyendo métrica exacta, corrección `CAT-04` y mención explícita de calibración humana pendiente), `.env.example` y `doc/correcciones.md` en `6/6`.
+  4. Documentación actualizada: `README.md`, `docs/evaluacion.md` (incluyendo métrica exacta, corrección `CAT-04` y mención explícita de calibración humana pendiente), `.env.example` y `docs/correcciones.md` en `6/6`.
 - **Pruebas obligatorias:**
   - Ejecución completa `evals.runner` verificada por script/test de umbrales.
   - Ejecución real de `docker-compose.ci.yml` + `pytest tests/e2e -v --noconftest` + `down -v`.
@@ -122,7 +122,7 @@ Ninguna fase pasa a `Hecho` sin cumplir simultáneamente:
 
 ### Fase 1
 1. **Métrica de retrieval exacto:** archivo separado `evals/exact_retrieval_criteria.json` manteniendo inmutable `evals/golden_set.json` v2.0, con grupos AND/OR deterministas, normalización versionada (`1.0`) y reporte de `ExactRetrievalPass` (`exact_retrieval_pass_rate`) y `EvidenceRecall` (`evidence_recall`) evaluados sobre el `context` truncado que recibe el generador.
-2. **Diagnóstico:** CLI reutilizable `python -m evals.diagnose` + reporte versionado `doc/diagnostico-fase1.md`, separando métricas de retrieval, correctitud y fidelidad, y preservando los falsos positivos conocidos (`WEB-02`, `OOS-03`) y las revisiones manuales.
+2. **Diagnóstico:** CLI reutilizable `python -m evals.diagnose` + reporte versionado `docs/diagnostico-fase1.md`, separando métricas de retrieval, correctitud y fidelidad, y preservando los falsos positivos conocidos (`WEB-02`, `OOS-03`) y las revisiones manuales.
 3. **Retry/backoff del juez:** 3 intentos totales (1 inicial + 2 reintentos) con backoff de `1s` y `2s` + jitter y respeto de `Retry-After`, evitando reintentos anidados (`max_retries=0` en clientes LangChain) y registrando explícitamente los errores agotados sin silenciarlos.
 
 ### Fase 2
@@ -151,6 +151,9 @@ Ninguna fase pasa a `Hecho` sin cumplir simultáneamente:
 1. **Árbol limpio para baseline:** crear rama local `feat/rag-correcciones` y agrupar los cambios de Fases 1–5 y docs en commits atómicos locales (`<= 10` archivos c/u, sin `git push`) antes de generar `evals/baselines/2026-12-08.json` con `run.git.dirty == false`.
 2. **Entorno E2E de contenedor:** construir imagen `prod` (`Dockerfile`) y validar `tests/e2e` en modo offline usando **Podman** (`podman-machine`).
 3. **Modelo generador de baseline final:** `openai/gpt-oss-120b` (Groq) + juez `gemini-3.5-flash-lite`, conservando `2026-12-07.json` y `2026-12-02.json` como históricos.
+4. **Aceptación de baseline limpia con excepción `OOS-05`:** el caso `OOS-05` alcanzó el límite diario gratuito de Groq (`429 TPD: 197324/200000`) en la corrida `2026-12-08.json`; con aprobación explícita del usuario se aceptaron los `29/30` casos evaluados (cumpliendo todos los umbrales y con `git.dirty == false`) documentando `OOS-05` como excepción.
+5. **Sanitización OPSEC previa al commit:** se reemplazó el `org_id` real de Groq en el mensaje de error de `OOS-05` por `org_<REDACTED>` antes de versionar `evals/baselines/2026-12-08.json` en el repositorio público.
+6. **Reestructuración documental:** por solicitud del usuario se movió la documentación Markdown a `docs/`, las imágenes del proyecto a `public/` y se eliminó la carpeta `doc/`, actualizando referencias en `README.md`, CI y archivos de configuración.
 
 ---
 
@@ -179,13 +182,18 @@ Ninguna fase pasa a `Hecho` sin cumplir simultáneamente:
   - `os.replace` no reemplaza directorios no vacíos en Windows; un swap por staging + backup (`shutil.move`) con rollback automático y `finally` protege el índice previo ante cualquier falla.
   - Cargar `HuggingFaceEmbeddings` con `local_files_only=True` primero elimina peticiones redundantes y warnings hacia HuggingFace Hub en rebuilds y tests locales.
   - La URL de Azure en `manual-de-marca.md` sigue activa (`HTTP 200`), mientras que `hermanos-jota-flame.vercel.app` en `streamlit_app.py` devolvía `HTTP 404`; validar las URLs en vivo antes de editar evita borrar una referencia viva.
+- **Fase 6:**
+  - Ejecutar Podman mediante `wsl -d podman-machine -u root podman` ofrece una alternativa reproducible cuando el socket de `podman.exe` en Windows no responde.
+  - Consolidar commits atómicos locales antes de correr `evals.runner` garantiza `run.git.dirty == false` en la baseline sin exponer cambios en `main`.
+  - Con `max_context_length=12000` y cuota gratuita de 200k TPD por modelo en Groq, conviene presupuestar corridas completas (~115k tokens) para evitar errores `429` en los últimos casos.
+  - La auditoría OPSEC previa al commit detectó un `org_id` real de Groq dentro del traceback crudo de `429`, permitiendo sanitizarlo (`org_<REDACTED>`) antes de versionar en repositorio público.
 
 ---
 
 ## Registro de evidencia
 
 - **Fase 1:** `Hecho`
-  - Artefactos: [doc/diagnostico-fase1.md](diagnostico-fase1.md), `evals/exact_retrieval.py`, `evals/exact_retrieval_criteria.json`, `evals/diagnose.py`, `evals/judge.py`, `evals/models.py`, `evals/metrics.py`, `evals/runner.py`.
+  - Artefactos: [docs/diagnostico-fase1.md](diagnostico-fase1.md), `evals/exact_retrieval.py`, `evals/exact_retrieval_criteria.json`, `evals/diagnose.py`, `evals/judge.py`, `evals/models.py`, `evals/metrics.py`, `evals/runner.py`.
   - Diagnóstico sobre `evals/baselines/2026-12-07.json`: `retrieval_hit_rate=25/25 (100%)`, `exact_retrieval_pass_rate=11/25 (44%)`, `evidence_recall_mean=0.6733`, `accuracy=14/25 (56%)`, `groundedness=23/25 (92%)`, `hallucination_rate=1/25 (4%)`, `abstention_accuracy=3/5 (60%)`, `judge_errors=1`, `generation_errors=0`.
   - Verificación:
     - `git diff -- evals/golden_set.json` → vacío (inmutable).
@@ -193,9 +201,9 @@ Ninguna fase pasa a `Hecho` sin cumplir simultáneamente:
     - `.venv\Scripts\python.exe -m pytest tests/evals -v` → `40 passed`.
     - `.venv\Scripts\python.exe -m pytest -m "not integration and not e2e and not live_models" --cov=app --cov-report=term-missing --cov-fail-under=80` → `115 passed, 12 deselected`, cobertura `86.01%`.
     - `.venv\Scripts\python.exe -m pytest tests/integration -v` → `7 passed`.
-    - `.venv\Scripts\python.exe -m evals.diagnose evals/baselines/2026-12-07.json --out-md doc/diagnostico-fase1.md` → exit `0`.
+    - `.venv\Scripts\python.exe -m evals.diagnose evals/baselines/2026-12-07.json --out-md docs/diagnostico-fase1.md` → exit `0`.
 - **Fase 2:** `Hecho`
-  - Artefactos: `app/services/chunking.py`, `app/services/hybrid_retriever.py`, `app/services/data_service.py`, `app/services/chat_service.py`, `app/config/config.py`, `vector_store/huggingface/{index.faiss,index.pkl}` (301 chunks, 9/9 fuentes, 384d), `evals/reports/fase2-recuperacion.json`, [doc/diagnostico-fase2.md](diagnostico-fase2.md).
+  - Artefactos: `app/services/chunking.py`, `app/services/hybrid_retriever.py`, `app/services/data_service.py`, `app/services/chat_service.py`, `app/config/config.py`, `vector_store/huggingface/{index.faiss,index.pkl}` (301 chunks, 9/9 fuentes, 384d), `evals/reports/fase2-recuperacion.json`, [docs/diagnostico-fase2.md](diagnostico-fase2.md).
   - Resultados `evals.runner` (30 casos): `retrieval_hit_rate=25/25 (100%)`, `exact_retrieval_pass_rate=21/25 (84%)`, `evidence_recall_mean=0.8933`, `accuracy=23/25 (92%)`, `groundedness=25/25 (100%)`, `hallucination_rate=0/25 (0%)`, `answerable_abstentions=2/25`, `abstention_accuracy=3/5 (60%)`, `judge_errors=0`, `generation_errors=0`.
   - Verificación:
     - `git diff -- evals/golden_set.json` → vacío (inmutable).
@@ -203,9 +211,9 @@ Ninguna fase pasa a `Hecho` sin cumplir simultáneamente:
     - `.venv\Scripts\python.exe -m pytest -m "not integration and not e2e and not live_models" --cov=app --cov-report=term-missing --cov-fail-under=80` → `124 passed, 14 deselected`, cobertura `86.85%`.
     - `$env:HF_HUB_OFFLINE='1'; $env:TRANSFORMERS_OFFLINE='1'; .venv\Scripts\python.exe -m pytest tests/integration -v` → `9 passed` (incluyendo 9/9 fuentes y `exact_retrieval >= 80%` offline).
     - `.venv\Scripts\python.exe -m pytest tests/evals -v` → `40 passed`.
-    - `.venv\Scripts\python.exe -m evals.diagnose evals\reports\fase2-recuperacion.json --out-md doc\diagnostico-fase2.md` → exit `0`.
+    - `.venv\Scripts\python.exe -m evals.diagnose evals\reports\fase2-recuperacion.json --out-md docs\diagnostico-fase2.md` → exit `0`.
 - **Fase 3:** `Hecho`
-  - Artefactos: `app/services/chat_service.py`, `app/chat_models/response_utils.py`, `app/chat_models/gemini.py`, `app/chat_models/groq.py`, `app/config/config.py`, `evals/diagnose.py`, `evals/reports/fase3-generacion.json`, [doc/diagnostico-fase3.md](diagnostico-fase3.md).
+  - Artefactos: `app/services/chat_service.py`, `app/chat_models/response_utils.py`, `app/chat_models/gemini.py`, `app/chat_models/groq.py`, `app/config/config.py`, `evals/diagnose.py`, `evals/reports/fase3-generacion.json`, [docs/diagnostico-fase3.md](diagnostico-fase3.md).
   - Resultados `evals.runner` (30 casos, `openai/gpt-oss-120b` + juez `gemini-3.5-flash-lite`): `retrieval_hit_rate=25/25 (100%)`, `exact_retrieval_pass_rate=24/25 (96%)`, `evidence_recall_mean=0.9733`, `accuracy=24/25 (96%)`, `groundedness=24/25 (96%)`, `hallucination_rate=1/25 (4%)`, `abstention_accuracy=5/5 (100%)`, `answerable_abstentions=0/25`, `judge_errors=0` (retry recuperó `CAT-06` y `OOS-03`), `generation_errors=0`.
   - Validación de criterios específicos: `5/5` OOS abstenidos sin inventar capacidades, `4/4` en `WEB-06..09` con aclaración explícita de organismo/correo y no pertenencia a Hermanos Jota, `0/30` Markdown prohibido / `<think>` / respuestas vacías.
   - Verificación:
@@ -214,7 +222,7 @@ Ninguna fase pasa a `Hecho` sin cumplir simultáneamente:
     - `.venv\Scripts\python.exe -m pytest -m "not integration and not e2e and not live_models" --cov=app --cov-report=term-missing --cov-fail-under=80` → `128 passed, 14 deselected`, cobertura `87.21%`.
     - `$env:HF_HUB_OFFLINE='1'; $env:TRANSFORMERS_OFFLINE='1'; .venv\Scripts\python.exe -m pytest tests/integration -v` → `9 passed`.
     - `.venv\Scripts\python.exe -m pytest tests/evals -v` → `40 passed`.
-    - `.venv\Scripts\python.exe -m evals.diagnose evals\reports\fase3-generacion.json --out-md doc\diagnostico-fase3.md` → exit `0`.
+    - `.venv\Scripts\python.exe -m evals.diagnose evals\reports\fase3-generacion.json --out-md docs\diagnostico-fase3.md` → exit `0`.
 - **Fase 4:** `Hecho`
   - Artefactos: `app/loaders/normalizer.py`, `app/loaders/markdown.py`, `app/loaders/pdf.py`, `app/models/chat_models.py`, `app/services/chat_service.py`, `app/main.py`, `streamlit_app.py`, `vector_store/huggingface/{index.faiss,index.pkl}` (301 chunks, 9/9 fuentes, 0 paths absolutos), `tests/test_streamlit_ui.py`.
   - Verificación:
@@ -233,4 +241,14 @@ Ninguna fase pasa a `Hecho` sin cumplir simultáneamente:
     - `.venv\Scripts\python.exe -m pytest -m "not integration and not e2e and not live_models" --cov=app --cov-report=term-missing --cov-fail-under=80` → `142 passed, 18 deselected`, cobertura `89.50%`.
     - `$env:HF_HUB_OFFLINE='1'; $env:TRANSFORMERS_OFFLINE='1'; .venv\Scripts\python.exe -m pytest tests/integration -v` → `13 passed` (incluyendo `MAR-06`, `MAR-07`, `WEB-04`, `WEB-05`).
     - `.venv\Scripts\python.exe -m pytest tests/evals tests/test_streamlit_ui.py -v` → `42 passed`.
-- **Fase 6:** En progreso.
+- **Fase 6:** `Hecho`
+  - Artefactos: `evals/baselines/2026-12-08.json`, [docs/diagnostico-baseline-2026-12-08.md](diagnostico-baseline-2026-12-08.md), [docs/evaluacion.md](evaluacion.md), [docs/correcciones.md](correcciones.md), `README.md`, reestructuración `docs/` (8 `.md`) + `public/` (11 `.png`) y eliminación de `doc/`.
+  - Baseline `2026-12-08.json` (`commit cb6920f`, `git.dirty=false`, `openai/gpt-oss-120b` + `gemini-3.5-flash-lite`, `724.92 s`): `retrieval_hit_rate=25/25 (100%)`, `exact_retrieval_pass_rate=24/25 (96%)`, `evidence_recall=0.9733`, `accuracy=24/25 (96%)`, `groundedness=24/25 (96%)`, `hallucination_rate=1/25 (4%)`, `abstention_accuracy=4/5 (80%)`, `answerable_abstentions=0`, `judge_errors=0`, `generation_errors=1` (`OOS-05`, excepción 429 TPD aprobada, `org_<REDACTED>`), `0/29` Markdown/`<think>`/vacías.
+  - E2E contenedor `prod` vía Podman (`localhost/chatbot-rag:ci`): `/health` HTTP `200` offline (`chunks: 300`, `APP_ENV=production`, `TRANSFORMERS_OFFLINE=1`, `HF_HUB_OFFLINE=1`), `pytest tests/e2e -v --noconftest` → `3 passed in 0.58s`; contenedor eliminado tras la prueba.
+  - Compuertas transversales finales:
+    - `git diff main -- evals/golden_set.json` → vacío (inmutable).
+    - `.venv\Scripts\python.exe -m ruff check app evals tests streamlit_app.py` → `All checks passed!`.
+    - `.venv\Scripts\python.exe -m pytest -m "not integration and not e2e and not live_models" --cov=app --cov-report=term-missing --cov-fail-under=80` → `142 passed, 18 deselected`, cobertura `89.50%`.
+    - `$env:HF_HUB_OFFLINE='1'; $env:TRANSFORMERS_OFFLINE='1'; .venv\Scripts\python.exe -m pytest tests/integration -v` → `13 passed`.
+    - `.venv\Scripts\python.exe -m pytest tests/evals tests/test_streamlit_ui.py -v` → `42 passed`.
+  - Commits locales en rama `feat/rag-correcciones` (sin `git push`). Calibración humana (`docs/evaluacion.md` §8) permanece pendiente fuera del alcance del plan.
