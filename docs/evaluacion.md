@@ -160,7 +160,7 @@ Desglose sobre los 30 casos:
 - **Respondibles (25):** 24 `correct` y 1 `incorrect` (`WEB-04`); 24 `supported` y 1 `unsupported` (`WEB-04`, única alucinación = 4%); `answerable_abstentions = 0`; `WEB-03` falló `exact_retrieval_pass` por truncamiento de contexto pero respondió `correct`/`supported`.
 - **Fuera de alcance (5):** 5/5 `abstained` + `correct` (`OOS-01`..`OOS-05`).
 
-La baseline se generó el `2026-12-08` (inicio `13:49:46Z`, duración `722.73 s`), commit limpio `8da473b` (`git.dirty = false`), índice `80ff3baa...` / `fe829480...`, golden set v3.0 (`sha256: 9a342d3e...`) y `exact_retrieval_criteria` v2.0. Generador `openai/gpt-oss-120b` (Groq) y juez `gemini-3.5-flash-lite` (Gemini).
+La baseline se generó el `2026-12-08` (inicio `13:49:46Z`, duración `722.73 s`), commit limpio `8da473b` (`git.dirty = false`), índice `80ff3baa...` / `fe829480...`, golden set v3.0 (`sha256: b1a0919a...`) y `exact_retrieval_criteria` v2.0. Generador `openai/gpt-oss-120b` (Groq) y juez `gemini-3.5-flash-lite` (Gemini).
 
 El corpus v3 elimina `manual-de-marca.md`, retira la Lista de Precios de `catalogo.md` y mueve el contacto a `corpus/contacto.md`. Se retiraron `MAR-01..05` y `WEB-01`; se agregaron `CAT-10` y `CON-01..05`; `MAR-06` y `MAR-07` se conservaron con el PDF de sustentabilidad. La comparación directa contra v2 no aplica.
 

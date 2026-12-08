@@ -14,12 +14,12 @@
     "golden_set": {
       "version": "3.0",
       "frozen_at": "2026-12-08",
-      "sha256": "9a342d3e04af12d9d6c807bd43357b42f3504947e61b2ed7bcd2c3828554cdb2"
+      "sha256": "b1a0919a248ba106e2a995708447a6155222db5be9b652591edeb5fe7e5b29e9"
     },
     "exact_retrieval_criteria": {
       "version": "2.0",
       "normalization_version": "1.0",
-      "sha256": "176fae13c5f8e36ab4cff765eb84a98131bf6d42a1f9fd25104242b2c6f72609"
+      "sha256": "85f66da3868371470c931333b0cb125c3166314dd036569222934a8dac87e3f1"
     },
     "generator": {
       "provider": "groq",

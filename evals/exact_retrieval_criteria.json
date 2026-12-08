@@ -2,7 +2,7 @@
   "version": "2.0",
   "normalization_version": "1.0",
   "golden_set_version": "3.0",
-  "golden_set_sha256": "9a342d3e04af12d9d6c807bd43357b42f3504947e61b2ed7bcd2c3828554cdb2",
+  "golden_set_sha256": "b1a0919a248ba106e2a995708447a6155222db5be9b652591edeb5fe7e5b29e9",
   "cases": [
     {
       "case_id": "CAT-01",
