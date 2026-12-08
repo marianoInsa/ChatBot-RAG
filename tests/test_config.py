@@ -15,6 +15,11 @@ def test_settings_respeta_overrides_por_entorno_sin_recargar(monkeypatch):
     monkeypatch.setenv("HF_LOCAL_FILES_ONLY", "false")
     monkeypatch.setenv("WEB_MAX_RETRIES", "5")
     monkeypatch.setenv("URLS", "https://example.com/a,https://example.com/b")
+    monkeypatch.setenv("SERVICE_API_TOKEN", "test-s2s-token")
+    monkeypatch.setenv("LLM_REQUEST_TIMEOUT_SECONDS", "15")
+    monkeypatch.setenv("RATE_LIMIT_PUBLIC_REQUESTS", "12")
+    monkeypatch.setenv("RATE_LIMIT_SERVICE_REQUESTS", "45")
+    monkeypatch.setenv("RATE_LIMIT_SERVICE_CLIENT_REQUESTS", "15")
 
     get_settings.cache_clear()
     try:
@@ -29,6 +34,11 @@ def test_settings_respeta_overrides_por_entorno_sin_recargar(monkeypatch):
         assert s.hf_local_files_only is False
         assert s.web_max_retries == 5
         assert s.urls == ["https://example.com/a", "https://example.com/b"]
+        assert s.service_api_token == "test-s2s-token"
+        assert s.llm_request_timeout_seconds == 15.0
+        assert s.rate_limit_public_requests == 12
+        assert s.rate_limit_service_requests == 45
+        assert s.rate_limit_service_client_requests == 15
 
         monkeypatch.setenv("URLS", '["https://example.org/1"]')
         s_json = Settings(_env_file=None)
@@ -52,6 +62,10 @@ def test_env_example_documenta_variables_operativas_sin_secretos():
         "HYBRID_K=",
         "MAX_CONTEXT_LENGTH=",
         "WEB_MAX_RETRIES=",
+        "SERVICE_API_TOKEN=",
+        "LLM_REQUEST_TIMEOUT_SECONDS=",
+        "RATE_LIMIT_PUBLIC_REQUESTS=",
+        "RATE_LIMIT_SERVICE_REQUESTS=",
     ]
     for key in expected_keys:
         assert key in text
