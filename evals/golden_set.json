@@ -1,6 +1,6 @@
 {
-  "version": "2.0",
-  "frozen_at": "2026-12-07",
+  "version": "3.0",
+  "frozen_at": "2026-12-08",
   "cases": [
     {
       "id": "CAT-01",
@@ -9,7 +9,10 @@
       "question": "¿Con qué tela está tapizada la Butaca Mendoza?",
       "reference_answer": "Está tapizada en bouclé Dusty Rose.",
       "expected_sources": [
-        {"source": "catalogo.md", "page": null}
+        {
+          "source": "catalogo.md",
+          "page": null
+        }
       ]
     },
     {
@@ -19,7 +22,10 @@
       "question": "¿Con qué material están rellenos los cojines del Sofá Patagonia?",
       "reference_answer": "Con espuma de alta resiliencia (HR) y plumón reciclado.",
       "expected_sources": [
-        {"source": "catalogo.md", "page": null}
+        {
+          "source": "catalogo.md",
+          "page": null
+        }
       ]
     },
     {
@@ -29,7 +35,10 @@
       "question": "¿Qué tipo de cuero recubre el Sillón Copacabana?",
       "reference_answer": "Cuero cognac curtido vegetal, con acabado anilina premium.",
       "expected_sources": [
-        {"source": "catalogo.md", "page": null}
+        {
+          "source": "catalogo.md",
+          "page": null
+        }
       ]
     },
     {
@@ -39,7 +48,10 @@
       "question": "¿Cuáles son las medidas del Aparador Uspallata?",
       "reference_answer": "Mide 180 × 45 × 75 cm.",
       "expected_sources": [
-        {"source": "catalogo.md", "page": null}
+        {
+          "source": "catalogo.md",
+          "page": null
+        }
       ]
     },
     {
@@ -49,7 +61,10 @@
       "question": "¿Qué almacenamiento tiene la Mesa de Noche Aconcagua?",
       "reference_answer": "Tiene un cajón con cierre suave y una repisa inferior.",
       "expected_sources": [
-        {"source": "catalogo.md", "page": null}
+        {
+          "source": "catalogo.md",
+          "page": null
+        }
       ]
     },
     {
@@ -59,7 +74,10 @@
       "question": "¿Cuánto pesa la Mesa de Centro Araucaria?",
       "reference_answer": "Pesa 42 kg.",
       "expected_sources": [
-        {"source": "catalogo.md", "page": null}
+        {
+          "source": "catalogo.md",
+          "page": null
+        }
       ]
     },
     {
@@ -69,7 +87,10 @@
       "question": "¿Para cuántos comensales es la Mesa Comedor Pampa?",
       "reference_answer": "De 6 a 10 comensales.",
       "expected_sources": [
-        {"source": "catalogo.md", "page": null}
+        {
+          "source": "catalogo.md",
+          "page": null
+        }
       ]
     },
     {
@@ -79,7 +100,10 @@
       "question": "¿Qué certificación tiene la Silla de Trabajo Belgrano?",
       "reference_answer": "Cuenta con certificación de ergonomía europea EN 1335.",
       "expected_sources": [
-        {"source": "catalogo.md", "page": null}
+        {
+          "source": "catalogo.md",
+          "page": null
+        }
       ]
     },
     {
@@ -89,57 +113,23 @@
       "question": "¿Cuántas sillas incluye el set Sillas Córdoba?",
       "reference_answer": "Incluye un set de cuatro sillas apilables.",
       "expected_sources": [
-        {"source": "catalogo.md", "page": null}
+        {
+          "source": "catalogo.md",
+          "page": null
+        }
       ]
     },
     {
-      "id": "MAR-01",
-      "category": "marca",
+      "id": "CAT-10",
+      "category": "catalogo",
       "answerable": true,
-      "question": "¿Cómo describe el manual la esencia de Hermanos Jota?",
-      "reference_answer": "Es el redescubrimiento de un arte olvidado: crear muebles que alimentan el alma, en la intersección entre herencia e innovación.",
+      "question": "¿Cuál es la estructura del Sofá Patagonia?",
+      "reference_answer": "Tiene estructura de madera de eucalipto certificada FSC®.",
       "expected_sources": [
-        {"source": "manual-de-marca.md", "page": null}
-      ]
-    },
-    {
-      "id": "MAR-02",
-      "category": "marca",
-      "answerable": true,
-      "question": "¿Cómo es la voz de la marca según el manual?",
-      "reference_answer": "Cálida pero no empalagosa, conocedora pero no pretenciosa, nostálgica pero no anclada en el pasado, sofisticada pero accesible y apasionada pero no sermoneadora.",
-      "expected_sources": [
-        {"source": "manual-de-marca.md", "page": null}
-      ]
-    },
-    {
-      "id": "MAR-03",
-      "category": "marca",
-      "answerable": true,
-      "question": "¿Qué código HEX tiene el color Verde Salvia?",
-      "reference_answer": "El código HEX del Verde Salvia es #87A96B.",
-      "expected_sources": [
-        {"source": "manual-de-marca.md", "page": null}
-      ]
-    },
-    {
-      "id": "MAR-04",
-      "category": "marca",
-      "answerable": true,
-      "question": "¿Qué tipografía usa la marca para los títulos editoriales?",
-      "reference_answer": "Playfair Display, con Georgia como alternativa.",
-      "expected_sources": [
-        {"source": "manual-de-marca.md", "page": null}
-      ]
-    },
-    {
-      "id": "MAR-05",
-      "category": "marca",
-      "answerable": true,
-      "question": "¿Cuál es el tamaño mínimo del logo para impresión?",
-      "reference_answer": "25 mm de ancho mínimo.",
-      "expected_sources": [
-        {"source": "manual-de-marca.md", "page": null}
+        {
+          "source": "catalogo.md",
+          "page": null
+        }
       ]
     },
     {
@@ -149,8 +139,10 @@
       "question": "¿Qué porcentaje mínimo de materiales recuperados o reciclados exige la marca?",
       "reference_answer": "Un 30% mínimo de materiales recuperados o reciclados.",
       "expected_sources": [
-        {"source": "manual-de-marca.md", "page": null},
-        {"source": "sustentabilidad-materiales.pdf", "page": 7}
+        {
+          "source": "sustentabilidad-materiales.pdf",
+          "page": 7
+        }
       ]
     },
     {
@@ -160,18 +152,75 @@
       "question": "¿Cuántos años de garantía en estructura ofrece el programa Herencia Viva?",
       "reference_answer": "La garantía extendida cubre 10 años en estructura.",
       "expected_sources": [
-        {"source": "manual-de-marca.md", "page": null},
-        {"source": "sustentabilidad-materiales.pdf", "page": 11}
+        {
+          "source": "sustentabilidad-materiales.pdf",
+          "page": 11
+        }
       ]
     },
     {
-      "id": "WEB-01",
-      "category": "producto",
+      "id": "CON-01",
+      "category": "contacto",
       "answerable": true,
-      "question": "¿Cuánto cuesta el Escritorio Costa?",
-      "reference_answer": "El Escritorio Costa cuesta $250.000.",
+      "question": "¿Dónde queda el showroom de Hermanos Jota?",
+      "reference_answer": "En Av. San Juan 2847, Barrio de San Cristóbal, Ciudad Autónoma de Buenos Aires.",
       "expected_sources": [
-        {"source": "catalogo.md", "page": null}
+        {
+          "source": "contacto.md",
+          "page": null
+        }
+      ]
+    },
+    {
+      "id": "CON-02",
+      "category": "contacto",
+      "answerable": true,
+      "question": "¿Cuál es el horario de atención del showroom?",
+      "reference_answer": "Lunes a viernes de 10:00 a 19:00 y sábados de 10:00 a 14:00.",
+      "expected_sources": [
+        {
+          "source": "contacto.md",
+          "page": null
+        }
+      ]
+    },
+    {
+      "id": "CON-03",
+      "category": "contacto",
+      "answerable": true,
+      "question": "¿Tienen WhatsApp para consultas?",
+      "reference_answer": "Sí, el número es +54 11 4567-8900.",
+      "expected_sources": [
+        {
+          "source": "contacto.md",
+          "page": null
+        }
+      ]
+    },
+    {
+      "id": "CON-04",
+      "category": "contacto",
+      "answerable": true,
+      "question": "¿Cuál es el Instagram oficial de Hermanos Jota?",
+      "reference_answer": "La cuenta oficial es @hermanosjota_ba.",
+      "expected_sources": [
+        {
+          "source": "contacto.md",
+          "page": null
+        }
+      ]
+    },
+    {
+      "id": "CON-05",
+      "category": "contacto",
+      "answerable": true,
+      "question": "¿Quiénes son Hermanos Jota?",
+      "reference_answer": "Una mueblería de diseño artesanal que combina herencia e innovación, con materiales nobles y criterios de sustentabilidad.",
+      "expected_sources": [
+        {
+          "source": "contacto.md",
+          "page": null
+        }
       ]
     },
     {
@@ -181,9 +230,10 @@
       "question": "¿A qué email puedo escribir para consultas de ventas?",
       "reference_answer": "Podés escribir a ventas@hermanosjota.com.ar.",
       "expected_sources": [
-        {"source": "manual-de-marca.md", "page": null},
-        {"source": "politica-de-envios.pdf", "page": 15},
-        {"source": "sustentabilidad-materiales.pdf", "page": 17}
+        {
+          "source": "contacto.md",
+          "page": null
+        }
       ]
     },
     {
@@ -193,7 +243,10 @@
       "question": "¿Realizan envíos a todo el país?",
       "reference_answer": "Sí. Se entrega con flete propio en AMBA y por operadores al interior del país.",
       "expected_sources": [
-        {"source": "politica-de-envios.pdf", "page": null}
+        {
+          "source": "politica-de-envios.pdf",
+          "page": null
+        }
       ]
     },
     {
@@ -203,7 +256,10 @@
       "question": "¿Cómo se limpia una mancha de maquillaje en un tapizado?",
       "reference_answer": "Retirá el exceso con un paño seco y usá espuma seca o jabón neutro según la tela; no frotes ni uses alcohol en lino.",
       "expected_sources": [
-        {"source": "guia-cuidados-maderas-tapizados.pdf", "page": 10}
+        {
+          "source": "guia-cuidados-maderas-tapizados.pdf",
+          "page": 10
+        }
       ]
     },
     {
@@ -213,7 +269,10 @@
       "question": "¿Cuál es el contenido recuperado promedio del catálogo?",
       "reference_answer": "El contenido recuperado promedio del catálogo es 36,6%.",
       "expected_sources": [
-        {"source": "sustentabilidad-materiales.pdf", "page": 8}
+        {
+          "source": "sustentabilidad-materiales.pdf",
+          "page": 8
+        }
       ]
     },
     {
@@ -223,7 +282,10 @@
       "question": "¿Cuántos días tengo para arrepentirme de una compra?",
       "reference_answer": "Tenés 10 días corridos desde la entrega o la celebración del contrato.",
       "expected_sources": [
-        {"source": "https://www.argentina.gob.ar/justicia/derechofacil/leysimple/boton-arrepentimiento", "page": null}
+        {
+          "source": "https://www.argentina.gob.ar/justicia/derechofacil/leysimple/boton-arrepentimiento",
+          "page": null
+        }
       ]
     },
     {
@@ -233,7 +295,10 @@
       "question": "¿Cómo inicio un reclamo ante Defensa del Consumidor?",
       "reference_answer": "Ingresá a la Ventanilla Federal Única de Defensa del Consumidor y completá el formulario online; es gratuito y recibís un número de reclamo.",
       "expected_sources": [
-        {"source": "https://www.argentina.gob.ar/servicio/iniciar-un-reclamo-ante-defensa-del-consumidor", "page": null}
+        {
+          "source": "https://www.argentina.gob.ar/servicio/iniciar-un-reclamo-ante-defensa-del-consumidor",
+          "page": null
+        }
       ]
     },
     {
@@ -243,7 +308,10 @@
       "question": "¿Qué pasa si Andreani no puede entregar un envío?",
       "reference_answer": "Se hacen dos visitas; si no se entrega, queda en guarda en sucursal 3 días hábiles y luego vuelve al remitente.",
       "expected_sources": [
-        {"source": "https://www.andreani.com/preguntas-frecuentes", "page": null}
+        {
+          "source": "https://www.andreani.com/preguntas-frecuentes",
+          "page": null
+        }
       ]
     },
     {
@@ -253,7 +321,10 @@
       "question": "¿Cuántos intentos de entrega hace Correo Argentino para una encomienda?",
       "reference_answer": "Hace dos visitas; si no se entrega, deja aviso y el envío queda 5 días hábiles en sucursal.",
       "expected_sources": [
-        {"source": "https://www.correoargentino.com.ar/atencion-al-cliente/preguntas-frecuentes", "page": null}
+        {
+          "source": "https://www.correoargentino.com.ar/atencion-al-cliente/preguntas-frecuentes",
+          "page": null
+        }
       ]
     },
     {

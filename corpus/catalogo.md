@@ -182,32 +182,3 @@ Silla ergonómica regulable en altura con respaldo de malla transpirable y asien
 | Acabado        | Base cromada, tapizado premium  |
 | Regulación     | Altura + inclinación respaldo   |
 | Certificación  | Ergonomía europea EN 1335       |
-
----
-
-## Lista de Precios
-
-| #   | Producto                  | Precio   | Categoría  | Stock |
-| --- | ------------------------- | -------- | ---------- | ----- |
-| 1   | Aparador Uspallata        | $150.000 | Living     | 5     |
-| 2   | Biblioteca Recoleta       | $175.000 | Living     | 6     |
-| 3   | Butaca Mendoza            | $200.000 | Living     | 7     |
-| 4   | Cama Neuquén              | $225.000 | Dormitorio | 8     |
-| 5   | Escritorio Costa          | $250.000 | Oficina    | 9     |
-| 6   | Mesa Comedor Pampa        | $275.000 | Comedor    | 10    |
-| 7   | Mesa de Centro Araucaria  | $300.000 | Living     | 11    |
-| 8   | Mesa de Noche Aconcagua   | $325.000 | Dormitorio | 12    |
-| 9   | Silla de Trabajo Belgrano | $350.000 | Oficina    | 13    |
-| 10  | Sillas Córdoba            | $375.000 | Comedor    | 14    |
-| 11  | Sillón Copacabana         | $400.000 | Living     | 15    |
-| 12  | Sofá Patagonia            | $425.000 | Living     | 16    |
-
-Primeros 4 marcados como más vendidos.
-
----
-
-## Cierre del catálogo
-
-- **Marca:** Hermanos Jota — 2025 Hermanos Jota Furniture
-- **Contacto:** `brand@hermanosjota.com`
-- **Lema:** _"Redescubriendo el arte de vivir desde 2025"_

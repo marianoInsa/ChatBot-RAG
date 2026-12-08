@@ -1,228 +1,382 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "normalization_version": "1.0",
-  "golden_set_version": "2.0",
-  "golden_set_sha256": "e17c742748b5ca6b98d950a42fa311571dd064540f84d60ed66612356bfce26c",
+  "golden_set_version": "3.0",
+  "golden_set_sha256": "9a342d3e04af12d9d6c807bd43357b42f3504947e61b2ed7bcd2c3828554cdb2",
   "cases": [
     {
       "case_id": "CAT-01",
       "required_groups": [
-        ["Butaca Mendoza"],
-        ["bouclé"],
-        ["Dusty Rose"]
+        [
+          "Butaca Mendoza"
+        ],
+        [
+          "bouclé"
+        ],
+        [
+          "Dusty Rose"
+        ]
       ],
       "notes": "Tela y color específicos de la Butaca Mendoza en catalogo.md."
     },
     {
       "case_id": "CAT-02",
       "required_groups": [
-        ["Sofá Patagonia"],
-        ["espuma de alta resiliencia", "espuma HR"],
-        ["plumón reciclado"]
+        [
+          "Sofá Patagonia"
+        ],
+        [
+          "espuma de alta resiliencia",
+          "espuma HR"
+        ],
+        [
+          "plumón reciclado"
+        ]
       ],
       "notes": "Relleno de cojines del Sofá Patagonia en catalogo.md."
     },
     {
       "case_id": "CAT-03",
       "required_groups": [
-        ["Sillón Copacabana"],
-        ["cuero cognac"],
-        ["curtido vegetal"],
-        ["anilina"]
+        [
+          "Sillón Copacabana"
+        ],
+        [
+          "cuero cognac"
+        ],
+        [
+          "curtido vegetal"
+        ],
+        [
+          "anilina"
+        ]
       ],
       "notes": "Tipo de cuero, curtido y acabado del Sillón Copacabana."
     },
     {
       "case_id": "CAT-04",
       "required_groups": [
-        ["Aparador Uspallata"],
-        ["180 x 45 x 75 cm", "180 × 45 × 75 cm"]
+        [
+          "Aparador Uspallata"
+        ],
+        [
+          "180 x 45 x 75 cm",
+          "180 × 45 × 75 cm"
+        ]
       ],
       "notes": "Medidas exactas del Aparador Uspallata (evita confundir con 220 x 90 x 80)."
     },
     {
       "case_id": "CAT-05",
       "required_groups": [
-        ["Mesa de Noche Aconcagua"],
-        ["cajón oculto", "1 cajón", "cajón"],
-        ["cierre suave", "soft-close"],
-        ["repisa inferior"]
+        [
+          "Mesa de Noche Aconcagua"
+        ],
+        [
+          "cajón oculto",
+          "1 cajón",
+          "cajón"
+        ],
+        [
+          "cierre suave",
+          "soft-close"
+        ],
+        [
+          "repisa inferior"
+        ]
       ],
       "notes": "Almacenamiento y mecanismo de cierre de la Mesa de Noche Aconcagua."
     },
     {
       "case_id": "CAT-06",
       "required_groups": [
-        ["Mesa de Centro Araucaria"],
-        ["42 kg"]
+        [
+          "Mesa de Centro Araucaria"
+        ],
+        [
+          "42 kg"
+        ]
       ],
       "notes": "Peso exacto de la Mesa de Centro Araucaria."
     },
     {
       "case_id": "CAT-07",
       "required_groups": [
-        ["Mesa Comedor Pampa"],
-        ["6 a 10 comensales"]
+        [
+          "Mesa Comedor Pampa"
+        ],
+        [
+          "6 a 10 comensales"
+        ]
       ],
       "notes": "Capacidad de comensales de la Mesa Comedor Pampa."
     },
     {
       "case_id": "CAT-08",
       "required_groups": [
-        ["Silla de Trabajo Belgrano"],
-        ["EN 1335"]
+        [
+          "Silla de Trabajo Belgrano"
+        ],
+        [
+          "EN 1335"
+        ]
       ],
       "notes": "Certificación ergonómica EN 1335 de la Silla Belgrano."
     },
     {
       "case_id": "CAT-09",
       "required_groups": [
-        ["Sillas Córdoba"],
-        ["Set de 4 sillas", "cuatro sillas"],
-        ["apilable", "apilables"]
+        [
+          "Sillas Córdoba"
+        ],
+        [
+          "Set de 4 sillas",
+          "cuatro sillas"
+        ],
+        [
+          "apilable",
+          "apilables"
+        ]
       ],
       "notes": "Cantidad y característica apilable de Sillas Córdoba."
     },
     {
-      "case_id": "MAR-01",
+      "case_id": "CAT-10",
       "required_groups": [
-        ["redescubrimiento de un arte olvidado"],
-        ["alimentan el alma"],
-        ["herencia e innovación"]
+        [
+          "Sofá Patagonia"
+        ],
+        [
+          "eucalipto"
+        ],
+        [
+          "FSC"
+        ]
       ],
-      "notes": "Declaración de sentimiento central en manual-de-marca.md."
-    },
-    {
-      "case_id": "MAR-02",
-      "required_groups": [
-        ["Cálida pero no empalagosa"],
-        ["Conocedora pero no pretenciosa"],
-        ["Nostálgica pero no anclada en el pasado"],
-        ["Sofisticada pero accesible"],
-        ["Apasionada pero no sermoneadora"]
-      ],
-      "notes": "Los cinco rasgos de voz de marca en manual-de-marca.md."
-    },
-    {
-      "case_id": "MAR-03",
-      "required_groups": [
-        ["Verde Salvia"],
-        ["#87A96B"]
-      ],
-      "notes": "Código HEX de Verde Salvia."
-    },
-    {
-      "case_id": "MAR-04",
-      "required_groups": [
-        ["Playfair Display"],
-        ["Georgia"],
-        ["Títulos editoriales", "Títulos principales"]
-      ],
-      "notes": "Tipografía secundaria editorial y alternativa."
-    },
-    {
-      "case_id": "MAR-05",
-      "required_groups": [
-        ["Impresión"],
-        ["25 mm"]
-      ],
-      "notes": "Tamaño mínimo del logo para impresión."
+      "notes": "Estructura del Sofá Patagonia en catalogo.md."
     },
     {
       "case_id": "MAR-06",
       "required_groups": [
-        ["30%"],
-        ["recuperados o reciclados", "contenido recuperado"]
+        [
+          "30%"
+        ],
+        [
+          "recuperados o reciclados",
+          "contenido recuperado"
+        ]
       ],
-      "notes": "Porcentaje mínimo de materiales recuperados o reciclados."
+      "notes": "Porcentaje mínimo de materiales recuperados o reciclados en sustentabilidad-materiales.pdf."
     },
     {
       "case_id": "MAR-07",
       "required_groups": [
-        ["Herencia Viva"],
-        ["10 años"],
-        ["estructura"]
+        [
+          "Herencia Viva"
+        ],
+        [
+          "10 años"
+        ],
+        [
+          "estructura"
+        ]
       ],
-      "notes": "Garantía extendida de 10 años en estructura."
+      "notes": "Garantía de 10 años en estructura en sustentabilidad-materiales.pdf."
     },
     {
-      "case_id": "WEB-01",
+      "case_id": "CON-01",
       "required_groups": [
-        ["Escritorio Costa"],
-        ["$250.000"]
+        [
+          "Av. San Juan 2847"
+        ],
+        [
+          "San Cristóbal"
+        ]
       ],
-      "notes": "Precio del Escritorio Costa en la tabla de catalogo.md."
+      "notes": "Dirección del showroom en contacto.md."
+    },
+    {
+      "case_id": "CON-02",
+      "required_groups": [
+        [
+          "Lunes a viernes"
+        ],
+        [
+          "10:00 a 19:00"
+        ],
+        [
+          "Sábados"
+        ],
+        [
+          "10:00 a 14:00"
+        ]
+      ],
+      "notes": "Horario de atención en contacto.md."
+    },
+    {
+      "case_id": "CON-03",
+      "required_groups": [
+        [
+          "+54 11 4567-8900"
+        ]
+      ],
+      "notes": "WhatsApp en contacto.md."
+    },
+    {
+      "case_id": "CON-04",
+      "required_groups": [
+        [
+          "@hermanosjota_ba"
+        ]
+      ],
+      "notes": "Instagram en contacto.md."
+    },
+    {
+      "case_id": "CON-05",
+      "required_groups": [
+        [
+          "Hermanos Jota"
+        ],
+        [
+          "diseño artesanal"
+        ],
+        [
+          "sustentabilidad"
+        ]
+      ],
+      "notes": "Quiénes somos en contacto.md."
     },
     {
       "case_id": "WEB-02",
       "required_groups": [
-        ["ventas@hermanosjota.com.ar"]
+        [
+          "ventas@hermanosjota.com.ar"
+        ]
       ],
-      "notes": "Email específico de ventas (evita falso positivo con info@)."
+      "notes": "Email de ventas en contacto.md."
     },
     {
       "case_id": "WEB-03",
       "required_groups": [
-        ["Flete propio"],
-        ["AMBA"],
-        ["interior"]
+        [
+          "Flete propio"
+        ],
+        [
+          "AMBA"
+        ],
+        [
+          "interior"
+        ]
       ],
       "notes": "Cobertura AMBA con flete propio e interior por operador."
     },
     {
       "case_id": "WEB-04",
       "required_groups": [
-        ["Maquillaje"],
-        ["paño seco"],
-        ["espuma seca", "jabón neutro"],
-        ["alcohol en lino", "no hacer"]
+        [
+          "Maquillaje"
+        ],
+        [
+          "paño seco"
+        ],
+        [
+          "espuma seca",
+          "jabón neutro"
+        ],
+        [
+          "alcohol en lino",
+          "no hacer"
+        ]
       ],
       "notes": "Fila de tabla para mancha de maquillaje en guia-cuidados-maderas-tapizados.pdf."
     },
     {
       "case_id": "WEB-05",
       "required_groups": [
-        ["36,6%", "36.6%"],
-        ["promedio"]
+        [
+          "36,6%",
+          "36.6%"
+        ],
+        [
+          "promedio"
+        ]
       ],
       "notes": "Promedio ponderado de contenido recuperado del catálogo."
     },
     {
       "case_id": "WEB-06",
       "required_groups": [
-        ["arrepentimiento"],
-        ["10 días corridos"],
-        ["entrega", "celebraste el contrato", "celebración del contrato"]
+        [
+          "arrepentimiento"
+        ],
+        [
+          "10 días corridos"
+        ],
+        [
+          "entrega",
+          "celebraste el contrato",
+          "celebración del contrato"
+        ]
       ],
       "notes": "Plazo legal de arrepentimiento en argentina.gob.ar."
     },
     {
       "case_id": "WEB-07",
       "required_groups": [
-        ["Ventanilla Federal Única de Defensa del Consumidor", "Ventanilla Federal Única"],
-        ["formulario"],
-        ["Gratuito"],
-        ["número de reclamo"]
+        [
+          "Ventanilla Federal Única de Defensa del Consumidor",
+          "Ventanilla Federal Única"
+        ],
+        [
+          "formulario"
+        ],
+        [
+          "Gratuito"
+        ],
+        [
+          "número de reclamo"
+        ]
       ],
       "notes": "Trámite ante Defensa del Consumidor en argentina.gob.ar."
     },
     {
       "case_id": "WEB-08",
       "required_groups": [
-        ["Andreani"],
-        ["2 visitas", "dos visitas"],
-        ["3 días hábiles"],
-        ["remitente", "volverá a tu domicilio"]
+        [
+          "Andreani"
+        ],
+        [
+          "2 visitas",
+          "dos visitas"
+        ],
+        [
+          "3 días hábiles"
+        ],
+        [
+          "remitente",
+          "volverá a tu domicilio"
+        ]
       ],
       "notes": "Política de visitas y guarda en sucursal de Andreani."
     },
     {
       "case_id": "WEB-09",
       "required_groups": [
-        ["Correo Argentino", "Encomienda Correo"],
-        ["2 visitas", "segundo intento"],
-        ["aviso de visita", "aviso"],
-        ["5 días hábiles"]
+        [
+          "Correo Argentino",
+          "Encomienda Correo"
+        ],
+        [
+          "2 visitas",
+          "segundo intento"
+        ],
+        [
+          "aviso de visita",
+          "aviso"
+        ],
+        [
+          "5 días hábiles"
+        ]
       ],
       "notes": "Política de entregas y guarda de Correo Argentino."
     }
