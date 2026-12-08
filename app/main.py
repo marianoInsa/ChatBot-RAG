@@ -91,7 +91,7 @@ def health_check():
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat_endpoint(request: ChatQuestion):
-    if request.model_provider == "ollama" and not settings.enable_ollama:
+    if request.model_provider == "ollama" and not get_settings().enable_ollama:
         raise HTTPException(
             status_code=400,
             detail="Ollama sólo está habilitado localmente."
@@ -110,9 +110,9 @@ async def chat_endpoint(request: ChatQuestion):
 
         chat_service = ChatService(vector_store, chat_model)
 
-        response = chat_service.chat(request.question).response
+        trace = chat_service.chat(request.question)
 
-        return ChatResponse(response=response)
+        return ChatResponse(response=trace.response, sources=trace.sources)
 
     except HTTPException as http_exc:
         raise http_exc
@@ -146,8 +146,8 @@ def rag_chain(request: ChatQuestion | dict) -> ChatResponse:
         raise ValueError("Modelo de chat no soportado.")
 
     chat_service = ChatService(vector_store, chat_model)
-    response = chat_service.chat(question).response
-    return ChatResponse(response=response)
+    trace = chat_service.chat(question)
+    return ChatResponse(response=trace.response, sources=trace.sources)
 
 rag = RunnableLambda(rag_chain).with_types(
     input_type=ChatQuestion,

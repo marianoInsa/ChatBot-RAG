@@ -3,6 +3,7 @@ from unittest.mock import patch, MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
+from app.models.chat_models import SourceReference
 from app.services.chat_service import ChatTrace
 
 
@@ -94,7 +95,17 @@ class TestChatEndpoint:
 
         mock_chat_svc = MagicMock()
         mock_chat_svc.chat.return_value = ChatTrace(
-            response="Respuesta de prueba.", documents=[], context=""
+            response="Respuesta de prueba.",
+            documents=[],
+            context="",
+            sources=[
+                SourceReference(
+                    source="catalogo.md",
+                    source_type="markdown",
+                    page=None,
+                    title="catalogo",
+                )
+            ],
         )
         mock_chat_svc_class.return_value = mock_chat_svc
 
@@ -105,7 +116,16 @@ class TestChatEndpoint:
         })
 
         assert response.status_code == 200
-        assert response.json()["response"] == "Respuesta de prueba."
+        payload = response.json()
+        assert payload["response"] == "Respuesta de prueba."
+        assert payload["sources"] == [
+            {
+                "source": "catalogo.md",
+                "source_type": "markdown",
+                "page": None,
+                "title": "catalogo",
+            }
+        ]
 
     def test_ollama_deshabilitado(self, client, mock_app_dependencies):
         """Debe retornar 400 si se pide ollama y está deshabilitado."""
@@ -189,7 +209,17 @@ class TestRagChain:
 
         mock_svc = MagicMock()
         mock_svc.chat.return_value = ChatTrace(
-            response="Respuesta RAG", documents=[], context=""
+            response="Respuesta RAG",
+            documents=[],
+            context="",
+            sources=[
+                SourceReference(
+                    source="politica-de-envios.pdf",
+                    source_type="pdf",
+                    page=2,
+                    title="Política de Envíos",
+                )
+            ],
         )
         mock_chat_svc_class.return_value = mock_svc
 
@@ -201,6 +231,9 @@ class TestRagChain:
         })
 
         assert result.response == "Respuesta RAG"
+        assert len(result.sources) == 1
+        assert result.sources[0].source == "politica-de-envios.pdf"
+        assert result.sources[0].page == 2
 
     def test_rag_chain_sin_pregunta(self, client, mock_app_dependencies):
         """rag_chain debe lanzar ValueError si no hay pregunta."""
