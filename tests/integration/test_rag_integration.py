@@ -237,3 +237,81 @@ class TestApiContractRegression:
             },
         )
         assert "access-control-allow-origin" not in disallowed.headers
+
+    def test_chat_multiturno_seguimiento_recupera_contexto_real(
+        self, integration_client
+    ):
+        from app.main import rate_limiter
+
+        rate_limiter.reset()
+        captured_contexts: list[str] = []
+
+        def fake_invoke(messages):
+            captured_contexts.append(str(messages))
+            reply = MagicMock()
+            reply.content = "La Butaca Mendoza está disponible según el catálogo."
+            return reply
+
+        fake_model = MagicMock()
+        fake_model.invoke.side_effect = fake_invoke
+
+        with patch("app.main.get_chat_model", return_value=fake_model):
+            response = integration_client.post(
+                "/api/chat",
+                json={
+                    "question": "¿Cuál es su precio?",
+                    "model_provider": "gemini",
+                    "api_key": "fake-key",
+                    "history": [
+                        {"role": "user", "content": "Contame sobre la Butaca Mendoza"},
+                        {"role": "assistant", "content": "Es una butaca tapizada en bouclé."},
+                    ],
+                },
+            )
+
+        assert response.status_code == 200
+        payload = response.json()
+        assert any(src["source"] == "catalogo.md" for src in payload["sources"])
+        assert "Butaca Mendoza" in captured_contexts[0]
+
+    def test_s2s_auto_fallback_groq_a_gemini_sobre_indice_real(
+        self, integration_client, monkeypatch
+    ):
+        from app.config.config import get_settings
+        from app.main import rate_limiter
+
+        rate_limiter.reset()
+        monkeypatch.setenv("SERVICE_API_TOKEN", "integration-s2s-token")
+        monkeypatch.setenv("GROQ_API_KEY", "fake-groq-key")
+        monkeypatch.setenv("GOOGLE_API_KEY", "fake-google-key")
+        get_settings.cache_clear()
+
+        failing_groq = MagicMock()
+        failing_groq.invoke.side_effect = RuntimeError("groq down")
+        ok_gemini = _fake_chat_model("Respuesta de respaldo Gemini.")
+
+        try:
+            with patch(
+                "app.main.get_auto_chat_models",
+                return_value=[("groq", failing_groq), ("gemini", ok_gemini)],
+            ):
+                response = integration_client.post(
+                    "/api/chat",
+                    headers={"X-Service-Token": "integration-s2s-token"},
+                    json={"question": "¿Hacen envíos?", "model_provider": "auto"},
+                )
+
+            assert response.status_code == 200
+            data = response.json()
+            assert data["provider_used"] == "gemini"
+            assert data["response"] == "Respuesta de respaldo Gemini."
+            assert 1 <= len(data["sources"]) <= 5
+
+            # Tráfico público sin token ni api_key no puede usar claves del servidor
+            public_res = integration_client.post(
+                "/api/chat",
+                json={"question": "¿Hacen envíos?", "model_provider": "groq", "api_key": ""},
+            )
+            assert public_res.status_code == 400
+        finally:
+            get_settings.cache_clear()

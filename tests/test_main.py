@@ -17,6 +17,14 @@ def mock_app_dependencies():
         mock_settings = MagicMock()
         mock_settings.enable_ollama = False
         mock_settings.port = 8000
+        mock_settings.service_api_token = ""
+        mock_settings.rate_limit_enabled = True
+        mock_settings.rate_limit_window_seconds = 60
+        mock_settings.rate_limit_public_requests = 20
+        mock_settings.rate_limit_service_requests = 60
+        mock_settings.rate_limit_service_client_requests = 20
+        mock_settings.rate_limit_max_clients = 10000
+        mock_settings.trust_proxy_headers = True
         mock_get_settings.return_value = mock_settings
 
         mock_embeddings = MagicMock()
@@ -42,9 +50,11 @@ def mock_app_dependencies():
 @pytest.fixture
 def client(mock_app_dependencies):
     """TestClient de FastAPI con dependencias mockeadas."""
-    from app.main import app
+    from app.main import app, rate_limiter
+    rate_limiter.reset()
     with TestClient(app) as c:
         yield c
+    rate_limiter.reset()
 
 
 class TestHealthCheck:
@@ -252,3 +262,262 @@ class TestRagChain:
         from app.main import rag_chain
         with pytest.raises(RuntimeError, match="Vector store no está disponible"):
             rag_chain({"question": "Hola", "model_provider": "gemini", "api_key": ""})
+
+    @patch("app.main.ChatService")
+    @patch("app.main.get_chat_model")
+    def test_rag_chain_nunca_usa_claves_de_servidor_y_rechaza_auto(
+        self, mock_get_model, mock_chat_svc_class, client, mock_app_dependencies
+    ):
+        import app.main as main_module
+        main_module.vector_store = mock_app_dependencies["vector_store"]
+
+        mock_get_model.return_value = MagicMock()
+        mock_svc = MagicMock()
+        mock_svc.chat.return_value = ChatTrace(
+            response="OK", documents=[], context="", sources=[], provider_used="groq"
+        )
+        mock_chat_svc_class.return_value = mock_svc
+
+        from app.main import rag_chain
+        rag_chain({"question": "Hola", "model_provider": "groq", "api_key": "user-key"})
+        mock_get_model.assert_called_with(
+            chat_model="groq", user_api_key="user-key", allow_server_key=False
+        )
+
+        with pytest.raises(ValueError, match="auto"):
+            rag_chain({"question": "Hola", "model_provider": "auto", "api_key": ""})
+
+
+class TestServiceAuthAndAutoMode:
+    """Tests para autenticación S2S, modo auto, validación, rate limit, CORS y no bloqueo."""
+
+    @patch("app.main.ChatService")
+    @patch("app.main.get_chat_model")
+    def test_sin_token_fuerza_allow_server_key_false(
+        self, mock_get_model, mock_chat_svc_class, client
+    ):
+        mock_get_model.return_value = MagicMock()
+        mock_svc = MagicMock()
+        mock_svc.chat.return_value = ChatTrace(
+            response="OK", documents=[], context="", sources=[], provider_used="groq"
+        )
+        mock_chat_svc_class.return_value = mock_svc
+
+        res = client.post(
+            "/api/chat",
+            json={"question": "Hola", "model_provider": "groq", "api_key": "user-k"},
+        )
+        assert res.status_code == 200
+        mock_get_model.assert_called_once_with(
+            chat_model="groq", user_api_key="user-k", allow_server_key=False
+        )
+
+    def test_token_invalido_retorna_401_sin_filtrar_token_en_logs(
+        self, client, mock_app_dependencies, caplog
+    ):
+        mock_app_dependencies["settings"].service_api_token = "expected-secret"
+        secret_attempt = "wrong-secret-token-xyz"
+
+        with caplog.at_level("WARNING"):
+            res = client.post(
+                "/api/chat",
+                headers={"X-Service-Token": secret_attempt},
+                json={"question": "Hola", "model_provider": "auto", "api_key": ""},
+            )
+
+        assert res.status_code == 401
+        assert secret_attempt not in caplog.text
+        assert "expected-secret" not in caplog.text
+
+    def test_auto_sin_token_retorna_401(self, client, mock_app_dependencies):
+        mock_app_dependencies["settings"].service_api_token = "expected-secret"
+        res = client.post(
+            "/api/chat",
+            json={"question": "Hola", "model_provider": "auto", "api_key": ""},
+        )
+        assert res.status_code == 401
+
+    @patch("app.main.ChatService")
+    @patch("app.main.get_auto_chat_models")
+    def test_auto_autenticado_conmuta_groq_a_gemini(
+        self, mock_auto_models, mock_chat_svc_class, client, mock_app_dependencies
+    ):
+        mock_app_dependencies["settings"].service_api_token = "s2s-secret"
+        mock_auto_models.return_value = [("groq", MagicMock()), ("gemini", MagicMock())]
+
+        mock_svc = MagicMock()
+        mock_svc.chat_with_fallback.return_value = ChatTrace(
+            response="Respuesta por respaldo Gemini.",
+            documents=[],
+            context="",
+            sources=[],
+            provider_used="gemini",
+        )
+        mock_chat_svc_class.return_value = mock_svc
+
+        res = client.post(
+            "/api/chat",
+            headers={"X-Service-Token": "s2s-secret"},
+            json={
+                "question": "¿Cuánto cuesta?",
+                "model_provider": "auto",
+                "history": [{"role": "user", "content": "Butaca Mendoza"}],
+            },
+        )
+        assert res.status_code == 200
+        data = res.json()
+        assert data["response"] == "Respuesta por respaldo Gemini."
+        assert data["provider_used"] == "gemini"
+
+    @patch("app.main.get_auto_chat_models")
+    def test_auto_sin_candidatos_retorna_503(
+        self, mock_auto_models, client, mock_app_dependencies
+    ):
+        mock_app_dependencies["settings"].service_api_token = "s2s-secret"
+        mock_auto_models.return_value = []
+
+        res = client.post(
+            "/api/chat",
+            headers={"X-Service-Token": "s2s-secret"},
+            json={"question": "Hola", "model_provider": "auto"},
+        )
+        assert res.status_code == 503
+
+    def test_validacion_estricta_entrada_422(self, client):
+        assert client.post("/api/chat", json={"question": "   ", "model_provider": "gemini"}).status_code == 422
+        assert client.post("/api/chat", json={"question": "a" * 1001, "model_provider": "gemini"}).status_code == 422
+        too_many = [{"role": "user", "content": "hola"} for _ in range(11)]
+        assert client.post("/api/chat", json={"question": "Hola", "history": too_many}).status_code == 422
+        assert client.post(
+            "/api/chat",
+            json={"question": "Hola", "history": [{"role": "user", "content": "   "}]},
+        ).status_code == 422
+
+    @patch("app.main.ChatService")
+    @patch("app.main.get_chat_model")
+    def test_rate_limit_publico_y_ultimo_hop_xff_y_health_exento(
+        self, mock_get_model, mock_chat_svc_class, client, mock_app_dependencies
+    ):
+        mock_app_dependencies["settings"].rate_limit_public_requests = 2
+        mock_get_model.return_value = MagicMock()
+        mock_svc = MagicMock()
+        mock_svc.chat.return_value = ChatTrace(
+            response="OK", documents=[], context="", sources=[], provider_used="gemini"
+        )
+        mock_chat_svc_class.return_value = mock_svc
+
+        # Incluso si el atacante cambia la primera IP de XFF, el último hop (proxy real) manda.
+        for spoofed in ("10.0.0.1, 203.0.113.5", "10.0.0.2, 203.0.113.5"):
+            res = client.post(
+                "/api/chat",
+                headers={"X-Forwarded-For": spoofed},
+                json={"question": "Hola", "model_provider": "gemini", "api_key": "k"},
+            )
+            assert res.status_code == 200
+
+        blocked = client.post(
+            "/api/chat",
+            headers={"X-Forwarded-For": "10.0.0.3, 203.0.113.5"},
+            json={"question": "Hola", "model_provider": "gemini", "api_key": "k"},
+        )
+        assert blocked.status_code == 429
+        assert int(blocked.headers["retry-after"]) >= 1
+
+        # /health y / siguen exentos de rate limiting
+        assert client.get("/health").status_code == 200
+        assert client.get("/").status_code == 200
+
+    @patch("app.main.ChatService")
+    @patch("app.main.get_auto_chat_models")
+    def test_rate_limit_servicio_aisla_por_x_client_id(
+        self, mock_auto_models, mock_chat_svc_class, client, mock_app_dependencies
+    ):
+        mock_app_dependencies["settings"].service_api_token = "s2s-secret"
+        mock_app_dependencies["settings"].rate_limit_service_requests = 10
+        mock_app_dependencies["settings"].rate_limit_service_client_requests = 1
+        mock_auto_models.return_value = [("groq", MagicMock())]
+
+        mock_svc = MagicMock()
+        mock_svc.chat_with_fallback.return_value = ChatTrace(
+            response="OK", documents=[], context="", sources=[], provider_used="groq"
+        )
+        mock_chat_svc_class.return_value = mock_svc
+
+        r1 = client.post(
+            "/api/chat",
+            headers={"X-Service-Token": "s2s-secret", "X-Client-Id": "sess-a"},
+            json={"question": "Hola", "model_provider": "auto"},
+        )
+        assert r1.status_code == 200
+
+        r2 = client.post(
+            "/api/chat",
+            headers={"X-Service-Token": "s2s-secret", "X-Client-Id": "sess-a"},
+            json={"question": "Hola", "model_provider": "auto"},
+        )
+        assert r2.status_code == 429
+
+        # Otro visitante mantiene su propia cuota
+        r3 = client.post(
+            "/api/chat",
+            headers={"X-Service-Token": "s2s-secret", "X-Client-Id": "sess-b"},
+            json={"question": "Hola", "model_provider": "auto"},
+        )
+        assert r3.status_code == 200
+
+    def test_cors_excluye_headers_s2s_explicitamente(self, client):
+        preflight = client.options(
+            "/api/chat",
+            headers={
+                "Origin": "https://chatbot-rag-ui.streamlit.app",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "X-Service-Token, X-Client-Id",
+            },
+        )
+        allowed_headers = preflight.headers.get("access-control-allow-headers", "").lower()
+        assert "x-service-token" not in allowed_headers
+        assert "x-client-id" not in allowed_headers
+
+    @pytest.mark.asyncio
+    async def test_chat_no_bloquea_sonda_health_concurrente(self, mock_app_dependencies):
+        import asyncio
+        import threading
+        import httpx
+        import app.main as main_module
+
+        main_module.rate_limiter.reset()
+        main_module.vector_store = mock_app_dependencies["vector_store"]
+
+        started = threading.Event()
+        release = threading.Event()
+
+        def slow_chat(*args, **kwargs):
+            started.set()
+            release.wait(timeout=2.0)
+            return ChatTrace(
+                response="Listo", documents=[], context="", sources=[], provider_used="gemini"
+            )
+
+        with patch("app.main.get_chat_model", return_value=MagicMock()), \
+             patch("app.main.ChatService") as mock_chat_svc_class:
+            mock_svc = MagicMock()
+            mock_svc.chat.side_effect = slow_chat
+            mock_chat_svc_class.return_value = mock_svc
+
+            transport = httpx.ASGITransport(app=main_module.app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+                chat_task = asyncio.create_task(
+                    ac.post(
+                        "/api/chat",
+                        json={"question": "Hola", "model_provider": "gemini", "api_key": "k"},
+                    )
+                )
+                while not started.is_set():
+                    await asyncio.sleep(0.01)
+
+                health_res = await asyncio.wait_for(ac.get("/health"), timeout=0.5)
+                assert health_res.status_code == 200
+
+                release.set()
+                chat_res = await chat_task
+                assert chat_res.status_code == 200

@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import Counter
 import math
 import re
+import threading
 import unicodedata
 from typing import Any, List
 import weakref
@@ -130,24 +131,26 @@ def extract_documents_from_vector_store(vector_store: Any) -> list[Document]:
 _BM25_CACHE: weakref.WeakKeyDictionary[Any, tuple[int, BM25Index]] = (
     weakref.WeakKeyDictionary()
 )
+_BM25_CACHE_LOCK = threading.Lock()
 
 
 def get_cached_bm25_index(vector_store: Any, documents: list[Document]) -> BM25Index:
     """Reutiliza el índice BM25 por instancia de vector_store cuando no cambió."""
     doc_count = len(documents)
-    try:
-        cached = _BM25_CACHE.get(vector_store)
-        if cached is not None and cached[0] == doc_count:
-            return cached[1]
-    except TypeError:
-        cached = None
+    with _BM25_CACHE_LOCK:
+        try:
+            cached = _BM25_CACHE.get(vector_store)
+            if cached is not None and cached[0] == doc_count:
+                return cached[1]
+        except TypeError:
+            cached = None
 
-    index = BM25Index(documents)
-    try:
-        _BM25_CACHE[vector_store] = (doc_count, index)
-    except TypeError:
-        pass
-    return index
+        index = BM25Index(documents)
+        try:
+            _BM25_CACHE[vector_store] = (doc_count, index)
+        except TypeError:
+            pass
+        return index
 
 
 def _doc_key(doc: Document) -> tuple[Any, Any, str]:

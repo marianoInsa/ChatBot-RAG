@@ -30,6 +30,84 @@ param apiMinReplicas int = 0
 @description('Maximum API replicas')
 param apiMaxReplicas int = 2
 
+@secure()
+@description('Optional Groq API key stored as Container App secret')
+param groqApiKey string = ''
+
+@description('Optional Container App secret name for Groq API key')
+param groqSecretName string = ''
+
+@secure()
+@description('Optional Google Gemini API key stored as Container App secret')
+param googleApiKey string = ''
+
+@description('Optional Container App secret name for Google Gemini API key')
+param googleSecretName string = ''
+
+@secure()
+@description('Optional shared service-to-service token stored as Container App secret')
+param serviceApiToken string = ''
+
+@description('Optional Container App secret name for shared service-to-service token')
+param serviceTokenSecretName string = ''
+
+@description('LLM provider request timeout in seconds')
+param llmRequestTimeoutSeconds int = 25
+
+@description('Rate limiter sliding window in seconds')
+param rateLimitWindowSeconds int = 60
+
+@description('Rate limit for public requests per window')
+param rateLimitPublicRequests int = 20
+
+@description('Rate limit for authenticated service requests per window')
+param rateLimitServiceRequests int = 60
+
+@description('Rate limit per X-Client-Id for authenticated service requests per window')
+param rateLimitServiceClientRequests int = 20
+
+var apiSecrets = concat(
+  !empty(groqApiKey) && !empty(groqSecretName) ? [
+    {
+      name: groqSecretName
+      value: groqApiKey
+    }
+  ] : [],
+  !empty(googleApiKey) && !empty(googleSecretName) ? [
+    {
+      name: googleSecretName
+      value: googleApiKey
+    }
+  ] : [],
+  !empty(serviceApiToken) && !empty(serviceTokenSecretName) ? [
+    {
+      name: serviceTokenSecretName
+      value: serviceApiToken
+    }
+  ] : []
+)
+
+var apiSecretEnv = concat(
+  !empty(groqApiKey) && !empty(groqSecretName) ? [
+    {
+      name: 'GROQ_API_KEY'
+      secretRef: groqSecretName
+    }
+  ] : [],
+  !empty(googleApiKey) && !empty(googleSecretName) ? [
+    {
+      name: 'GOOGLE_API_KEY'
+      secretRef: googleSecretName
+    }
+  ] : [],
+  !empty(serviceApiToken) && !empty(serviceTokenSecretName) ? [
+    {
+      name: 'SERVICE_API_TOKEN'
+      secretRef: serviceTokenSecretName
+    }
+  ] : []
+)
+
 resource logWorkspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   name: '${prefix}-logs'
   location: location
@@ -121,6 +199,7 @@ resource apiApp 'Microsoft.App/containerApps@2024-03-01' = {
         transport: 'http'
         allowInsecure: false
       }
+      secrets: apiSecrets
     }
     template: {
       containers: [
@@ -131,7 +210,7 @@ resource apiApp 'Microsoft.App/containerApps@2024-03-01' = {
             cpu: json('1.0')
             memory: '2Gi'
           }
-          env: [
+          env: concat([
             {
               name: 'APP_ENV'
               value: 'production'
@@ -156,7 +235,27 @@ resource apiApp 'Microsoft.App/containerApps@2024-03-01' = {
               name: 'GOOGLE_MODEL'
               value: googleModel
             }
-          ]
+            {
+              name: 'LLM_REQUEST_TIMEOUT_SECONDS'
+              value: string(llmRequestTimeoutSeconds)
+            }
+            {
+              name: 'RATE_LIMIT_WINDOW_SECONDS'
+              value: string(rateLimitWindowSeconds)
+            }
+            {
+              name: 'RATE_LIMIT_PUBLIC_REQUESTS'
+              value: string(rateLimitPublicRequests)
+            }
+            {
+              name: 'RATE_LIMIT_SERVICE_REQUESTS'
+              value: string(rateLimitServiceRequests)
+            }
+            {
+              name: 'RATE_LIMIT_SERVICE_CLIENT_REQUESTS'
+              value: string(rateLimitServiceClientRequests)
+            }
+          ], apiSecretEnv)
           probes: [
             {
               type: 'Startup'

@@ -19,7 +19,23 @@ class Settings(BaseSettings):
 
     groq_api_key: str = ""
     google_api_key: str = ""
+    service_api_token: str = ""
     user_agent: str = "ChatBot-RAG"
+
+    llm_request_timeout_seconds: float = 25.0
+    llm_max_retries: int = 1
+
+    max_history_messages: int = 10
+    max_history_chars: int = 3000
+    max_retrieval_query_chars: int = 400
+
+    rate_limit_enabled: bool = True
+    rate_limit_window_seconds: int = 60
+    rate_limit_public_requests: int = 20
+    rate_limit_service_requests: int = 60
+    rate_limit_service_client_requests: int = 20
+    rate_limit_max_clients: int = 10000
+    trust_proxy_headers: bool = True
 
     chunk_size: int = 900
     chunk_overlap: int = 200
