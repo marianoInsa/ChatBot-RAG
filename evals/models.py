@@ -92,6 +92,9 @@ class CaseResult(BaseModel):
     case_id: str
     answerable: bool
     retrieval_hit: bool | None = None
+    exact_retrieval_pass: bool | None = None
+    evidence_recall: float | None = None
+    missing_evidence_groups: list[list[str]] = Field(default_factory=list)
     answer: str = ""
     context: str = ""
     retrieved: list[ExpectedSource] = Field(default_factory=list)
