@@ -49,6 +49,85 @@ class TestFaissRealIntegration:
         assert all(doc.page_content.strip() for doc in docs)
         assert any("source" in doc.metadata for doc in docs)
 
+    def test_indice_contiene_exactamente_9_fuentes_activas_con_chunks(self, real_vector_store):
+        from collections import Counter
+        from app.config.config import get_settings
+        from evals.metrics import normalize_source
+
+        settings = get_settings()
+        docs = list(real_vector_store.docstore._dict.values())
+        counts = Counter(normalize_source(doc.metadata.get("source", "unknown")) for doc in docs)
+        expected = {p.name for p in settings.file_path.iterdir() if p.is_file()} | {
+            normalize_source(url) for url in settings.urls
+        }
+
+        assert set(counts.keys()) == expected
+        assert len(counts) == 9
+        assert all(count > 0 for count in counts.values())
+
+    def test_retrieval_exacto_sobre_corpus_real_supera_umbral_80(self, real_vector_store):
+        from app.config.config import get_settings
+        from evals.exact_retrieval import evaluate_exact_retrieval, load_exact_retrieval_criteria
+        from evals.metrics import retrieval_hit
+        from evals.models import load_golden_set
+        from evals.runner import retrieved_sources
+
+        settings = get_settings()
+        service = ChatService(vector_store=real_vector_store, chat_model=_fake_chat_model())
+        golden = load_golden_set()
+        criteria_by_id = load_exact_retrieval_criteria().by_case_id()
+
+        exact_passes = 0
+        source_hits = 0
+        for case in golden.cases:
+            if not case.answerable:
+                continue
+            docs = service.retrieve(case.question)
+            context = ChatService.format_docs(docs)[: settings.max_context_length]
+            ev = evaluate_exact_retrieval(context, criteria_by_id[case.id])
+            exact_passes += int(ev.exact_retrieval_pass)
+            source_hits += int(retrieval_hit(case.expected_sources, retrieved_sources(docs)))
+
+        assert source_hits >= 20
+        assert exact_passes >= 20
+
+    def test_casos_solapados_mantienen_retrieval_exacto(self, real_vector_store):
+        from app.config.config import get_settings
+        from evals.exact_retrieval import evaluate_exact_retrieval, load_exact_retrieval_criteria
+        from evals.models import load_golden_set
+
+        settings = get_settings()
+        service = ChatService(vector_store=real_vector_store, chat_model=_fake_chat_model())
+        golden_by_id = {c.id: c for c in load_golden_set().cases}
+        criteria_by_id = load_exact_retrieval_criteria().by_case_id()
+
+        for case_id in ("MAR-06", "MAR-07", "WEB-04", "WEB-05"):
+            docs = service.retrieve(golden_by_id[case_id].question)
+            context = ChatService.format_docs(docs)[: settings.max_context_length]
+            ev = evaluate_exact_retrieval(context, criteria_by_id[case_id])
+            assert ev.exact_retrieval_pass is True, f"{case_id} perdió retrieval exacto: {ev.missing_groups}"
+
+    def test_sin_url_rota_vercel_en_corpus_ui_e_indice(self, real_vector_store):
+        from pathlib import Path
+
+        repo_root = Path(__file__).resolve().parents[2]
+        broken = "hermanos-jota-flame.vercel.app"
+        assert broken not in (repo_root / "streamlit_app.py").read_text(encoding="utf-8")
+        for md in (repo_root / "corpus").glob("*.md"):
+            assert broken not in md.read_text(encoding="utf-8")
+        for doc in real_vector_store.docstore._dict.values():
+            assert broken not in doc.page_content
+            assert broken not in str(doc.metadata.get("source", ""))
+
+    def test_indice_sin_paths_absolutos(self, real_vector_store):
+        import re
+
+        abs_pattern = re.compile(r"(^[A-Za-z]:[/\\]|\\|^/app/|^/home/|^/Users/|^/tmp/)")
+        for doc in real_vector_store.docstore._dict.values():
+            source = doc.metadata.get("source", "")
+            assert isinstance(source, str) and source
+            assert not abs_pattern.search(source), f"Path absoluto detectado en índice: {source}"
+
 
 @pytest.mark.integration
 @pytest.mark.regression
@@ -81,8 +160,29 @@ class TestApiContractRegression:
         )
 
         assert response.status_code == 200
-        assert response.json() == {"response": "Ofrecemos muebles de diseño artesanal."}
+        payload = response.json()
+        assert payload["response"] == "Ofrecemos muebles de diseño artesanal."
+        assert 1 <= len(payload["sources"]) <= 5
+        for src in payload["sources"]:
+            assert "\\" not in src["source"]
+            assert not src["source"].startswith(("/app/", "/home/", "/Users/", "/tmp/"))
         mock_get_model.return_value.invoke.assert_called_once()
+
+    @patch("app.main.get_chat_model")
+    def test_chat_abstencion_retorna_sources_vacio(self, mock_get_model, integration_client):
+        mock_get_model.return_value = _fake_chat_model("No tengo información disponible sobre ese tema.")
+
+        response = integration_client.post(
+            "/api/chat",
+            json={
+                "question": "¿Venden electrodomésticos?",
+                "model_provider": "gemini",
+                "api_key": "fake-key",
+            },
+        )
+
+        assert response.status_code == 200
+        assert response.json()["sources"] == []
 
     def test_chat_rechaza_proveedor_invalido_y_ollama_deshabilitado(self, integration_client):
         invalid = integration_client.post(
@@ -91,7 +191,8 @@ class TestApiContractRegression:
         )
         assert invalid.status_code == 422
 
-        with patch("app.main.settings.enable_ollama", False):
+        with patch("app.main.get_settings") as mock_get_settings:
+            mock_get_settings.return_value.enable_ollama = False
             ollama = integration_client.post(
                 "/api/chat",
                 json={"question": "Hola", "model_provider": "ollama", "api_key": ""},
@@ -114,7 +215,9 @@ class TestApiContractRegression:
         )
 
         assert response.status_code == 200
-        assert response.json()["output"] == {"response": "Respuesta LangServe."}
+        output = response.json()["output"]
+        assert output["response"] == "Respuesta LangServe."
+        assert 1 <= len(output["sources"]) <= 5
 
     def test_cors_permitido_y_bloqueado(self, integration_client):
         allowed = integration_client.options(
