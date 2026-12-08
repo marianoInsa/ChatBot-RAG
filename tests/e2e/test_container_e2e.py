@@ -47,6 +47,31 @@ class TestContainerE2E:
             )
             assert invalid.status_code == 422
 
+            empty_question = client.post(
+                "/api/chat",
+                json={"question": "   ", "model_provider": "gemini", "api_key": "k"},
+            )
+            assert empty_question.status_code == 422
+
+            too_long = client.post(
+                "/api/chat",
+                json={"question": "x" * 1001, "model_provider": "gemini", "api_key": "k"},
+            )
+            assert too_long.status_code == 422
+
+            auto_no_token = client.post(
+                "/api/chat",
+                json={"question": "Hola", "model_provider": "auto", "api_key": ""},
+            )
+            assert auto_no_token.status_code == 401
+
+            bad_token = client.post(
+                "/api/chat",
+                headers={"X-Service-Token": "invalid-token"},
+                json={"question": "Hola", "model_provider": "gemini", "api_key": "k"},
+            )
+            assert bad_token.status_code == 401
+
     def test_cors_en_contenedor(self):
         with httpx.Client(base_url=BASE_URL, timeout=10.0) as client:
             allowed = client.options(
