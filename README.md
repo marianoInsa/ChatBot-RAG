@@ -37,10 +37,10 @@ The solution is fully containerized using **Docker**, allowing for seamless hybr
 
 ## Key Features
 
-- **RAG Architecture**: Uses RAG to provide accurate answers based strictly on the provided corpus.
+- **RAG Architecture**: Uses hybrid retrieval (**FAISS** dense similarity + Spanish **BM25** fused with **RRF**), structure-aware chunking with deduplication, and strict grounding rules to answer based strictly on the provided corpus.
 - **Multi-Model Support**: Users can switch between Ollama (Local), Groq, and Gemini.
-- **Seamless Deployment**: Optimized for both resource-constrained cloud environments and powerful local machines.
-- **Data Ingestion Pipeline**: Automatically loads and indexes data from PDF documents and Web URLs.
+- **Verifiable Citations**: `/api/chat` and `/rag/invoke` return deduplicated `sources` (`source`, `source_type`, 1-based `page`, `title`) without exposing local absolute paths; `streamlit_app.py` renders them in a collapsible `Fuentes (N)` expander.
+- **Resilient Data Ingestion Pipeline**: Atomic staging + swap rebuilds (`DataIngestionService.vectorize`) with fail-closed validation across all 9 sources, 429 retry/backoff in `WebLoader`, cache-first HuggingFace embeddings, and externalized configuration via `.env.example`.
 - **Interactive UI**: Streamlit-based interface with sidebar configuration and a full chat experience.
 - **Design Patterns**: Implements the **Factory Pattern** for scalable model integration (dynamic selection of LLMs and Embeddings) and the **Service Layer Pattern** to strictly decouple business logic from the API endpoints.
 - **CI/CD Pipeline**: Automated testing, building and deploying the application using GitHub Actions.
@@ -62,7 +62,7 @@ The project follows a clean, modular architecture designed for maintainability a
 ```text
 ├── .github
 │   └── workflows
-│       └── main.yml         # GitHub Actions workflow for testing, building and deploying the application
+│       └── ci-cd.yml        # GitHub Actions workflow for testing, building and deploying the application
 ├── app
 │   ├── chat_models          # Factory implementations for LLMs (Groq, Gemini, Ollama)
 │   ├── embedding_models     # Factory implementations for Embeddings (HuggingFace, Gemini)
@@ -81,7 +81,8 @@ The project follows a clean, modular architecture designed for maintainability a
 ├── Dockerfile               # Production image definition (FastAPI API)
 ├── Dockerfile.ollama        # Custom image definition for Ollama pre-loaded with LLaMa2
 ├── docker-compose.yml       # Orchestration for local development
-└── requirements.txt         # Python dependencies (FastAPI + backend)
+├── requirements.txt         # Python dependencies for Streamlit UI
+└── requirements-api.txt     # Python dependencies for FastAPI API
 ```
 
 **Detailed Breakdown**
@@ -236,7 +237,7 @@ docker compose down
 
 The project uses **PyTest**, **pytest-cov**, **httpx**, and **Ruff** (`pip install -r requirements-dev.txt`) across 4 testing levels:
 
-1. **Unit tests** (`tests/chat_models/`, `tests/embedding_models/`, `tests/loaders/`, `tests/services/`, `tests/evals/`, `tests/test_main.py`): isolated with mocks (`>= 80%` coverage gate).
+1. **Unit tests** (`tests/chat_models/`, `tests/embedding_models/`, `tests/loaders/`, `tests/services/`, `tests/evals/`, `tests/test_config.py`, `tests/test_main.py`, `tests/test_streamlit_ui.py`): isolated with mocks (`>= 80%` coverage gate).
 2. **Integration & API Regression** (`tests/integration/`): loads the real FAISS index (`vector_store/huggingface`) and verifies HTTP contracts with a deterministic LLM.
 3. **Container E2E** (`tests/e2e/`): runs HTTP checks against the production container started via `docker-compose.ci.yml`.
 4. **SAST**: **Semgrep** (`p/python`, `p/owasp-top-ten`, `p/secrets`, `p/dockerfile`) blocking `ERROR` findings and uploading SARIF to GitHub Code Scanning.
