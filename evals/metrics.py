@@ -62,12 +62,29 @@ def compute_summary(results: list[CaseResult]) -> dict:
     answerable_abstentions = sum(
         1 for verdict in verdicts if verdict and verdict.abstained
     )
+    exact_passes = sum(
+        1 for result in answerable if result.exact_retrieval_pass is True
+    )
+    recall_mean = (
+        round(
+            sum(result.evidence_recall or 0.0 for result in answerable)
+            / len(answerable),
+            4,
+        )
+        if answerable
+        else None
+    )
 
     return {
         "retrieval_hit_rate": _ratio(
             sum(1 for result in answerable if result.retrieval_hit),
             len(answerable),
         ),
+        "exact_retrieval_pass_rate": _ratio(exact_passes, len(answerable)),
+        "evidence_recall": {
+            "mean": recall_mean,
+            "denominator": len(answerable),
+        },
         "accuracy": _ratio(correct, len(answerable)),
         "groundedness": _ratio(supported, len(answerable)),
         "hallucination_rate": _ratio(unsupported, len(answerable)),

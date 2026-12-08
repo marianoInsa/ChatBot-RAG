@@ -82,6 +82,8 @@ def test_summary_usa_denominadores_fijos_y_no_convierte_errores_en_hallucination
     summary = compute_summary(results)
 
     assert summary["retrieval_hit_rate"] == {"numerator": 4, "denominator": 5, "value": 0.8}
+    assert summary["exact_retrieval_pass_rate"] == {"numerator": 0, "denominator": 5, "value": 0.0}
+    assert summary["evidence_recall"] == {"mean": 0.0, "denominator": 5}
     assert summary["accuracy"] == {"numerator": 1, "denominator": 5, "value": 0.2}
     assert summary["groundedness"] == {"numerator": 2, "denominator": 5, "value": 0.4}
     assert summary["hallucination_rate"] == {"numerator": 1, "denominator": 5, "value": 0.2}
@@ -124,3 +126,29 @@ def test_summary_cuenta_errores_de_generacion_sin_contarlos_como_hallucination()
     assert summary["accuracy"] == {"numerator": 1, "denominator": 2, "value": 0.5}
     assert summary["groundedness"] == {"numerator": 1, "denominator": 2, "value": 0.5}
     assert summary["hallucination_rate"] == {"numerator": 0, "denominator": 2, "value": 0.0}
+
+
+def test_summary_calcula_exact_retrieval_pass_rate_y_evidence_recall():
+    r1 = _result("C1").model_copy(
+        update={"exact_retrieval_pass": True, "evidence_recall": 1.0}
+    )
+    r2 = _result("C2").model_copy(
+        update={"exact_retrieval_pass": False, "evidence_recall": 0.5}
+    )
+    oos = _result(
+        "OOS",
+        answerable=False,
+        accuracy="correct",
+        groundedness="not_applicable",
+        abstained=True,
+        hit=None,
+    )
+
+    summary = compute_summary([r1, r2, oos])
+
+    assert summary["exact_retrieval_pass_rate"] == {
+        "numerator": 1,
+        "denominator": 2,
+        "value": 0.5,
+    }
+    assert summary["evidence_recall"] == {"mean": 0.75, "denominator": 2}

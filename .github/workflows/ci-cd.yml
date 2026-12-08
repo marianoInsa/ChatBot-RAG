@@ -6,7 +6,8 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - "doc/**"
+      - "docs/**"
+      - "public/**"
       - "**.md"
   schedule:
     - cron: "17 4 * * 1"

@@ -24,6 +24,7 @@ class PDFLoader(BaseLoader):
                 content = (doc.page_content or "").strip()
                 if content:
                     doc.page_content = content
+                    doc.metadata["source"] = self.path.name
                     doc.metadata["source_type"] = "pdf"
                     docs.append(doc)
 

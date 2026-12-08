@@ -1,0 +1,60 @@
+"""Tests para configuración externa vía Settings y sincronía de .env.example."""
+from pathlib import Path
+
+from app.config.config import Settings, get_settings
+
+
+def test_settings_respeta_overrides_por_entorno_sin_recargar(monkeypatch):
+    monkeypatch.setenv("CHUNK_SIZE", "750")
+    monkeypatch.setenv("CHUNK_OVERLAP", "120")
+    monkeypatch.setenv("MARKDOWN_CHUNK_SIZE", "1600")
+    monkeypatch.setenv("HYBRID_K", "12")
+    monkeypatch.setenv("MAX_CONTEXT_LENGTH", "10000")
+    monkeypatch.setenv("GROQ_MODEL", "custom-groq")
+    monkeypatch.setenv("GOOGLE_MODEL", "custom-gemini")
+    monkeypatch.setenv("HF_LOCAL_FILES_ONLY", "false")
+    monkeypatch.setenv("WEB_MAX_RETRIES", "5")
+    monkeypatch.setenv("URLS", "https://example.com/a,https://example.com/b")
+
+    get_settings.cache_clear()
+    try:
+        s = Settings(_env_file=None)
+        assert s.chunk_size == 750
+        assert s.chunk_overlap == 120
+        assert s.markdown_chunk_size == 1600
+        assert s.hybrid_k == 12
+        assert s.max_context_length == 10000
+        assert s.groq_model == "custom-groq"
+        assert s.google_model == "custom-gemini"
+        assert s.hf_local_files_only is False
+        assert s.web_max_retries == 5
+        assert s.urls == ["https://example.com/a", "https://example.com/b"]
+
+        monkeypatch.setenv("URLS", '["https://example.org/1"]')
+        s_json = Settings(_env_file=None)
+        assert s_json.urls == ["https://example.org/1"]
+    finally:
+        get_settings.cache_clear()
+
+
+def test_env_example_documenta_variables_operativas_sin_secretos():
+    env_example = Path(__file__).resolve().parents[1] / ".env.example"
+    text = env_example.read_text(encoding="utf-8")
+
+    expected_keys = [
+        "GROQ_MODEL=",
+        "GOOGLE_MODEL=",
+        "CHUNK_SIZE=",
+        "CHUNK_OVERLAP=",
+        "MARKDOWN_CHUNK_SIZE=",
+        "DEDUP_SIMILARITY_THRESHOLD=",
+        "HF_LOCAL_FILES_ONLY=",
+        "HYBRID_K=",
+        "MAX_CONTEXT_LENGTH=",
+        "WEB_MAX_RETRIES=",
+    ]
+    for key in expected_keys:
+        assert key in text
+
+    assert "gsk_" not in text
+    assert "AIza" not in text

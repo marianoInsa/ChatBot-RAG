@@ -23,7 +23,9 @@ class TestPDFLoader:
 
         assert len(docs) == 2
         assert docs[0].page_content == "Contenido de la página 1"
+        assert docs[0].metadata["source"] == "test.pdf"
         assert docs[0].metadata["source_type"] == "pdf"
+        assert docs[1].metadata["source"] == "test.pdf"
         assert docs[1].metadata["source_type"] == "pdf"
 
     @patch("app.loaders.pdf.PyMuPDFLoader")

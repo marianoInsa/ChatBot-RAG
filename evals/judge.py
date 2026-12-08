@@ -1,14 +1,44 @@
 from __future__ import annotations
 
-from typing import Any
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+import logging
+import random
+import time
+from typing import Any, Callable
 
+import httpx
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_groq import ChatGroq
+from pydantic import ValidationError
 
 from app.config.config import get_settings
 from evals.models import GoldenCase, Verdict
 
+logger = logging.getLogger(__name__)
+
 JUDGE_TEMPERATURE = 0.0
+JUDGE_MAX_ATTEMPTS = 3
+JUDGE_BACKOFF_SECONDS = (1.0, 2.0)
+JUDGE_JITTER_MAX_RATIO = 0.25
+JUDGE_MAX_RETRY_AFTER_SECONDS = 60.0
+
+_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+_NON_RETRYABLE_STATUS_CODES = {400, 401, 403, 404, 422}
+_RETRYABLE_MESSAGE_MARKERS = (
+    "429",
+    "rate limit",
+    "rate_limit",
+    "resource_exhausted",
+    "too many requests",
+    "timed out",
+    "timeout",
+    "service unavailable",
+    "temporarily unavailable",
+    "bad gateway",
+    "gateway timeout",
+    "internal server error",
+)
 
 JUDGE_RUBRIC = """Sos un juez independiente que evalúa respuestas de un chatbot RAG de una mueblería.
 
@@ -88,6 +118,7 @@ def build_judge(provider: str) -> Any:
             model=settings.google_model,
             api_key=settings.google_api_key,
             temperature=JUDGE_TEMPERATURE,
+            max_retries=0,
         )
     elif provider == "groq":
         if not settings.groq_api_key:
@@ -97,6 +128,7 @@ def build_judge(provider: str) -> Any:
             model=settings.groq_model,
             temperature=JUDGE_TEMPERATURE,
             max_tokens=512,
+            max_retries=0,
         )
     else:
         raise ValueError(f"Proveedor de juez no soportado: {provider}")
@@ -104,8 +136,145 @@ def build_judge(provider: str) -> Any:
     return model.with_structured_output(Verdict)
 
 
-def judge_case(judge: Any, case: GoldenCase, answer: str, context: str) -> Verdict:
-    verdict = judge.invoke(build_prompt(case, answer, context))
-    if not isinstance(verdict, Verdict):
-        verdict = Verdict.model_validate(verdict)
-    return validate_verdict(case, verdict)
+def _iter_exception_chain(exc: BaseException):
+    seen: set[int] = set()
+    current: BaseException | None = exc
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        yield current
+        current = current.__cause__ or current.__context__
+
+
+def _extract_status_code(exc: BaseException) -> int | None:
+    for err in _iter_exception_chain(exc):
+        for attr in ("status_code", "code"):
+            value = getattr(err, attr, None)
+            if isinstance(value, int) and 100 <= value <= 599:
+                return value
+        response = getattr(err, "response", None)
+        if response is not None:
+            status = getattr(response, "status_code", None)
+            if isinstance(status, int) and 100 <= status <= 599:
+                return status
+    return None
+
+
+def _parse_retry_after_value(raw_value: Any) -> float | None:
+    if raw_value is None:
+        return None
+    text = str(raw_value).strip()
+    if not text:
+        return None
+    try:
+        seconds = float(text)
+    except ValueError:
+        try:
+            target_dt = parsedate_to_datetime(text)
+            if target_dt.tzinfo is None:
+                target_dt = target_dt.replace(tzinfo=timezone.utc)
+            seconds = (target_dt - datetime.now(timezone.utc)).total_seconds()
+        except (TypeError, ValueError):
+            return None
+    return min(max(seconds, 0.0), JUDGE_MAX_RETRY_AFTER_SECONDS)
+
+
+def _extract_retry_after(exc: BaseException) -> float | None:
+    for err in _iter_exception_chain(exc):
+        direct = _parse_retry_after_value(getattr(err, "retry_after", None))
+        if direct is not None:
+            return direct
+        response = getattr(err, "response", None)
+        headers = getattr(response, "headers", None) if response is not None else getattr(err, "headers", None)
+        if headers is not None and hasattr(headers, "items"):
+            for key, value in headers.items():
+                if str(key).lower() == "retry-after":
+                    parsed = _parse_retry_after_value(value)
+                    if parsed is not None:
+                        return parsed
+    return None
+
+
+def _is_retryable_error(exc: BaseException) -> bool:
+    status_code = _extract_status_code(exc)
+    if status_code is not None:
+        if status_code in _NON_RETRYABLE_STATUS_CODES:
+            return False
+        if status_code in _RETRYABLE_STATUS_CODES:
+            return True
+
+    for err in _iter_exception_chain(exc):
+        if isinstance(
+            err,
+            (
+                ValidationError,
+                TimeoutError,
+                ConnectionError,
+                httpx.TimeoutException,
+                httpx.NetworkError,
+            ),
+        ):
+            return True
+        message = str(err).lower()
+        if any(marker in message for marker in _RETRYABLE_MESSAGE_MARKERS):
+            return True
+
+    return False
+
+
+def _compute_retry_delay(
+    exc: BaseException,
+    attempt: int,
+    backoff_seconds: tuple[float, ...],
+    jitter_fn: Callable[[float, float], float],
+) -> float:
+    retry_after = _extract_retry_after(exc)
+    if retry_after is not None:
+        return retry_after
+    base = backoff_seconds[min(attempt - 1, len(backoff_seconds) - 1)]
+    jitter = max(0.0, jitter_fn(0.0, base * JUDGE_JITTER_MAX_RATIO))
+    return base + jitter
+
+
+def judge_case(
+    judge: Any,
+    case: GoldenCase,
+    answer: str,
+    context: str,
+    *,
+    max_attempts: int = JUDGE_MAX_ATTEMPTS,
+    backoff_seconds: tuple[float, ...] = JUDGE_BACKOFF_SECONDS,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    jitter_fn: Callable[[float, float], float] = random.uniform,
+) -> Verdict:
+    prompt = build_prompt(case, answer, context)
+    for attempt in range(1, max_attempts + 1):
+        try:
+            verdict = judge.invoke(prompt)
+            if not isinstance(verdict, Verdict):
+                verdict = Verdict.model_validate(verdict)
+            return validate_verdict(case, verdict)
+        except Exception as exc:
+            retryable = _is_retryable_error(exc)
+            if not retryable or attempt >= max_attempts:
+                logger.error(
+                    "Juez falló para %s tras %d/%d intento(s) (%s): %s",
+                    case.id,
+                    attempt,
+                    max_attempts,
+                    "error no reintentable" if not retryable else "reintentos agotados",
+                    exc,
+                )
+                raise
+
+            delay = _compute_retry_delay(exc, attempt, backoff_seconds, jitter_fn)
+            logger.warning(
+                "Error transitorio del juez en %s (intento %d/%d): %s. Reintentando en %.2fs.",
+                case.id,
+                attempt,
+                max_attempts,
+                exc,
+                delay,
+            )
+            sleep_fn(delay)
+
+    raise RuntimeError(f"Estado inesperado en judge_case para {case.id}")

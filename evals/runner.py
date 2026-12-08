@@ -14,6 +14,13 @@ from typing import Any
 from dotenv import load_dotenv
 from langchain_core.documents import Document
 
+from evals.exact_retrieval import (
+    DEFAULT_CRITERIA_PATH,
+    ExactCaseCriteria,
+    evaluate_exact_retrieval,
+    load_exact_retrieval_criteria,
+    validate_criteria_against_golden_set,
+)
 from evals.judge import JUDGE_TEMPERATURE, build_judge, judge_case
 from evals.metrics import compute_summary, normalize_source, retrieval_hit
 from evals.models import (
@@ -119,7 +126,12 @@ def _ensure_index() -> Path:
     return index_dir
 
 
-def _run_case(service: Any, judge: Any, case: GoldenCase) -> CaseResult:
+def _run_case(
+    service: Any,
+    judge: Any,
+    case: GoldenCase,
+    exact_criteria: ExactCaseCriteria | None = None,
+) -> CaseResult:
     try:
         trace = service.chat(case.question)
     except Exception as exc:
@@ -131,6 +143,14 @@ def _run_case(service: Any, judge: Any, case: GoldenCase) -> CaseResult:
 
     retrieved = retrieved_sources(trace.documents)
     hit = retrieval_hit(case.expected_sources, retrieved) if case.answerable else None
+    exact_pass: bool | None = None
+    recall: float | None = None
+    missing_groups: list[list[str]] = []
+    if case.answerable and exact_criteria is not None:
+        exact_eval = evaluate_exact_retrieval(trace.context, exact_criteria)
+        exact_pass = exact_eval.exact_retrieval_pass
+        recall = exact_eval.evidence_recall
+        missing_groups = exact_eval.missing_groups
 
     try:
         verdict = judge_case(judge, case, trace.response, trace.context)
@@ -143,6 +163,9 @@ def _run_case(service: Any, judge: Any, case: GoldenCase) -> CaseResult:
         case_id=case.id,
         answerable=case.answerable,
         retrieval_hit=hit,
+        exact_retrieval_pass=exact_pass,
+        evidence_recall=recall,
+        missing_evidence_groups=missing_groups,
         answer=trace.response,
         context=trace.context,
         retrieved=retrieved,
@@ -172,6 +195,9 @@ def _case_report(case: GoldenCase, result: CaseResult) -> dict[str, Any]:
             "context": result.context,
             "answer": result.answer,
             "retrieval_hit": result.retrieval_hit,
+            "exact_retrieval_pass": result.exact_retrieval_pass,
+            "evidence_recall": result.evidence_recall,
+            "missing_evidence_groups": result.missing_evidence_groups,
             "verdict": result.verdict.model_dump() if result.verdict else None,
             "error": result.error,
             "judge_error": result.judge_error,
@@ -190,6 +216,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     from app.services.data_service import DataIngestionService
 
     golden = load_golden_set()
+    golden_sha256 = _sha256(GOLDEN_SET_PATH)
+    exact_criteria_set = load_exact_retrieval_criteria()
+    validate_criteria_against_golden_set(exact_criteria_set, golden, golden_sha256)
+    criteria_by_id = exact_criteria_set.by_case_id()
     cases = _select_cases(golden.cases, args.case, args.limit)
 
     generator = get_chat_model(args.generator)
@@ -205,7 +235,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     results = []
     for position, case in enumerate(cases, start=1):
         print(f"[{position}/{len(cases)}] {case.id} {case.question}", file=sys.stderr)
-        results.append(_run_case(service, judge, case))
+        results.append(
+            _run_case(
+                service,
+                judge,
+                case,
+                exact_criteria=criteria_by_id.get(case.id),
+            )
+        )
     finished = datetime.now(timezone.utc)
 
     summary = compute_summary(results)
@@ -221,7 +258,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "golden_set": {
                 "version": golden.version,
                 "frozen_at": golden.frozen_at.isoformat(),
-                "sha256": _sha256(GOLDEN_SET_PATH),
+                "sha256": golden_sha256,
+            },
+            "exact_retrieval_criteria": {
+                "version": exact_criteria_set.version,
+                "normalization_version": exact_criteria_set.normalization_version,
+                "sha256": _sha256(DEFAULT_CRITERIA_PATH),
             },
             "generator": {
                 "provider": args.generator,

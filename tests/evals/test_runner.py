@@ -93,3 +93,38 @@ def test_run_case_registra_error_del_juez_y_conserva_la_respuesta():
     assert result.answer == trace.response
     assert result.context == trace.context
     assert result.retrieved == [ExpectedSource(source="catalogo.pdf", page=3)]
+
+
+def test_run_case_evalua_exact_retrieval_sobre_contexto_truncado():
+    from evals.exact_retrieval import ExactCaseCriteria
+    from evals.models import Verdict
+
+    trace = ChatTrace(
+        response="Las sillas son apilables.",
+        documents=[
+            Document(
+                page_content="Sillas Córdoba apilables.",
+                metadata={"source": "catalogo.md"},
+            )
+        ],
+        context="Sillas Córdoba apilables.",
+    )
+    service = MagicMock()
+    service.chat.return_value = trace
+    judge = MagicMock()
+    judge.invoke.return_value = Verdict(
+        accuracy="correct",
+        groundedness="supported",
+        abstained=False,
+        reason="ok",
+    )
+    criteria = ExactCaseCriteria(
+        case_id="catalogo-1",
+        required_groups=[["Sillas Córdoba"], ["apilables"]],
+    )
+
+    result = _run_case(service, judge, _golden_case(), exact_criteria=criteria)
+
+    assert result.exact_retrieval_pass is True
+    assert result.evidence_recall == 1.0
+    assert result.missing_evidence_groups == []

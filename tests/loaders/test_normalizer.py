@@ -68,3 +68,13 @@ class TestNormalizeDocuments:
         assert result[0].metadata["source"] is None
         assert result[0].metadata["page"] is None
         assert result[0].metadata["source_type"] is None
+
+    def test_sanitize_source_elimina_paths_absolutos_y_barra_final(self):
+        """Debe normalizar rutas Windows/POSIX a basename y URLs sin barra final."""
+        from app.loaders.normalizer import sanitize_source
+
+        assert sanitize_source(r"D:\CODE\ChatBot-RAG\corpus\catalogo.md") == "catalogo.md"
+        assert sanitize_source("/app/corpus/politica-de-envios.pdf") == "politica-de-envios.pdf"
+        assert sanitize_source("https://www.andreani.com/preguntas-frecuentes/") == "https://www.andreani.com/preguntas-frecuentes"
+        assert sanitize_source("   ") is None
+        assert sanitize_source(None) is None
