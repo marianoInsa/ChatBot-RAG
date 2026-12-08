@@ -42,5 +42,6 @@ docker-compose.ci.yml
 infra/
 
 # Docs
-doc/
+docs/
+public/
 *.md

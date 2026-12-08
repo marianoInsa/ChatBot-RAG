@@ -49,11 +49,11 @@ The solution is fully containerized using **Docker**, allowing for seamless hybr
 
 Offline evaluation with a frozen 30-case golden set, an LLM judge from a different provider, and per-case plus aggregate reports. Manual execution only; it does not run in CI and does not change the chatbot API.
 
-See [doc/evaluacion.md](doc/evaluacion.md) for setup, metrics, baseline, and limitations.
+See [docs/evaluacion.md](docs/evaluacion.md) for setup, metrics, baseline, and limitations.
 
 ## Component Diagram
 
-![Component Diagram](doc/component_diagram.png)
+![Component Diagram](public/component_diagram.png)
 
 ## Folder Structure
 
@@ -75,6 +75,8 @@ The project follows a clean, modular architecture designed for maintainability a
 ├── .streamlit
 │   └── config.toml          # Streamlit theme configuration (dark/blue)
 ├── corpus                   # Source documents (PDF + Markdown) for the Knowledge Base
+├── docs                     # Project documentation, evaluation guides, and phase reports
+├── public                   # Static images and diagrams used in documentation
 ├── vector_store             # Persistent storage for FAISS vector indices
 ├── streamlit_app.py         # Streamlit frontend entry point
 ├── pytest.ini               # PyTest configuration (test paths, coverage, asyncio)
@@ -166,8 +168,8 @@ Ask sample questions related to the loaded corpus (e.g., "Hermanos Jota" furnitu
     <td align="center"><strong>Groq</strong></td>
   </tr>
   <tr>
-    <td><img src="doc/Q1-Gemini.png" width="450"></td>
-    <td><img src="doc/Q1-Groq.png" width="450"></td>
+    <td><img src="public/Q1-Gemini.png" width="450"></td>
+    <td><img src="public/Q1-Groq.png" width="450"></td>
   </tr>
 </table>
 
@@ -179,8 +181,8 @@ Ask sample questions related to the loaded corpus (e.g., "Hermanos Jota" furnitu
     <td align="center"><strong>Groq</strong></td>
   </tr>
   <tr>
-    <td><img src="doc/Q2-Gemini.png" width="450"></td>
-    <td><img src="doc/Q2-Groq.png" width="450"></td>
+    <td><img src="public/Q2-Gemini.png" width="450"></td>
+    <td><img src="public/Q2-Groq.png" width="450"></td>
   </tr>
 </table>
 
@@ -192,8 +194,8 @@ Ask sample questions related to the loaded corpus (e.g., "Hermanos Jota" furnitu
     <td align="center"><strong>Groq</strong></td>
   </tr>
   <tr>
-    <td><img src="doc/Q3-Gemini.png" width="450"></td>
-    <td><img src="doc/Q3-Groq.png" width="450"></td>
+    <td><img src="public/Q3-Gemini.png" width="450"></td>
+    <td><img src="public/Q3-Groq.png" width="450"></td>
   </tr>
 </table>
 
@@ -205,8 +207,8 @@ Ask sample questions related to the loaded corpus (e.g., "Hermanos Jota" furnitu
     <td align="center"><strong>Groq</strong></td>
   </tr>
   <tr>
-    <td><img src="doc/Q4-Gemini.png" width="450"></td>
-    <td><img src="doc/Q4-Groq.png" width="450"></td>
+    <td><img src="public/Q4-Gemini.png" width="450"></td>
+    <td><img src="public/Q4-Groq.png" width="450"></td>
   </tr>
 </table>
 
@@ -218,8 +220,8 @@ Ask sample questions related to the loaded corpus (e.g., "Hermanos Jota" furnitu
     <td align="center"><strong>Groq</strong></td>
   </tr>
   <tr>
-    <td><img src="doc/Q5-Gemini.png" width="450"></td>
-    <td><img src="doc/Q5-Groq.png" width="450"></td>
+    <td><img src="public/Q5-Gemini.png" width="450"></td>
+    <td><img src="public/Q5-Groq.png" width="450"></td>
   </tr>
 </table>
 
