@@ -7,7 +7,18 @@ param(
   [string]$GroqModel = "openai/gpt-oss-20b",
   [string]$GoogleModel = "gemini-flash-lite-latest",
   [int]$ApiMinReplicas = 0,
-  [int]$ApiMaxReplicas = 2
+  [int]$ApiMaxReplicas = 2,
+  [string]$GroqApiKey = "",
+  [string]$GroqSecretName = "",
+  [string]$GoogleApiKey = "",
+  [string]$GoogleSecretName = "",
+  [string]$ServiceApiToken = "",
+  [string]$ServiceTokenSecretName = "",
+  [int]$LlmRequestTimeoutSeconds = 25,
+  [int]$RateLimitWindowSeconds = 60,
+  [int]$RateLimitPublicRequests = 20,
+  [int]$RateLimitServiceRequests = 60,
+  [int]$RateLimitServiceClientRequests = 20
 )
 
 $ErrorActionPreference = "Stop"
@@ -31,13 +42,24 @@ Write-Host "Desplegando infraestructura Bicep ($ImageTag)..."
 $tmpParams = [System.IO.Path]::GetTempFileName()
 try {
   @{
-    location       = @{ value = $Location }
-    apiImage       = @{ value = $apiImage }
-    corsOrigins    = @{ value = $CorsOrigins }
-    groqModel      = @{ value = $GroqModel }
-    googleModel    = @{ value = $GoogleModel }
-    apiMinReplicas = @{ value = $ApiMinReplicas }
-    apiMaxReplicas = @{ value = $ApiMaxReplicas }
+    location                         = @{ value = $Location }
+    apiImage                         = @{ value = $apiImage }
+    corsOrigins                      = @{ value = $CorsOrigins }
+    groqModel                        = @{ value = $GroqModel }
+    googleModel                      = @{ value = $GoogleModel }
+    apiMinReplicas                   = @{ value = $ApiMinReplicas }
+    apiMaxReplicas                   = @{ value = $ApiMaxReplicas }
+    groqApiKey                       = @{ value = $GroqApiKey }
+    groqSecretName                   = @{ value = $GroqSecretName }
+    googleApiKey                     = @{ value = $GoogleApiKey }
+    googleSecretName                 = @{ value = $GoogleSecretName }
+    serviceApiToken                  = @{ value = $ServiceApiToken }
+    serviceTokenSecretName           = @{ value = $ServiceTokenSecretName }
+    llmRequestTimeoutSeconds         = @{ value = $LlmRequestTimeoutSeconds }
+    rateLimitWindowSeconds           = @{ value = $RateLimitWindowSeconds }
+    rateLimitPublicRequests          = @{ value = $RateLimitPublicRequests }
+    rateLimitServiceRequests         = @{ value = $RateLimitServiceRequests }
+    rateLimitServiceClientRequests   = @{ value = $RateLimitServiceClientRequests }
   } | ConvertTo-Json -Depth 4 | Set-Content -Path $tmpParams -Encoding UTF8
 
   $outputs = az deployment group create `
