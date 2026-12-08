@@ -1,4 +1,5 @@
 import os
+from pathlib import PurePosixPath
 import requests
 import streamlit as st
 
@@ -12,6 +13,47 @@ MODELS = {
     "gemini": "Google Gemini",
     "ollama": "Ollama (local)",
 }
+
+
+def parse_chat_api_payload(payload: dict) -> tuple[str, list[dict]]:
+    if not isinstance(payload, dict):
+        return "Sin respuesta.", []
+    answer = payload.get("response") or "Sin respuesta."
+    raw_sources = payload.get("sources")
+    if not isinstance(raw_sources, list):
+        return answer, []
+    valid_sources = [
+        item
+        for item in raw_sources
+        if isinstance(item, dict) and isinstance(item.get("source"), str) and item["source"].strip()
+    ]
+    return answer, valid_sources
+
+
+def format_source_item(item: dict) -> str:
+    raw_source = str(item.get("source", "")).strip()
+    source_type = item.get("source_type", "unknown")
+    page = item.get("page")
+    raw_title = str(item.get("title", "")).strip()
+
+    if raw_source.lower().startswith(("http://", "https://")) or source_type == "web":
+        clean_url = raw_source.rstrip("/")
+        label = raw_title or clean_url
+        return f"[{label}]({clean_url})"
+
+    basename = PurePosixPath(raw_source.replace("\\", "/")).name or raw_source
+    label = f"{raw_title} ({basename})" if raw_title and raw_title != basename else basename
+    if isinstance(page, int) and not isinstance(page, bool) and page >= 1:
+        return f"{label} — pág. {page}"
+    return label
+
+
+def render_sources(sources: list[dict] | None) -> None:
+    if not sources:
+        return
+    with st.expander(f"Fuentes ({len(sources)})", expanded=False):
+        for item in sources:
+            st.markdown(f"- {format_source_item(item)}")
 
 st.set_page_config(
     page_title="Asistente Virtual | Hermanos Jota",
@@ -77,7 +119,7 @@ with st.sidebar:
     """)
 
     st.markdown(
-        "🌐 [Web de la mueblería](https://hermanos-jota-flame.vercel.app/)  \n"
+        "🌐 [Web de la mueblería](https://hermanosjota-client.calmbeach-1570bf4d.brazilsouth.azurecontainerapps.io/)  \n"
         "📂 [Repo del proyecto](https://github.com/marianoInsa/ChatBot-RAG)"
     )
 
@@ -148,6 +190,8 @@ else:
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
+            if msg["role"] == "assistant":
+                render_sources(msg.get("sources"))
 
     # Input del usuario
     if prompt := st.chat_input("Escribí tu pregunta..."):
@@ -157,6 +201,7 @@ else:
             st.markdown(prompt)
 
         # Llamada a la API
+        sources: list[dict] = []
         with st.chat_message("assistant"):
             with st.spinner("Consultando..."):
                 try:
@@ -170,7 +215,7 @@ else:
                         timeout=60,
                     )
                     response.raise_for_status()
-                    answer = response.json().get("response", "Sin respuesta.")
+                    answer, sources = parse_chat_api_payload(response.json())
                 except requests.exceptions.ConnectionError:
                     answer = "❌ No se pudo conectar con la API. Verificá que el servidor esté corriendo."
                 except requests.exceptions.Timeout:
@@ -187,5 +232,8 @@ else:
                     answer = f"❌ Error inesperado: {e}"
 
             st.markdown(answer)
+            render_sources(sources)
 
-        st.session_state.messages.append({"role": "assistant", "content": answer})
+        st.session_state.messages.append(
+            {"role": "assistant", "content": answer, "sources": sources}
+        )
