@@ -70,10 +70,10 @@ class TestSeleniumURLLoaderWithWait:
     @patch("app.loaders.web.webdriver.Chrome")
     @patch("app.loaders.web.webdriver.ChromeOptions")
     def test_error_en_url_continua(self, mock_options_class, mock_chrome_class):
-        """Debe continuar con las demás URLs si una falla."""
+        """Debe continuar con las demás URLs si una falla tras agotar reintentos."""
         mock_driver = MagicMock()
         mock_driver.get.side_effect = [
-            Exception("Error en URL 1"),  # primera URL falla
+            Exception("Error en URL 1"),
             None,  # segunda URL OK
         ]
         mock_driver.page_source = "<html><body><p>Contenido OK</p></body></html>"
@@ -82,13 +82,49 @@ class TestSeleniumURLLoaderWithWait:
 
         from app.loaders.web import SeleniumURLLoaderWithWait
         loader = SeleniumURLLoaderWithWait(
-            urls=["https://fail.com", "https://ok.com"]
+            urls=["https://fail.com", "https://ok.com"],
+            max_retries=1,
+            request_delay_seconds=0.0,
         )
         docs = loader.load()
 
         # La primera URL falla, la segunda se carga
         assert len(docs) == 1
         mock_driver.quit.assert_called_once()
+
+    @patch("app.loaders.web.webdriver.Chrome")
+    @patch("app.loaders.web.webdriver.ChromeOptions")
+    def test_reintenta_pagina_429_con_backoff_y_pausa_entre_urls(self, mock_options_class, mock_chrome_class):
+        """Debe detectar HTTP 429 en página, reintentar con backoff y aplicar delay entre URLs."""
+        mock_driver = MagicMock()
+        mock_driver.title = "429 Too Many Requests"
+        mock_driver.page_source = "<html><body><p>429 Too Many Requests</p></body></html>"
+        mock_chrome_class.return_value = mock_driver
+
+        def set_ok_on_second_call(url):
+            if url == "https://a.com" and mock_driver.get.call_count >= 2:
+                mock_driver.title = "OK A"
+                mock_driver.page_source = "<html><body><main><p>Contenido A</p></main></body></html>"
+            elif url == "https://b.com":
+                mock_driver.title = "OK B"
+                mock_driver.page_source = "<html><body><main><p>Contenido B</p></main></body></html>"
+
+        mock_driver.get.side_effect = set_ok_on_second_call
+        sleeps: list[float] = []
+
+        from app.loaders.web import SeleniumURLLoaderWithWait
+        loader = SeleniumURLLoaderWithWait(
+            urls=["https://a.com", "https://b.com"],
+            max_retries=2,
+            retry_backoff_seconds=2.0,
+            request_delay_seconds=1.5,
+            sleep_fn=sleeps.append,
+        )
+        docs = loader.load()
+
+        assert len(docs) == 2
+        assert 2.0 in sleeps
+        assert 1.5 in sleeps
 
     @patch("app.loaders.web.webdriver.Chrome")
     @patch("app.loaders.web.webdriver.ChromeOptions")
@@ -135,6 +171,7 @@ class TestSeleniumURLLoaderWithWait:
             expand_map={
                 "https://www.andreani.com/preguntas-frecuentes": "main h4"
             },
+            sleep_fn=mock_sleep,
         )
         docs = loader.load()
 

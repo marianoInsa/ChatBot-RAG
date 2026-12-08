@@ -16,7 +16,7 @@ class TestMarkdownLoader:
         assert len(docs) == 1
         assert docs[0].page_content == "# Catálogo\n\nMueble de mármol."
         assert docs[0].metadata["source_type"] == "markdown"
-        assert docs[0].metadata["source"].endswith("catalogo.md")
+        assert docs[0].metadata["source"] == "catalogo.md"
         assert docs[0].metadata["title"] == "catalogo"
         assert docs[0].metadata["page"] is None
 

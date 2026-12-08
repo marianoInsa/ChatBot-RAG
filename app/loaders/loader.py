@@ -10,7 +10,6 @@ from app.loaders.normalizer import normalize_documents
 from app.config.config import get_settings
 
 logger = logging.getLogger(__name__)
-settings = get_settings()
 
 
 def _load_file(file: Path) -> List[Document]:
@@ -23,6 +22,7 @@ def _load_file(file: Path) -> List[Document]:
 
 def load_documents(path: str, include_web: bool = True) -> List[Document]:
     path = Path(path).resolve()
+    settings = get_settings()
     all_docs: List[Document] = []
 
     # CARGA LOCAL

@@ -23,7 +23,7 @@ class MarkdownLoader(BaseLoader):
                     Document(
                         page_content=content,
                         metadata={
-                            "source": str(self.path),
+                            "source": self.path.name,
                             "source_type": "markdown",
                             "title": self.path.stem,
                             "page": None,
