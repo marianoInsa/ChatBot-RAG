@@ -1,8 +1,9 @@
 from langchain_ollama import ChatOllama
 from app.config.config import get_settings
-settings = get_settings()
+
 
 def get_ollama_instance():
+    settings = get_settings()
     return ChatOllama(
         base_url=settings.ollama_base_url,
         model=settings.ollama_model,

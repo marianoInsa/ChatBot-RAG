@@ -5,10 +5,10 @@ from app.chat_models.gemini import get_gemini
 from app.chat_models.ollama import get_ollama_instance
 from app.config.config import get_settings
 
-settings = get_settings()
 logger = logging.getLogger(__name__)
 
 def get_chat_model(chat_model: str = "ollama", user_api_key: str | None = None) -> BaseChatModel | None:
+    settings = get_settings()
     if chat_model == "ollama":
         if settings.enable_ollama:
             return get_ollama_instance()

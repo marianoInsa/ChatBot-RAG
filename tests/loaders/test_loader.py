@@ -9,10 +9,10 @@ class TestLoadDocuments:
 
     @patch("app.loaders.loader.normalize_documents", side_effect=lambda x: x)
     @patch("app.loaders.loader.PDFLoader")
-    @patch("app.loaders.loader.settings")
-    def test_carga_directorio_con_pdfs(self, mock_settings, mock_pdf_class, mock_normalize):
+    @patch("app.loaders.loader.get_settings")
+    def test_carga_directorio_con_pdfs(self, mock_get_settings, mock_pdf_class, mock_normalize):
         """Debe cargar PDFs de un directorio recursivamente."""
-        mock_settings.urls = []
+        mock_get_settings.return_value.urls = []
 
         # Crear directorio temporal con un PDF
         with patch.object(Path, "resolve", return_value=Path("/tmp/corpus")), \
@@ -33,10 +33,10 @@ class TestLoadDocuments:
 
     @patch("app.loaders.loader.normalize_documents", side_effect=lambda x: x)
     @patch("app.loaders.loader.MarkdownLoader")
-    @patch("app.loaders.loader.settings")
-    def test_carga_directorio_con_markdown(self, mock_settings, mock_markdown_class, mock_normalize):
+    @patch("app.loaders.loader.get_settings")
+    def test_carga_directorio_con_markdown(self, mock_get_settings, mock_markdown_class, mock_normalize):
         """Debe cargar Markdown de un directorio recursivamente."""
-        mock_settings.urls = []
+        mock_get_settings.return_value.urls = []
 
         with patch.object(Path, "resolve", return_value=Path("/tmp/corpus")), \
              patch.object(Path, "exists", return_value=True), \
@@ -57,10 +57,10 @@ class TestLoadDocuments:
 
     @patch("app.loaders.loader.normalize_documents", side_effect=lambda x: x)
     @patch("app.loaders.loader.PDFLoader")
-    @patch("app.loaders.loader.settings")
-    def test_carga_archivo_pdf_individual(self, mock_settings, mock_pdf_class, mock_normalize):
+    @patch("app.loaders.loader.get_settings")
+    def test_carga_archivo_pdf_individual(self, mock_get_settings, mock_pdf_class, mock_normalize):
         """Debe cargar un archivo PDF individual."""
-        mock_settings.urls = []
+        mock_get_settings.return_value.urls = []
 
         path = Path("/tmp/doc.pdf")
         with patch.object(Path, "resolve", return_value=path), \
@@ -82,10 +82,10 @@ class TestLoadDocuments:
 
     @patch("app.loaders.loader.normalize_documents", side_effect=lambda x: x)
     @patch("app.loaders.loader.MarkdownLoader")
-    @patch("app.loaders.loader.settings")
-    def test_carga_archivo_markdown_individual(self, mock_settings, mock_markdown_class, mock_normalize):
+    @patch("app.loaders.loader.get_settings")
+    def test_carga_archivo_markdown_individual(self, mock_get_settings, mock_markdown_class, mock_normalize):
         """Debe cargar un archivo Markdown individual."""
-        mock_settings.urls = []
+        mock_get_settings.return_value.urls = []
 
         path = Path("/tmp/doc.md")
         with patch.object(Path, "resolve", return_value=path), \
@@ -106,10 +106,10 @@ class TestLoadDocuments:
         mock_markdown_class.assert_called_once_with(path)
 
     @patch("app.loaders.loader.normalize_documents", side_effect=lambda x: x)
-    @patch("app.loaders.loader.settings")
-    def test_ruta_no_soportada(self, mock_settings, mock_normalize):
+    @patch("app.loaders.loader.get_settings")
+    def test_ruta_no_soportada(self, mock_get_settings, mock_normalize):
         """No debe cargar nada si la ruta no es PDF ni directorio."""
-        mock_settings.urls = []
+        mock_get_settings.return_value.urls = []
 
         path = Path("/tmp/file.txt")
         with patch.object(Path, "resolve", return_value=path), \
@@ -124,10 +124,10 @@ class TestLoadDocuments:
 
     @patch("app.loaders.loader.normalize_documents", side_effect=lambda x: x)
     @patch("app.loaders.loader.WebLoader")
-    @patch("app.loaders.loader.settings")
-    def test_incluye_documentos_web(self, mock_settings, mock_web_class, mock_normalize):
+    @patch("app.loaders.loader.get_settings")
+    def test_incluye_documentos_web(self, mock_get_settings, mock_web_class, mock_normalize):
         """Debe incluir documentos web cuando include_web=True y hay URLs."""
-        mock_settings.urls = ["https://example.com"]
+        mock_get_settings.return_value.urls = ["https://example.com"]
 
         mock_web_loader = MagicMock()
         mock_web_loader.load.return_value = [
@@ -146,10 +146,10 @@ class TestLoadDocuments:
 
     @patch("app.loaders.loader.normalize_documents", side_effect=lambda x: x)
     @patch("app.loaders.loader.WebLoader")
-    @patch("app.loaders.loader.settings")
-    def test_no_incluye_web_si_deshabilitado(self, mock_settings, mock_web_class, mock_normalize):
+    @patch("app.loaders.loader.get_settings")
+    def test_no_incluye_web_si_deshabilitado(self, mock_get_settings, mock_web_class, mock_normalize):
         """No debe incluir documentos web cuando include_web=False."""
-        mock_settings.urls = ["https://example.com"]
+        mock_get_settings.return_value.urls = ["https://example.com"]
 
         with patch.object(Path, "resolve", return_value=Path("/tmp/corpus")), \
              patch.object(Path, "exists", return_value=False):
@@ -160,10 +160,10 @@ class TestLoadDocuments:
         mock_web_class.assert_not_called()
 
     @patch("app.loaders.loader.normalize_documents")
-    @patch("app.loaders.loader.settings")
-    def test_normaliza_documentos_de_salida(self, mock_settings, mock_normalize):
+    @patch("app.loaders.loader.get_settings")
+    def test_normaliza_documentos_de_salida(self, mock_get_settings, mock_normalize):
         """El output debe pasar por normalize_documents."""
-        mock_settings.urls = []
+        mock_get_settings.return_value.urls = []
         mock_normalize.return_value = [
             Document(page_content="Normalizado", metadata={})
         ]
