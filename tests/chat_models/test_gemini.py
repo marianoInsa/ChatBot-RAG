@@ -12,6 +12,8 @@ class TestGetGemini:
         mock_settings = MagicMock()
         mock_settings.google_api_key = "settings-key"
         mock_settings.google_model = "gemini-test"
+        mock_settings.llm_request_timeout_seconds = 25.0
+        mock_settings.llm_max_retries = 1
         mock_get_settings.return_value = mock_settings
         mock_instance = MagicMock()
         mock_chat_class.return_value = mock_instance
@@ -23,6 +25,8 @@ class TestGetGemini:
             model="gemini-test",
             api_key="user-key",
             max_output_tokens=900,
+            timeout=25.0,
+            max_retries=1,
         )
         assert result == mock_instance
 
@@ -33,6 +37,8 @@ class TestGetGemini:
         mock_settings = MagicMock()
         mock_settings.google_api_key = "settings-key"
         mock_settings.google_model = "gemini-test"
+        mock_settings.llm_request_timeout_seconds = 25.0
+        mock_settings.llm_max_retries = 1
         mock_get_settings.return_value = mock_settings
         mock_instance = MagicMock()
         mock_chat_class.return_value = mock_instance
@@ -44,6 +50,8 @@ class TestGetGemini:
             model="gemini-test",
             api_key="settings-key",
             max_output_tokens=900,
+            timeout=25.0,
+            max_retries=1,
         )
         assert result == mock_instance
 
@@ -56,5 +64,17 @@ class TestGetGemini:
 
         from app.chat_models.gemini import get_gemini
         result = get_gemini(user_api_key=None)
+
+        assert result is None
+
+    @patch("app.chat_models.gemini.get_settings")
+    def test_allow_server_key_false_ignora_key_de_settings(self, mock_get_settings):
+        """Con allow_server_key=False no debe usar la key configurada en el servidor."""
+        mock_settings = MagicMock()
+        mock_settings.google_api_key = "settings-secret-key"
+        mock_get_settings.return_value = mock_settings
+
+        from app.chat_models.gemini import get_gemini
+        result = get_gemini(user_api_key="", allow_server_key=False)
 
         assert result is None

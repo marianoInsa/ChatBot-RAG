@@ -43,7 +43,7 @@ class TestGetChatModel:
         from app.chat_models.factory import get_chat_model
         result = get_chat_model("gemini", user_api_key="key")
 
-        mock_get_gemini.assert_called_once_with("key")
+        mock_get_gemini.assert_called_once_with("key", allow_server_key=True)
         assert result == mock_instance
 
     @patch("app.chat_models.factory.get_gemini")
@@ -67,7 +67,7 @@ class TestGetChatModel:
         from app.chat_models.factory import get_chat_model
         result = get_chat_model("groq", user_api_key="key")
 
-        mock_get_groq.assert_called_once_with("key")
+        mock_get_groq.assert_called_once_with("key", allow_server_key=True)
         assert result == mock_instance
 
     @patch("app.chat_models.factory.get_groq")
@@ -88,3 +88,47 @@ class TestGetChatModel:
         result = get_chat_model("modelo_inexistente")
 
         assert result is None
+
+    @patch("app.chat_models.factory.get_groq")
+    @patch("app.chat_models.factory.get_settings")
+    def test_propaga_allow_server_key_false(self, mock_get_settings, mock_get_groq):
+        """Debe propagar allow_server_key=False a los proveedores."""
+        mock_get_groq.return_value = None
+
+        from app.chat_models.factory import get_chat_model
+        result = get_chat_model("groq", user_api_key="", allow_server_key=False)
+
+        mock_get_groq.assert_called_once_with("", allow_server_key=False)
+        assert result is None
+
+
+class TestGetAutoChatModels:
+    """Tests para la función get_auto_chat_models."""
+
+    @patch("app.chat_models.factory.get_chat_model")
+    def test_retorna_groq_antes_que_gemini(self, mock_get_chat_model):
+        groq_model = MagicMock()
+        gemini_model = MagicMock()
+        mock_get_chat_model.side_effect = [groq_model, gemini_model]
+
+        from app.chat_models.factory import get_auto_chat_models
+        candidates = get_auto_chat_models()
+
+        assert candidates == [("groq", groq_model), ("gemini", gemini_model)]
+
+    @patch("app.chat_models.factory.get_chat_model")
+    def test_retorna_gemini_si_groq_falla_al_inicializar(self, mock_get_chat_model):
+        gemini_model = MagicMock()
+        mock_get_chat_model.side_effect = [RuntimeError("boom"), gemini_model]
+
+        from app.chat_models.factory import get_auto_chat_models
+        candidates = get_auto_chat_models()
+
+        assert candidates == [("gemini", gemini_model)]
+
+    @patch("app.chat_models.factory.get_chat_model")
+    def test_retorna_lista_vacia_si_no_hay_proveedores(self, mock_get_chat_model):
+        mock_get_chat_model.return_value = None
+
+        from app.chat_models.factory import get_auto_chat_models
+        assert get_auto_chat_models() == []
