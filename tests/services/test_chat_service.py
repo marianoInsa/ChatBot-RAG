@@ -375,3 +375,182 @@ class TestChatService:
         assert len(trace_ok.sources) == 1
         assert trace_ok.sources[0].source == "catalogo.md"
         assert trace_abs.sources == []
+
+    def test_build_retrieval_query_sin_historial_no_modifica_pregunta(self):
+        from app.services.chat_service import ChatService
+
+        assert ChatService.build_retrieval_query("¿Tienen sofá?", None) == "¿Tienen sofá?"
+        assert ChatService.build_retrieval_query("¿Tienen sofá?", []) == "¿Tienen sofá?"
+
+    def test_build_retrieval_query_enriquece_y_acota_con_historial(self):
+        from app.models.chat_models import ChatHistoryMessage
+        from app.services.chat_service import ChatService
+
+        history = [
+            ChatHistoryMessage(role="user", content="Contame sobre la Butaca Mendoza"),
+            ChatHistoryMessage(role="assistant", content="Tiene estructura de madera."),
+            ChatHistoryMessage(role="user", content="¿Viene en color verde?"),
+        ]
+        query = ChatService.build_retrieval_query("¿Cuánto cuesta?", history, max_chars=90)
+
+        assert "¿Cuánto cuesta?" in query
+        assert len(query) <= 90
+        assert "verde" in query
+
+    def test_format_history_conserva_turnos_recientes_dentro_del_limite(self):
+        from app.models.chat_models import ChatHistoryMessage
+        from app.services.chat_service import ChatService
+
+        history = [
+            ChatHistoryMessage(role="user", content="Primer mensaje muy antiguo " + "x" * 60),
+            ChatHistoryMessage(role="assistant", content="Respuesta reciente."),
+            ChatHistoryMessage(role="user", content="Pregunta actual previa."),
+        ]
+        formatted = ChatService.format_history(history, max_messages=10, max_chars=70)
+
+        assert "Primer mensaje" not in formatted
+        assert "Asistente: Respuesta reciente." in formatted
+        assert "Cliente: Pregunta actual previa." in formatted
+        assert len(formatted) <= 70
+
+    def test_chat_con_historial_usa_prompt_con_conversation_history(self):
+        from app.models.chat_models import ChatHistoryMessage
+
+        mock_vs = MagicMock()
+        mock_retriever = MagicMock()
+        mock_retriever.invoke.return_value = [
+            Document(page_content="Butaca Mendoza: $250.000", metadata={"source": "catalogo.md"})
+        ]
+        mock_vs.as_retriever.return_value = mock_retriever
+
+        mock_model = MagicMock()
+        reply = MagicMock()
+        reply.content = "Cuesta $250.000."
+        mock_model.invoke.return_value = reply
+
+        service = self._create_service(mock_vs, mock_model)
+        history = [ChatHistoryMessage(role="user", content="Butaca Mendoza")]
+        trace = service.chat("¿Cuánto cuesta?", history=history, provider_name="groq")
+
+        assert trace.response == "Cuesta $250.000."
+        assert trace.provider_used == "groq"
+        sent_messages = str(mock_model.invoke.call_args[0][0])
+        assert "<conversation_history>" in sent_messages
+        assert "Cliente: Butaca Mendoza" in sent_messages
+        retrieved_arg = mock_retriever.invoke.call_args[0][0]
+        assert "Butaca Mendoza" in retrieved_arg
+        assert "¿Cuánto cuesta?" in retrieved_arg
+
+    def test_chat_sin_historial_no_incluye_conversation_history(self):
+        mock_vs = MagicMock()
+        mock_retriever = MagicMock()
+        mock_retriever.invoke.return_value = [
+            Document(page_content="Butaca Mendoza: $250.000", metadata={"source": "catalogo.md"})
+        ]
+        mock_vs.as_retriever.return_value = mock_retriever
+
+        mock_model = MagicMock()
+        reply = MagicMock()
+        reply.content = "Cuesta $250.000."
+        mock_model.invoke.return_value = reply
+
+        service = self._create_service(mock_vs, mock_model)
+        service.chat("¿Cuánto cuesta la Butaca Mendoza?")
+
+        sent_messages = str(mock_model.invoke.call_args[0][0])
+        assert "<conversation_history>" not in sent_messages
+
+    def test_chat_with_fallback_usa_groq_si_responde(self):
+        mock_vs = MagicMock()
+        mock_retriever = MagicMock()
+        mock_retriever.invoke.return_value = [
+            Document(page_content="Catálogo", metadata={"source": "catalogo.md"})
+        ]
+        mock_vs.as_retriever.return_value = mock_retriever
+
+        groq_model = MagicMock()
+        groq_reply = MagicMock()
+        groq_reply.content = "Respuesta desde Groq."
+        groq_model.invoke.return_value = groq_reply
+        gemini_model = MagicMock()
+
+        service = self._create_service(mock_vs, groq_model)
+        trace = service.chat_with_fallback(
+            "¿Qué venden?",
+            [("groq", groq_model), ("gemini", gemini_model)],
+        )
+
+        assert trace.response == "Respuesta desde Groq."
+        assert trace.provider_used == "groq"
+        mock_retriever.invoke.assert_called_once()
+        gemini_model.invoke.assert_not_called()
+
+    def test_chat_with_fallback_conmuta_a_gemini_sin_repetir_retrieval(self):
+        mock_vs = MagicMock()
+        mock_retriever = MagicMock()
+        mock_retriever.invoke.return_value = [
+            Document(page_content="Catálogo", metadata={"source": "catalogo.md"})
+        ]
+        mock_vs.as_retriever.return_value = mock_retriever
+
+        groq_model = MagicMock()
+        groq_model.invoke.side_effect = RuntimeError("rate limit")
+        gemini_model = MagicMock()
+        gemini_reply = MagicMock()
+        gemini_reply.content = "Respuesta desde Gemini."
+        gemini_model.invoke.return_value = gemini_reply
+
+        service = self._create_service(mock_vs, groq_model)
+        trace = service.chat_with_fallback(
+            "¿Qué venden?",
+            [("groq", groq_model), ("gemini", gemini_model)],
+        )
+
+        assert trace.response == "Respuesta desde Gemini."
+        assert trace.provider_used == "gemini"
+        mock_retriever.invoke.assert_called_once()
+        groq_model.invoke.assert_called_once()
+        gemini_model.invoke.assert_called_once()
+
+    def test_chat_with_fallback_sin_documentos_no_invoca_llms(self):
+        mock_vs = MagicMock()
+        mock_retriever = MagicMock()
+        mock_retriever.invoke.return_value = []
+        mock_vs.as_retriever.return_value = mock_retriever
+
+        groq_model = MagicMock()
+        gemini_model = MagicMock()
+
+        service = self._create_service(mock_vs, groq_model)
+        trace = service.chat_with_fallback(
+            "¿Venden autos?",
+            [("groq", groq_model), ("gemini", gemini_model)],
+        )
+
+        assert trace.provider_used is None
+        assert trace.sources == []
+        groq_model.invoke.assert_not_called()
+        gemini_model.invoke.assert_not_called()
+
+    def test_chat_with_fallback_lanza_error_si_todos_fallan(self):
+        import pytest
+        from app.services.chat_service import AllProvidersFailedError
+
+        mock_vs = MagicMock()
+        mock_retriever = MagicMock()
+        mock_retriever.invoke.return_value = [
+            Document(page_content="Catálogo", metadata={"source": "catalogo.md"})
+        ]
+        mock_vs.as_retriever.return_value = mock_retriever
+
+        groq_model = MagicMock()
+        groq_model.invoke.side_effect = RuntimeError("groq error")
+        gemini_model = MagicMock()
+        gemini_model.invoke.side_effect = RuntimeError("gemini error")
+
+        service = self._create_service(mock_vs, groq_model)
+        with pytest.raises(AllProvidersFailedError):
+            service.chat_with_fallback(
+                "¿Qué venden?",
+                [("groq", groq_model), ("gemini", gemini_model)],
+            )
