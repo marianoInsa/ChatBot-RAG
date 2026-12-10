@@ -2,9 +2,9 @@ import logging
 from typing import Literal
 
 from langchain_core.language_models.chat_models import BaseChatModel
-from app.chat_models.groq import get_groq
-from app.chat_models.gemini import get_gemini
-from app.chat_models.ollama import get_ollama_instance
+from app.llms.groq import get_groq
+from app.llms.gemini import get_gemini
+from app.llms.ollama import get_ollama_instance
 from app.config.config import get_settings
 
 logger = logging.getLogger(__name__)

@@ -13,7 +13,7 @@ from langchain_core.runnables import RunnableLambda
 from langserve import add_routes
 import uvicorn
 
-from app.chat_models.factory import get_auto_chat_models, get_chat_model
+from app.llms.factory import get_auto_chat_models, get_chat_model
 from app.config.config import get_settings
 from app.embedding_models.factory import get_embeddings
 from app.models.chat_models import (

@@ -11,7 +11,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
 
-from app.chat_models.response_utils import clean_model_response, extract_text_content
+from app.llms.response_utils import clean_model_response, extract_text_content
 from app.config.config import get_settings
 from app.loaders.normalizer import sanitize_source
 from app.models.chat_models import ChatHistoryMessage, ProviderName, SourceReference
@@ -488,7 +488,7 @@ if __name__ == "__main__":
     from dotenv import load_dotenv
 
     load_dotenv()
-    from app.chat_models.groq import get_groq
+    from app.llms.groq import get_groq
     from app.embedding_models.huggingface import get_huggingface_embeddings
     from app.services.data_service import DataIngestionService
 

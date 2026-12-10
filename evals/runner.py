@@ -210,7 +210,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     if args.generator == args.judge:
         raise SystemExit("El generador y el juez deben usar proveedores distintos")
 
-    from app.chat_models.factory import get_chat_model
+    from app.llms.factory import get_chat_model
     from app.embedding_models.huggingface import get_huggingface_embeddings
     from app.services.chat_service import ChatService
     from app.services.data_service import DataIngestionService

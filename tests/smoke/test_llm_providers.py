@@ -5,9 +5,9 @@ import httpx
 import pytest
 from dotenv import load_dotenv
 
-from app.chat_models.gemini import get_gemini
-from app.chat_models.groq import get_groq
-from app.chat_models.response_utils import clean_model_response
+from app.llms.gemini import get_gemini
+from app.llms.groq import get_groq
+from app.llms.response_utils import clean_model_response
 from app.config.config import get_settings
 
 load_dotenv()
