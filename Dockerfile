@@ -19,7 +19,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends build-essential
     && /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
     && /opt/venv/bin/pip install --no-cache-dir -r requirements-api.txt \
     && /opt/venv/bin/python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')" \
-    && /opt/venv/bin/python -m nltk.downloader -d /app/.cache/nltk_data stopwords \
+    && mkdir -p /opt/nltk_data && chmod 700 /opt/nltk_data \
+    && /opt/venv/bin/python -c "import nltk; assert nltk.download('stopwords', download_dir='/opt/nltk_data', quiet=True, raise_on_error=True)" \
     && apt-get purge -y --auto-remove build-essential \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /root/.cache
@@ -36,7 +37,7 @@ FROM base AS dev
 
 COPY --from=builder --chown=appuser:app /opt/venv /opt/venv
 COPY --from=builder --chown=appuser:app /app/.cache/huggingface /app/.cache/huggingface
-COPY --from=builder --chown=appuser:app /app/.cache/nltk_data /app/.cache/nltk_data
+COPY --from=builder --chown=appuser:app /opt/nltk_data /app/.cache/nltk_data
 ENV PATH="/opt/venv/bin:$PATH"
 
 COPY --chown=appuser:app app ./app
@@ -51,7 +52,7 @@ FROM base AS prod
 
 COPY --from=builder --chown=appuser:app /opt/venv /opt/venv
 COPY --from=builder --chown=appuser:app /app/.cache/huggingface /app/.cache/huggingface
-COPY --from=builder --chown=appuser:app /app/.cache/nltk_data /app/.cache/nltk_data
+COPY --from=builder --chown=appuser:app /opt/nltk_data /app/.cache/nltk_data
 ENV PATH="/opt/venv/bin:$PATH" \
     APP_ENV=production \
     HF_HUB_OFFLINE=1 \
