@@ -37,7 +37,7 @@ The solution is fully containerized using **Docker**, allowing for seamless hybr
 
 ## Key Features
 
-- **RAG Architecture**: Uses hybrid retrieval (**FAISS** dense similarity + Spanish **BM25** fused with **RRF**), structure-aware chunking with deduplication, and strict grounding rules to answer based strictly on the provided corpus.
+- **RAG Architecture**: Uses hybrid retrieval (**FAISS** MMR + LangChain **BM25Retriever** with NLTK Spanish preprocessing fused via **EnsembleRetriever** RRF), structure-aware chunking with deduplication, and strict grounding rules to answer based strictly on the provided corpus.
 - **Multi-Model Support**: Users can switch between Ollama (Local), Groq, and Gemini.
 - **Verifiable Citations**: `/api/chat` and `/rag/invoke` return deduplicated `sources` (`source`, `source_type`, 1-based `page`, `title`) without exposing local absolute paths; `streamlit_app.py` renders them in a collapsible `Fuentes (N)` expander.
 - **Resilient Data Ingestion Pipeline**: Atomic staging + swap rebuilds (`DataIngestionService.vectorize`) with fail-closed validation across all 9 sources, 429 retry/backoff in `WebLoader`, cache-first HuggingFace embeddings, and externalized configuration via `.env.example`.
@@ -64,7 +64,7 @@ The project follows a clean, modular architecture designed for maintainability a
 │   └── workflows
 │       └── ci-cd.yml        # GitHub Actions workflow for testing, building and deploying the application
 ├── app
-│   ├── chat_models          # Factory implementations for LLMs (Groq, Gemini, Ollama)
+│   ├── llms                 # Factory implementations for LLMs (Groq, Gemini, Ollama)
 │   ├── embedding_models     # Factory implementations for Embeddings (HuggingFace, Gemini)
 │   ├── config               # Configuration settings and environment variable management
 │   ├── loaders              # Strategies for data ingestion (PDF, Markdown, Web scraping)
@@ -89,7 +89,7 @@ The project follows a clean, modular architecture designed for maintainability a
 
 **Detailed Breakdown**
 
-- `app/chat_models` & `app/embedding_models`: Contains the **Factory** logic to instantiate the correct model provider based on user configuration or environment variables.
+- `app/llms` & `app/embedding_models`: Contains the **Factory** logic to instantiate the correct model provider based on user configuration or environment variables.
 - `app/services`: Implements the **Service Layer**. `ChatService` handles the RAG flow (Retrieve + Generate), while `DataService` manages document loading and vector store creation.
 - `app/loaders`: Contains the logic to parse different data sources, normalizing them into a standard format for the vector store.
 - `corpus`: Directory where raw documents (PDF and Markdown) are placed to be ingested by the system.
@@ -239,7 +239,7 @@ docker compose down
 
 The project uses **PyTest**, **pytest-cov**, **httpx**, and **Ruff** (`pip install -r requirements-dev.txt`) across 4 testing levels:
 
-1. **Unit tests** (`tests/chat_models/`, `tests/embedding_models/`, `tests/loaders/`, `tests/services/`, `tests/evals/`, `tests/test_config.py`, `tests/test_main.py`, `tests/test_streamlit_ui.py`): isolated with mocks (`>= 80%` coverage gate).
+1. **Unit tests** (`tests/llms/`, `tests/embedding_models/`, `tests/loaders/`, `tests/services/`, `tests/evals/`, `tests/test_config.py`, `tests/test_main.py`, `tests/test_streamlit_ui.py`): isolated with mocks (`>= 80%` coverage gate).
 2. **Integration & API Regression** (`tests/integration/`): loads the real FAISS index (`vector_store/huggingface`) and verifies HTTP contracts with a deterministic LLM.
 3. **Container E2E** (`tests/e2e/`): runs HTTP checks against the production container started via `docker-compose.ci.yml`.
 4. **SAST**: **Semgrep** (`p/python`, `p/owasp-top-ten`, `p/secrets`, `p/dockerfile`) blocking `ERROR` findings and uploading SARIF to GitHub Code Scanning.
