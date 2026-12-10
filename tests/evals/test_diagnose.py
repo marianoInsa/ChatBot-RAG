@@ -14,8 +14,8 @@ def test_diagnose_baseline_2026_12_07_audita_30_casos_y_separa_metricas():
     assert diagnosis["metrics"]["run_health"]["total_cases"] == 30
     assert diagnosis["metrics"]["retrieval"]["retrieval_hit_rate"]["numerator"] == 25
     # El baseline es histórico: se audita con los criterios vigentes. Con los
-    # criterios v1 suman 11; con los v2, los casos retirados no tienen criterio.
-    assert diagnosis["metrics"]["retrieval"]["exact_retrieval_pass_rate"]["numerator"] in {8, 11}
+    # criterios v1 suman 11; con v2 suman 8; con v3 (12 casos) suman 3.
+    assert diagnosis["metrics"]["retrieval"]["exact_retrieval_pass_rate"]["numerator"] in {3, 8, 11}
     assert diagnosis["metrics"]["correctness"]["accuracy"]["numerator"] == 14
     assert diagnosis["metrics"]["faithfulness"]["groundedness"]["numerator"] == 23
     assert diagnosis["metrics"]["run_health"]["judge_errors"] == 1
@@ -23,7 +23,7 @@ def test_diagnose_baseline_2026_12_07_audita_30_casos_y_separa_metricas():
     by_id = {case["id"]: case for case in diagnosis["cases"]}
     assert by_id["CAT-03"]["primary_cause"] == "judge_error"
     assert by_id["CAT-04"]["primary_cause"] == "generation_hallucination_or_cross_entity"
-    assert "chunk_fragmentation" in by_id["CAT-04"]["secondary_flags"]
+    assert "discrepancia_doc_evaluacion" in by_id["CAT-04"]["secondary_flags"]
     assert by_id["OOS-04"]["groundedness"] == "not_applicable"
     assert by_id["OOS-04"]["primary_cause"] == "oos_no_abstention"
 

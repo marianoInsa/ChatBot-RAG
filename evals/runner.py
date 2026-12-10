@@ -5,11 +5,13 @@ import hashlib
 import importlib.metadata
 import json
 import platform
+import random
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from dotenv import load_dotenv
 from langchain_core.documents import Document
@@ -21,7 +23,13 @@ from evals.exact_retrieval import (
     load_exact_retrieval_criteria,
     validate_criteria_against_golden_set,
 )
-from evals.judge import JUDGE_TEMPERATURE, build_judge, judge_case
+from evals.judge import (
+    JUDGE_TEMPERATURE,
+    _compute_retry_delay,
+    _is_retryable_error,
+    build_judge,
+    judge_case,
+)
 from evals.metrics import compute_summary, normalize_source, retrieval_hit
 from evals.models import (
     CaseResult,
@@ -126,14 +134,36 @@ def _ensure_index() -> Path:
     return index_dir
 
 
+def _call_generator_with_retry(
+    service: Any,
+    question: str,
+    *,
+    max_attempts: int = 3,
+    backoff_seconds: tuple[float, ...] = (2.0, 5.0),
+    sleep_fn: Callable[[float], None] = time.sleep,
+    jitter_fn: Callable[[float, float], float] = random.uniform,
+) -> Any:
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return service.chat(question)
+        except Exception as exc:
+            if not _is_retryable_error(exc) or attempt >= max_attempts:
+                raise
+            delay = _compute_retry_delay(exc, attempt, backoff_seconds, jitter_fn)
+            sleep_fn(delay)
+    raise RuntimeError("Estado inesperado en _call_generator_with_retry")
+
+
 def _run_case(
     service: Any,
     judge: Any,
     case: GoldenCase,
     exact_criteria: ExactCaseCriteria | None = None,
+    *,
+    sleep_fn: Callable[[float], None] = time.sleep,
 ) -> CaseResult:
     try:
-        trace = service.chat(case.question)
+        trace = _call_generator_with_retry(service, case.question, sleep_fn=sleep_fn)
     except Exception as exc:
         return CaseResult(
             case_id=case.id,

@@ -128,3 +128,33 @@ def test_run_case_evalua_exact_retrieval_sobre_contexto_truncado():
     assert result.exact_retrieval_pass is True
     assert result.evidence_recall == 1.0
     assert result.missing_evidence_groups == []
+
+
+def test_run_case_reintenta_error_429_del_generador_con_try_again():
+    from evals.models import Verdict
+
+    trace = ChatTrace(
+        response="Hay sillas.",
+        documents=[Document(page_content="Silla", metadata={"source": "catalogo.md"})],
+        context="Silla",
+    )
+    service = MagicMock()
+    service.chat.side_effect = [
+        RuntimeError("RateLimitError: 429 Please try again in 500ms."),
+        trace,
+    ]
+    judge = MagicMock()
+    judge.invoke.return_value = Verdict(
+        accuracy="correct",
+        groundedness="supported",
+        abstained=False,
+        reason="ok",
+    )
+    sleeps: list[float] = []
+
+    result = _run_case(service, judge, _golden_case(), sleep_fn=sleeps.append)
+
+    assert result.error is None
+    assert result.answer == "Hay sillas."
+    assert service.chat.call_count == 2
+    assert sleeps == [1.0]

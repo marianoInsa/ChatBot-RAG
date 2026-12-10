@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import logging
 import random
+import re
 import time
 from typing import Any, Callable
 
@@ -45,8 +46,8 @@ JUDGE_RUBRIC = """Sos un juez independiente que evalúa respuestas de un chatbot
 Evaluá solo el contenido factual. No evalúes estilo, longitud, tono ni formato.
 
 Accuracy, contra la respuesta de referencia:
-- correct: contiene los hechos centrales de la referencia y no la contradice. Puede agregar detalles correctos que no cambien la respuesta.
-- partial: contiene parte de los hechos centrales, pero omite alguno importante o tiene una imprecisión menor.
+- correct: contiene TODOS los hechos centrales pedidos en la referencia y no la contradice. En preguntas multi-hecho, omitir cualquiera de los hechos pedidos impide correct (usar partial). En casos de fuentes externas (arrepentimiento, reclamo, Andreani, Correo Argentino), debe aclarar el organismo o empresa correspondiente y no atribuirlo a Hermanos Jota; omitir esa aclaración impide correct. Puede agregar detalles correctos que no cambien la respuesta.
+- partial: contiene parte de los hechos centrales, pero omite alguno importante, omite la atribución externa o tiene una imprecisión menor.
 - incorrect: contradice la referencia, omite el hecho central o responde otra cosa.
 - En casos respondibles, una negativa nunca es correct: si el modelo se abstiene, accuracy es incorrect.
 
@@ -191,6 +192,11 @@ def _extract_retry_after(exc: BaseException) -> float | None:
                     parsed = _parse_retry_after_value(value)
                     if parsed is not None:
                         return parsed
+        match = re.search(r"try again in\s+(\d+(?:\.\d+)?)\s*(ms|s)\b", str(err), re.IGNORECASE)
+        if match:
+            amount = float(match.group(1))
+            seconds = amount / 1000.0 if match.group(2).lower() == "ms" else amount
+            return min(max(seconds + 0.5, 0.5), JUDGE_MAX_RETRY_AFTER_SECONDS)
     return None
 
 
