@@ -5,20 +5,20 @@ from textwrap import dedent
 import unicodedata
 from typing import Any, List, Literal, Sequence
 
+from langchain.retrievers import EnsembleRetriever
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
 
-from app.llms.response_utils import clean_model_response, extract_text_content
 from app.config.config import get_settings
+from app.llms.response_utils import clean_model_response, extract_text_content
 from app.loaders.normalizer import sanitize_source
 from app.models.chat_models import ChatHistoryMessage, ProviderName, SourceReference
-from app.services.hybrid_retriever import (
-    HybridRRFRetriever,
+from app.services.hybrid_search_service import (
+    build_hybrid_retriever,
     extract_documents_from_vector_store,
-    get_cached_bm25_index,
 )
 
 logger = logging.getLogger(__name__)
@@ -51,31 +51,24 @@ class ChatService:
         return value if isinstance(value, int) and not isinstance(value, bool) else default
 
     def _build_retriever(self) -> BaseRetriever:
+        dense_retriever = self.vector_store.as_retriever(
+            search_type="mmr",  # Maximal Marginal Relevance
+            search_kwargs={
+                "k": self.settings.mmr_k,
+                "fetch_k": self.settings.mmr_fetch_k,
+                "lambda_mult": self.settings.mmr_lambda_mult,
+            },
+        )
         docs = extract_documents_from_vector_store(self.vector_store)
         if not docs:
-            return self.vector_store.as_retriever(
-                search_type="mmr",  # Maximal Marginal Relevance
-                search_kwargs={
-                    "k": self.settings.mmr_k,
-                    "fetch_k": self.settings.mmr_fetch_k,
-                    "lambda_mult": self.settings.mmr_lambda_mult,
-                },
-            )
+            return dense_retriever
 
-        dense_k = self._int_setting("hybrid_dense_k", 30)
         bm25_k = self._int_setting("hybrid_bm25_k", 30)
-        final_k = self._int_setting("hybrid_k", 14)
         rrf_k = self._int_setting("hybrid_rrf_k", 60)
-
-        dense_retriever = self.vector_store.as_retriever(
-            search_type="similarity",
-            search_kwargs={"k": dense_k},
-        )
-        bm25_index = get_cached_bm25_index(self.vector_store, docs)
-        return HybridRRFRetriever(
-            dense_retriever=dense_retriever,
-            bm25_index=bm25_index,
-            k=final_k,
+        return build_hybrid_retriever(
+            self.vector_store,
+            dense_retriever,
+            docs,
             bm25_k=bm25_k,
             rrf_k=rrf_k,
         )
@@ -83,6 +76,8 @@ class ChatService:
     def retrieve(self, query: str) -> List[Document]:
         logger.info("Recuperando documentos...")
         relevant_docs = self.retriever.invoke(query)
+        if isinstance(self.retriever, EnsembleRetriever):
+            return relevant_docs[: self._int_setting("hybrid_k", 14)]
         return relevant_docs
 
     def _build_prompt(self) -> ChatPromptTemplate:
