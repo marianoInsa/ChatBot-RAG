@@ -68,7 +68,6 @@ class Settings(BaseSettings):
     mmr_lambda_mult: float = 0.5  # balance entre similarity y diversity
 
     hybrid_k: int = 14
-    hybrid_dense_k: int = 30
     hybrid_bm25_k: int = 30
     hybrid_rrf_k: int = 60
 

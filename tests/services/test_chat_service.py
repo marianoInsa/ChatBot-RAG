@@ -554,3 +554,29 @@ class TestChatService:
                 "¿Qué venden?",
                 [("groq", groq_model), ("gemini", gemini_model)],
             )
+
+    def test_retrieve_recorta_resultados_de_ensemble_a_hybrid_k(self):
+        from types import SimpleNamespace
+        from langchain_core.runnables import RunnableLambda
+
+        docs = [Document(page_content=f"Documento {i}", metadata={"source": f"{i}.md"}) for i in range(5)]
+        vs = SimpleNamespace(
+            docstore=SimpleNamespace(_dict={str(i): d for i, d in enumerate(docs)}),
+            as_retriever=lambda **_kwargs: RunnableLambda(lambda _q: docs),
+        )
+        with patch("app.services.chat_service.get_settings") as mock_get_settings:
+            mock_settings = MagicMock()
+            mock_settings.mmr_k = 5
+            mock_settings.mmr_fetch_k = 20
+            mock_settings.mmr_lambda_mult = 0.5
+            mock_settings.hybrid_k = 2
+            mock_settings.hybrid_bm25_k = 4
+            mock_settings.hybrid_rrf_k = 60
+            mock_get_settings.return_value = mock_settings
+
+            from app.services.chat_service import ChatService
+
+            service = ChatService(vector_store=vs, chat_model=MagicMock())
+            results = service.retrieve("Documento")
+
+        assert len(results) == 2

@@ -1,6 +1,6 @@
-langchain
+langchain>=0.3.26,<1.0.0
 langchain-core
-langchain-community
+langchain-community>=0.3.27,<1.0.0
 
 langchain-ollama
 langchain-groq
@@ -8,6 +8,8 @@ langchain-huggingface
 langchain-google-genai
 
 faiss-cpu
+rank-bm25
+nltk
 
 fastapi
 uvicorn

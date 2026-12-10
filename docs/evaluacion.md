@@ -4,7 +4,7 @@ Evaluación offline y reproducible de la calidad del chatbot: accuracy contra un
 
 ## 1. Alcance
 
-- 30 casos dorados: 25 respondibles y 5 fuera de alcance.
+- 15 casos dorados (v4.0): 12 respondibles (cubriendo 9/9 fuentes activas con preguntas multi-hecho) y 3 fuera de alcance adversariales.
 - Pipeline real de recuperación y generación sobre el índice FAISS existente.
 - Juez de otro proveedor, temperatura 0, rúbrica cerrada y salida estructurada.
 - Reporte por caso y métricas agregadas con numerador y denominador.
@@ -30,7 +30,7 @@ La configuración local de `.env` y las corridas de evaluación usan:
 
 El default original del código para Groq (`qwen/qwen3-32b`) devolvió 404 en la cuenta usada. El default `gemini-2.5-flash-lite` tiene un límite gratuito de 20 requests por día por modelo, insuficiente para 30 casos. Los modelos efectivos son los que registra cada reporte en `run.generator` y `run.judge`.
 
-El juez en `evals/judge.py` configura `max_retries=0` en los clientes LangChain (`ChatGoogleGenerativeAI` y `ChatGroq`) para evitar reintentos anidados y aplica un retry/backoff explícito de hasta **3 intentos totales** (1 inicial + 2 reintentos) con espera exponencial `1s` / `2s` más jitter y respeto del encabezado `Retry-After` ante errores transitorios (`429`, `5xx`, `TimeoutError`, `ValidationError` o salida `None`). Si agota los intentos o recibe un error no reintentable, registra el fallo en `judge_error` sin silenciarlo.
+El generador en `evals/runner.py` aplica además un retry/backoff de hasta **3 intentos** ante errores transitorios del proveedor (`429` TPM, `5xx` o timeout), respetando `Retry-After` y mensajes `"Please try again in Xms/Xs"`.
 
 ## 3. Uso
 
@@ -71,7 +71,7 @@ El generador y el juez deben usar proveedores distintos. El runner aborta si son
 
 ## 4. Conjunto dorado
 
-Archivo: `evals/golden_set.json`, versión `3.0`, congelado el `2026-12-08`.
+Archivo: `evals/golden_set.json`, versión `4.0`, congelado el `2026-12-10`.
 
 Esquema:
 
@@ -96,7 +96,7 @@ Esquema:
 
 Reglas:
 
-- 30 casos, 25 respondibles y 5 fuera de alcance; IDs y preguntas únicos.
+- 15 casos, 12 respondibles (cubriendo 9/9 fuentes activas) y 3 fuera de alcance adversariales; IDs y preguntas únicos.
 - Cada caso respondible tiene al menos una fuente esperada.
 - Cada caso fuera de alcance tiene `expected_sources: []` y una negativa de referencia.
 - `page` es la página del visor PDF, 1-based. No es el número impreso del catálogo. En Markdown es `null`.
@@ -111,13 +111,13 @@ El validador Pydantic rechaza cantidades incorrectas, IDs duplicados, preguntas 
 
 | Métrica | Numerador | Denominador | Regla |
 |---|---|---:|---|
-| Retrieval hit rate | casos respondibles con fuente/página esperada entre los documentos recuperados | 25 | no usa juez |
-| Exact retrieval pass rate | casos respondibles cuyo `context` truncado contiene todos los grupos de evidencia requeridos (`evals/exact_retrieval_criteria.json`) | 25 | determinista, no usa juez |
-| Evidence recall | promedio de proporción de grupos de evidencia satisfechos por caso sobre `context` truncado | 25 | determinista, no usa juez |
-| Accuracy | veredictos `correct` | 25 | `partial` se reporta aparte y no suma |
-| Groundedness | veredictos `supported` | 25 | `partial` se reporta aparte |
-| Hallucination rate | veredictos `unsupported` | 25 | `partial` no cuenta como hallucination |
-| Abstention accuracy | negativa correcta fuera de alcance (`abstained` y `accuracy=correct`) | 5 | solo se reporta; no bloquea la entrega |
+| Retrieval hit rate | casos respondibles con fuente/página esperada entre los documentos recuperados | 12 | no usa juez |
+| Exact retrieval pass rate | casos respondibles cuyo `context` truncado contiene todos los grupos de evidencia requeridos (`evals/exact_retrieval_criteria.json`) | 12 | determinista, no usa juez |
+| Evidence recall | promedio de proporción de grupos de evidencia satisfechos por caso sobre `context` truncado | 12 | determinista, no usa juez |
+| Accuracy | veredictos `correct` (exige todos los hechos pedidos y atribución externa) | 12 | `partial` se reporta aparte y no suma |
+| Groundedness | veredictos `supported` | 12 | `partial` se reporta aparte |
+| Hallucination rate | veredictos `unsupported` | 12 | `partial` no cuenta como hallucination |
+| Abstention accuracy | negativa correcta fuera de alcance (`abstained` y `accuracy=correct`) | 3 | umbral estricto `3/3` |
 
 Reglas de errores:
 
@@ -169,7 +169,7 @@ El corpus v3 elimina `manual-de-marca.md`, retira la Lista de Precios de `catalo
 - `evals/baselines/2026-12-07.json` (histórico pre-remediación): `retrieval_hit_rate 25/25 (100%)`, `exact_retrieval_pass_rate 11/25 (44%)`, `accuracy 14/25 (56%)`, `groundedness 23/25 (92%)`, `hallucination_rate 1/25 (4%)`, `abstention_accuracy 3/5 (60%)`, `answerable_abstentions 6`, `judge_errors 1` (`CAT-03`), árbol sucio (`3873d52`). *Nota de corrección histórica:* el único caso `unsupported` de `2026-12-07.json` fue **`CAT-04`**, no `OOS-04` (en ese reporte `OOS-04` quedó como `not_applicable` en groundedness).
 - `evals/baselines/2026-12-02.json` (histórico inicial).
 
-Umbrales de referencia: retrieval ≥80%, exact retrieval ≥80%, accuracy ≥80%, groundedness ≥85%, hallucination ≤10%, abstention ≥4/5.
+Umbrales de referencia (v4.0): retrieval ≥ 11/12 (91.7%), exact retrieval ≥ 10/12 (83.3%), accuracy ≥ 10/12 (83.3%), groundedness ≥ 11/12 (91.7%), hallucination ≤ 1/12 (8.3%), abstention = 3/3 (100%).
 
 ## 8. Calibración pendiente
 

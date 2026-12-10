@@ -16,9 +16,9 @@ Category = Literal[
     "fuera_de_alcance",
 ]
 
-GOLDEN_SET_SIZE = 30
-ANSWERABLE_SIZE = 25
-OUT_OF_SCOPE_SIZE = 5
+GOLDEN_SET_SIZE = 15
+ANSWERABLE_SIZE = 12
+OUT_OF_SCOPE_SIZE = 3
 
 
 class ExpectedSource(BaseModel):

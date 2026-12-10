@@ -61,14 +61,14 @@ def test_evaluate_exact_retrieval_falla_si_solo_esta_la_entidad_o_se_trunca():
     assert truncated.evidence_recall == 0.5
 
 
-def test_exact_retrieval_criteria_cubre_exactamente_los_25_casos_respondibles():
+def test_exact_retrieval_criteria_cubre_exactamente_los_12_casos_respondibles():
     golden_path = Path(__file__).resolve().parents[2] / "evals" / "golden_set.json"
     golden = load_golden_set(golden_path)
     golden_sha = hashlib.sha256(golden_path.read_bytes()).hexdigest()
     criteria = load_exact_retrieval_criteria()
 
     validate_criteria_against_golden_set(criteria, golden, golden_sha)
-    assert len(criteria.cases) == 25
+    assert len(criteria.cases) == 12
 
 
 def test_exact_retrieval_criteria_locales_coinciden_con_corpus_real():

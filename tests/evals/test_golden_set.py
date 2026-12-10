@@ -5,12 +5,12 @@ from evals.metrics import normalize_source
 from evals.models import load_golden_set
 
 
-def test_golden_set_tiene_30_casos_y_distribucion_correcta():
+def test_golden_set_tiene_15_casos_y_distribucion_correcta():
     golden = load_golden_set()
 
-    assert len(golden.cases) == 30
-    assert sum(case.answerable for case in golden.cases) == 25
-    assert sum(not case.answerable for case in golden.cases) == 5
+    assert len(golden.cases) == 15
+    assert sum(case.answerable for case in golden.cases) == 12
+    assert sum(not case.answerable for case in golden.cases) == 3
 
 
 def test_golden_set_ids_y_preguntas_unicas():
@@ -52,6 +52,14 @@ def test_fuentes_esperadas_existen():
                 assert source in urls, f"{case.id}: {expected.source}"
             else:
                 assert (corpus / source).exists(), f"{case.id}: {expected.source}"
+
+    expected_sources = {
+        normalize_source(expected.source)
+        for case in golden.cases
+        for expected in case.expected_sources
+    }
+    local_files = {p.name for p in corpus.iterdir() if p.is_file()}
+    assert expected_sources == local_files | urls
 
 
 def test_golden_set_cubre_temas_nuevos():

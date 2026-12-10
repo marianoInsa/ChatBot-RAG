@@ -13,9 +13,9 @@ from langchain_core.runnables import RunnableLambda
 from langserve import add_routes
 import uvicorn
 
-from app.chat_models.factory import get_auto_chat_models, get_chat_model
 from app.config.config import get_settings
 from app.embedding_models.factory import get_embeddings
+from app.llms.factory import get_auto_chat_models, get_chat_model
 from app.models.chat_models import (
     MAX_QUESTION_LENGTH,
     ChatHistoryMessage,
@@ -25,9 +25,9 @@ from app.models.chat_models import (
 )
 from app.services.chat_service import AllProvidersFailedError, ChatService, ChatTrace
 from app.services.data_service import DataIngestionService
-from app.services.hybrid_retriever import (
+from app.services.hybrid_search_service import (
     extract_documents_from_vector_store,
-    get_cached_bm25_index,
+    get_cached_bm25_retriever,
 )
 from app.services.rate_limiter import InMemoryRateLimiter
 
@@ -195,7 +195,7 @@ async def lifespan(app: FastAPI):
         vector_store = data_service.load_vector_store()
         docs = extract_documents_from_vector_store(vector_store)
         if docs:
-            get_cached_bm25_index(vector_store, docs)
+            get_cached_bm25_retriever(vector_store, docs, k=settings.hybrid_bm25_k)
 
         logger.info("Vector store cargado correctamente.")
     except Exception as e:
