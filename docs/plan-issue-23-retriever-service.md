@@ -64,8 +64,8 @@
 | :--- | :--- | :--- | :--- |
 | 0 | Crear rama `refactor/retriever-service` y commitear plan en `/docs` | Hecho | `0491b26` |
 | 1 | Crear `RetrieverService` — configuración, `from_settings()`, validación y propiedades read-only | Hecho | `81e4ae1` |
-| 2 | Implementar pipeline completo de retrieval en `RetrieverService` (preprocesamiento ES, caché BM25 thread-safe, MMR + RRF, fallback denso, `warmup()` y truncado `hybrid_k`) | Hecho | *(en curso)* |
-| 3 | Desacoplar `ChatService` mediante DI de `RetrieverService` manteniendo retrocompatibilidad | Pendiente | — |
+| 2 | Implementar pipeline completo de retrieval en `RetrieverService` (preprocesamiento ES, caché BM25 thread-safe, MMR + RRF, fallback denso, `warmup()` y truncado `hybrid_k`) | Hecho | `d1a9701` |
+| 3 | Desacoplar `ChatService` mediante DI de `RetrieverService` manteniendo retrocompatibilidad | Hecho | *(en curso)* |
 | 4 | Simplificar `lifespan` y reutilizar `RetrieverService` en `app/main.py`, eliminar `hybrid_search_service.py` y migrar tests | Pendiente | — |
 | 5 | Actualizar `README.md`, verificar paridad de retrieval, ejecutar compuertas finales, push y abrir PR | Pendiente | — |
 
@@ -105,17 +105,17 @@
 - [x] Actualizar plan y commitear (`feat(services): implement hybrid retrieval pipeline in RetrieverService`).
 
 ### Fase 3 — Desacoplar `ChatService` mediante DI de `RetrieverService`
-- [ ] **RED**: Actualizar/agregar tests en `tests/services/test_chat_service.py` para verificar:
+- [x] **RED**: Actualizar/agregar tests en `tests/services/test_chat_service.py` para verificar:
   - Inyección explícita de `retriever_service` en `ChatService(vector_store, chat_model, retriever_service=...)` delegando `retrieve(query)` sin construir otro retriever.
   - Retrocompatibilidad de `ChatService(vector_store, chat_model)` creando `RetrieverService.from_settings(vector_store, self.settings)` por defecto.
   - Eliminación de dependencias directas de retrieval en `ChatService` (delegación limpia manteniendo compatibilidad con mock vector stores y truncado `hybrid_k`).
   Verificar fallo esperado (`TypeError` / `AssertionError`).
-- [ ] **GREEN**: Refactorizar `app/services/chat_service.py` eliminando `_build_retriever()`, imports de `hybrid_search_service`, `EnsembleRetriever`, `BaseRetriever` y lecturas de settings `mmr_*`/`hybrid_*`.
-- [ ] **REFACTOR**: Limpiar imports y confirmar que `ChatService` solo gestiona historial, formato de contexto, prompts, atribución de fuentes y generación LLM.
-- [ ] **Verificar**:
+- [x] **GREEN**: Refactorizar `app/services/chat_service.py` eliminando `_build_retriever()`, imports de `hybrid_search_service`, `EnsembleRetriever`, `BaseRetriever` y lecturas de settings `mmr_*`/`hybrid_*`.
+- [x] **REFACTOR**: Limpiar imports y confirmar que `ChatService` solo gestiona historial, formato de contexto, prompts, atribución de fuentes y generación LLM.
+- [x] **Verificar**:
   - `.venv\Scripts\python.exe -m pytest tests/services/test_chat_service.py tests/services/test_retriever_service.py -v`
   - `.venv\Scripts\python.exe -m ruff check app evals tests streamlit_app.py`
-- [ ] Actualizar plan y commitear (`refactor(services): decouple ChatService from retrieval internals`).
+- [x] Actualizar plan y commitear (`refactor(services): decouple ChatService from retrieval internals`).
 
 ### Fase 4 — Simplificar `app/main.py`, Eliminar `hybrid_search_service.py` y Migrar Tests
 - [ ] **RED**: Actualizar/agregar tests en `tests/test_main.py` para verificar:
@@ -151,4 +151,5 @@
 
 - **Fase 0:** Rama `refactor/retriever-service` creada desde `main` y plan registrado en `docs/plan-issue-23-retriever-service.md` (`0491b26`).
 - **Fase 1:** `RetrieverService` creado en `app/services/retriever_service.py` (`81e4ae1`) con `from_settings()`, validación estricta y propiedades de solo lectura. RED verificado (`52 failed`, `ModuleNotFoundError`) → GREEN verificado (`pytest tests/services/test_retriever_service.py -v`: `52 passed`, `ruff check`: `All checks passed!`).
-- **Fase 2:** Pipeline completo de retrieval implementado en `RetrieverService` en dos incrementos TDD: 2A (preprocesamiento español, extracción docstore, fallback denso sin truncar: `4 failed` → `56 passed`) y 2B (caché BM25 thread-safe, fusión RRF `EnsembleRetriever`, truncado `hybrid_k` y `warmup()` idempotente/concurrente: `5 failed` → `61 passed`, `ruff check`: `All checks passed!`).
+- **Fase 2:** Pipeline completo de retrieval implementado en `RetrieverService` (`d1a9701`) en dos incrementos TDD: 2A (preprocesamiento español, extracción docstore, fallback denso sin truncar: `4 failed` → `56 passed`) y 2B (caché BM25 thread-safe, fusión RRF `EnsembleRetriever`, truncado `hybrid_k` y `warmup()` idempotente/concurrente: `5 failed` → `61 passed`, `ruff check`: `All checks passed!`).
+- **Fase 3:** `ChatService` desacoplado de la lógica de retrieval mediante inyección opcional de `RetrieverService` (con fallback a `RetrieverService.from_settings` por defecto). RED (`2 failed`: `TypeError`/`AttributeError`) → GREEN (`93 passed` en `test_chat_service.py` + `test_retriever_service.py`, `ruff check`: `All checks passed!`).
