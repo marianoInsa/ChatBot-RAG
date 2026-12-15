@@ -185,14 +185,16 @@ class TestApiContractRegression:
         assert response.json()["sources"] == []
 
     def test_chat_rechaza_proveedor_invalido_y_ollama_deshabilitado(self, integration_client):
+        from app.config.config import get_settings
+
         invalid = integration_client.post(
             "/api/chat",
             json={"question": "Hola", "model_provider": "desconocido", "api_key": ""},
         )
         assert invalid.status_code == 422
 
-        with patch("app.main.get_settings") as mock_get_settings:
-            mock_get_settings.return_value.enable_ollama = False
+        disabled_ollama = get_settings().model_copy(update={"enable_ollama": False})
+        with patch("app.main.get_settings", return_value=disabled_ollama):
             ollama = integration_client.post(
                 "/api/chat",
                 json={"question": "Hola", "model_provider": "ollama", "api_key": ""},
@@ -219,6 +221,35 @@ class TestApiContractRegression:
         assert output["response"] == "Respuesta LangServe."
         assert 1 <= len(output["sources"]) <= 5
 
+    @patch("app.main.get_chat_model")
+    def test_langserve_rag_invoke_rate_limit_retorna_429_con_retry_after(
+        self, mock_get_model, integration_client
+    ):
+        from app.config.config import get_settings
+        from app.main import rate_limit_service
+
+        rate_limit_service.reset()
+        mock_get_model.return_value = _fake_chat_model("Respuesta LangServe.")
+        limited_settings = get_settings().model_copy(update={"rate_limit_public_requests": 2})
+        headers = {"X-Forwarded-For": "198.51.100.42"}
+        payload = {
+            "input": {
+                "question": "¿Hacen envíos?",
+                "model_provider": "groq",
+                "api_key": "fake-key",
+            }
+        }
+
+        try:
+            with patch("app.main.get_settings", return_value=limited_settings):
+                assert integration_client.post("/rag/invoke", headers=headers, json=payload).status_code == 200
+                assert integration_client.post("/rag/invoke", headers=headers, json=payload).status_code == 200
+                blocked = integration_client.post("/rag/invoke", headers=headers, json=payload)
+                assert blocked.status_code == 429
+                assert int(blocked.headers["retry-after"]) >= 1
+        finally:
+            rate_limit_service.reset()
+
     def test_cors_permitido_y_bloqueado(self, integration_client):
         allowed = integration_client.options(
             "/api/chat",
@@ -241,9 +272,9 @@ class TestApiContractRegression:
     def test_chat_multiturno_seguimiento_recupera_contexto_real(
         self, integration_client
     ):
-        from app.main import rate_limiter
+        from app.main import rate_limit_service
 
-        rate_limiter.reset()
+        rate_limit_service.reset()
         captured_contexts: list[str] = []
 
         def fake_invoke(messages):
@@ -278,9 +309,9 @@ class TestApiContractRegression:
         self, integration_client, monkeypatch
     ):
         from app.config.config import get_settings
-        from app.main import rate_limiter
+        from app.main import rate_limit_service
 
-        rate_limiter.reset()
+        rate_limit_service.reset()
         monkeypatch.setenv("SERVICE_API_TOKEN", "integration-s2s-token")
         monkeypatch.setenv("GROQ_API_KEY", "fake-groq-key")
         monkeypatch.setenv("GOOGLE_API_KEY", "fake-google-key")

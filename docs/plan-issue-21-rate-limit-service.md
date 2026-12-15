@@ -53,8 +53,8 @@
 | :--- | :--- | :--- | :--- |
 | 0 | Crear rama `fix/rate-limit-service` y plan en `/docs` | Hecho | `6210c26` |
 | 1 | Validar configuración `rate_limit_*` al arranque (`ge=1`) | Hecho | `e9cdddd` |
-| 2 | Crear `app/services/rate_limit_service.py` (`InMemoryRateLimiter` + `RateLimitService`) | Hecho | *(en curso)* |
-| 3 | Simplificar `app/main.py`, proteger `/rag/*`, eliminar `rate_limiter.py` y migrar tests | Pendiente | — |
+| 2 | Crear `app/services/rate_limit_service.py` (`InMemoryRateLimiter` + `RateLimitService`) | Hecho | `92b40ad` |
+| 3 | Simplificar `app/main.py`, proteger `/rag/*`, eliminar `rate_limiter.py` y migrar tests | Hecho | *(en curso)* |
 | 4 | Fijar `apiMaxReplicas = 1` en infra y actualizar `README.md` | Pendiente | — |
 | 5 | Compuertas finales, auditoría OPSEC, actualizar evidencia y abrir PR | Pendiente | — |
 
@@ -82,13 +82,13 @@
 - [x] Actualizar plan y commitear (`feat(services): add framework-agnostic RateLimitService fixing shared-quota bug`).
 
 ### Fase 3 — Integración en `app/main.py`, Protección LangServe y Limpieza
-- [ ] **RED**: Tests HTTP en `tests/test_main.py` demostrando que cliente abusivo no agota cuota global para otro cliente y que `/rag/invoke` y `/rag/batch` aplican el límite público con `429` + `Retry-After`. Verificar fallo esperado.
-- [ ] **GREEN**:
+- [x] **RED**: Tests HTTP en `tests/test_main.py` demostrando que cliente abusivo no agota cuota global para otro cliente y que `/rag/invoke` y `/rag/batch` aplican el límite público con `429` + `Retry-After`. Verificar fallo esperado (`2 failed`: `429 != 200` y `200 != 429`).
+- [x] **GREEN**:
   - Refactorizar `app/main.py` usando `rate_limit_service`, un único bloque `429` + `Retry-After`, eliminando helpers defensivos, protegiendo `add_routes` con `dependencies=[Depends(_enforce_public_rate_limit)]` y agregando comentario de remoción futura.
   - Migrar `tests/test_main.py` y `tests/integration/test_rag_integration.py` (incluyendo test `429` en `/rag/invoke` y `Settings.model_copy` en test de Ollama).
   - Eliminar `app/services/rate_limiter.py` y `tests/services/test_rate_limiter.py`.
-- [ ] **Verificar**: `git grep -n "rate_limiter" app/ tests/` vacío, tests unitarios e integración y `ruff check`.
-- [ ] Actualizar plan y commitear (`fix(api): delegate rate limiting to RateLimitService and protect LangServe routes`).
+- [x] **Verificar**: `git grep -n "rate_limiter" app/` sin referencias, tests unitarios (`54 passed`), integración (`16 passed`) y `ruff check` (`All checks passed!`).
+- [x] Actualizar plan y commitear (`fix(api): delegate rate limiting to RateLimitService and protect LangServe routes`).
 
 ### Fase 4 — Infraestructura (Réplica Única) y `README.md`
 - [ ] Fijar `apiMaxReplicas = 1` en `infra/main.bicep` y `infra/deploy.ps1`.
@@ -108,4 +108,5 @@
 
 - **Fase 0:** Rama `fix/rate-limit-service` creada desde `main` y plan inicial registrado en `docs/plan-issue-21-rate-limit-service.md` (`6210c26`).
 - **Fase 1:** Validación `Field(default=..., ge=1)` agregada en `app/config/config.py` (`e9cdddd`) para `rate_limit_window_seconds`, `rate_limit_public_requests`, `rate_limit_service_requests`, `rate_limit_service_client_requests` y `rate_limit_max_clients`. RED verificado (`10 failed, 4 passed`: `DID NOT RAISE ValidationError`) → GREEN (`14 passed`, `ruff check`: `All checks passed!`).
-- **Fase 2:** `app/services/rate_limit_service.py` creado en dos incrementos TDD: 2A (`InMemoryRateLimiter` + comentarios `shortcut:` + eviction de expirados: `ModuleNotFoundError` → `6 passed`) y 2B (`RateLimitService` agnóstico de FastAPI con orden cliente→global, `rate_limit_enabled`, sanitización/truncado a 128 chars y `max_clients` fijo en construcción: `ImportError` → `12 passed`, `ruff check`: `All checks passed!`).
+- **Fase 2:** `app/services/rate_limit_service.py` creado (`92b40ad`) en dos incrementos TDD: 2A (`InMemoryRateLimiter` + comentarios `shortcut:` + eviction de expirados: `ModuleNotFoundError` → `6 passed`) y 2B (`RateLimitService` agnóstico de FastAPI con orden cliente→global, `rate_limit_enabled`, sanitización/truncado a 128 chars y `max_clients` fijo en construcción: `ImportError` → `12 passed`, `ruff check`: `All checks passed!`).
+- **Fase 3:** `app/main.py` refactorizado para delegar el control de tasa en `RateLimitService`, proteger `/rag/*` vía `dependencies=[Depends(_enforce_public_rate_limit)]` con comentario de remoción futura, y eliminar `app/services/rate_limiter.py` y `tests/services/test_rate_limiter.py`. RED verificado en `tests/test_main.py` (`2 failed`: `429 != 200` y `200 != 429`) → GREEN (`54 passed` en `test_main.py` + `test_rate_limit_service.py` + `test_config.py`, `16 passed` en `tests/integration/test_rag_integration.py`, `ruff check`: `All checks passed!`, cero referencias residuales en `app/`).
