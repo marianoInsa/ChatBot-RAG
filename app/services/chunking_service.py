@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import logging
 import math
+import re
 from typing import Any, List, Sequence
+import unicodedata
 
 from langchain_core.documents import Document
 from langchain_text_splitters import (
@@ -10,6 +13,24 @@ from langchain_text_splitters import (
 )
 
 from app.config.config import get_settings
+
+logger = logging.getLogger(__name__)
+_WORD_RE = re.compile(r"[a-z0-9@#%$.,_-]+")
+
+
+def _normalize_for_dedup(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text.lower())
+    plain = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return re.sub(r"\s+", " ", plain).strip()
+
+
+def _dedup_tokens(normalized_text: str) -> frozenset[str]:
+    tokens: set[str] = set()
+    for raw in _WORD_RE.findall(normalized_text):
+        cleaned = raw.strip(".,_-:")
+        if len(cleaned) >= 2 or cleaned.isdigit():
+            tokens.add(cleaned)
+    return frozenset(tokens)
 
 
 def _is_int(value: Any) -> bool:
@@ -199,6 +220,77 @@ class ChunkingService:
 
         return chunks
 
+    def deduplicate_chunks(
+        self,
+        chunks: Sequence[Document],
+        *,
+        similarity_threshold: float | None = None,
+    ) -> List[Document]:
+        """Elimina chunks duplicados o solapados conservando >=1 chunk por fuente no vacía."""
+        threshold = (
+            self._dedup_similarity_threshold
+            if similarity_threshold is None
+            else _validate_threshold(similarity_threshold)
+        )
+        if not chunks:
+            return []
+
+        candidates: list[tuple[int, Document, str, str]] = []
+        source_counts: dict[str, int] = {}
+        for orig_idx, doc in enumerate(chunks):
+            norm = _normalize_for_dedup(doc.page_content or "")
+            if not norm:
+                continue
+            src = str(doc.metadata.get("source") or "unknown")
+            source_counts[src] = source_counts.get(src, 0) + 1
+            candidates.append((orig_idx, doc, src, norm))
+
+        if not candidates:
+            return []
+
+        candidates.sort(key=lambda item: len(item[1].page_content), reverse=True)
+
+        kept_indices: set[int] = set()
+        kept_records: list[tuple[str, frozenset[str]]] = []
+        exact_seen: set[str] = set()
+
+        for orig_idx, _doc, src, norm in candidates:
+            is_exact_dup = norm in exact_seen
+            is_dup = is_exact_dup
+            tokens: frozenset[str] = frozenset()
+
+            if not is_exact_dup:
+                tokens = _dedup_tokens(norm)
+                if tokens:
+                    for kept_norm, kept_tokens in kept_records:
+                        intersection = len(tokens & kept_tokens)
+                        if not intersection:
+                            continue
+                        union = len(tokens | kept_tokens)
+                        jaccard = intersection / union
+                        containment = intersection / min(len(tokens), len(kept_tokens))
+                        if jaccard >= threshold or (
+                            containment >= 0.92 and len(norm) <= len(kept_norm)
+                        ):
+                            is_dup = True
+                            break
+
+            if is_dup and source_counts.get(src, 0) > 1:
+                source_counts[src] -= 1
+                continue
+
+            kept_indices.add(orig_idx)
+            if not is_exact_dup:
+                exact_seen.add(norm)
+                if tokens:
+                    kept_records.append((norm, tokens))
+
+        deduped = [chunks[idx] for idx in range(len(chunks)) if idx in kept_indices]
+        removed = len(chunks) - len(deduped)
+        if removed:
+            logger.info("Deduplicación de chunks: eliminados %d de %d.", removed, len(chunks))
+        return deduped
+
     def chunk_documents(self, documents: Sequence[Document]) -> List[Document]:
         """Divide documentos preservando estructura de secciones/tablas en Markdown."""
         chunks: List[Document] = []
@@ -214,5 +306,5 @@ class ChunkingService:
                     if (chunk.page_content or "").strip():
                         chunks.append(chunk)
 
-        return chunks
+        return self.deduplicate_chunks(chunks)
 
