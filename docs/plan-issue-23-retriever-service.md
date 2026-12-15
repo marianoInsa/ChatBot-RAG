@@ -63,8 +63,8 @@
 | Fase | Descripción | Estado | Commit |
 | :--- | :--- | :--- | :--- |
 | 0 | Crear rama `refactor/retriever-service` y commitear plan en `/docs` | Hecho | `0491b26` |
-| 1 | Crear `RetrieverService` — configuración, `from_settings()`, validación y propiedades read-only | Hecho | *(en curso)* |
-| 2 | Implementar pipeline completo de retrieval en `RetrieverService` (preprocesamiento ES, caché BM25 thread-safe, MMR + RRF, fallback denso, `warmup()` y truncado `hybrid_k`) | Pendiente | — |
+| 1 | Crear `RetrieverService` — configuración, `from_settings()`, validación y propiedades read-only | Hecho | `81e4ae1` |
+| 2 | Implementar pipeline completo de retrieval en `RetrieverService` (preprocesamiento ES, caché BM25 thread-safe, MMR + RRF, fallback denso, `warmup()` y truncado `hybrid_k`) | Hecho | *(en curso)* |
 | 3 | Desacoplar `ChatService` mediante DI de `RetrieverService` manteniendo retrocompatibilidad | Pendiente | — |
 | 4 | Simplificar `lifespan` y reutilizar `RetrieverService` en `app/main.py`, eliminar `hybrid_search_service.py` y migrar tests | Pendiente | — |
 | 5 | Actualizar `README.md`, verificar paridad de retrieval, ejecutar compuertas finales, push y abrir PR | Pendiente | — |
@@ -88,7 +88,7 @@
 - [x] Actualizar plan y commitear (`feat(services): add RetrieverService config validation and properties`).
 
 ### Fase 2 — Pipeline Completo de Retrieval en `RetrieverService`
-- [ ] **RED**: Agregar tests en `tests/services/test_retriever_service.py` cubriendo:
+- [x] **RED**: Agregar tests en `tests/services/test_retriever_service.py` cubriendo:
   - Preprocesamiento español (`preprocess_es`: stopwords + Snowball stemming).
   - Extracción de `Document` del docstore de FAISS e ignorar mocks.
   - Caché thread-safe de `BM25Retriever` por instancia de `vector_store`, `doc_count` y `bm25_k` (usando spy `wraps=` para validar hit/miss real).
@@ -97,12 +97,12 @@
   - Truncado exacto a `hybrid_k` únicamente cuando el retrieval híbrido está activo (`is_hybrid is True`).
   - `warmup()` idempotente y lazy init protegido con lock en `retrieve(query)`.
   Verificar fallo esperado (`AttributeError`).
-- [ ] **GREEN**: Implementar el pipeline completo en `app/services/retriever_service.py`.
-- [ ] **REFACTOR**: Verificar encapsulación, docstrings concisos y limpieza sin duplicación.
-- [ ] **Verificar**:
+- [x] **GREEN**: Implementar el pipeline completo en `app/services/retriever_service.py`.
+- [x] **REFACTOR**: Verificar encapsulación, docstrings concisos y limpieza sin duplicación.
+- [x] **Verificar**:
   - `.venv\Scripts\python.exe -m pytest tests/services/test_retriever_service.py -v`
   - `.venv\Scripts\python.exe -m ruff check app evals tests streamlit_app.py`
-- [ ] Actualizar plan y commitear (`feat(services): implement hybrid retrieval pipeline in RetrieverService`).
+- [x] Actualizar plan y commitear (`feat(services): implement hybrid retrieval pipeline in RetrieverService`).
 
 ### Fase 3 — Desacoplar `ChatService` mediante DI de `RetrieverService`
 - [ ] **RED**: Actualizar/agregar tests en `tests/services/test_chat_service.py` para verificar:
@@ -150,4 +150,5 @@
 ## Registro de Progreso y Evidencia
 
 - **Fase 0:** Rama `refactor/retriever-service` creada desde `main` y plan registrado en `docs/plan-issue-23-retriever-service.md` (`0491b26`).
-- **Fase 1:** `RetrieverService` creado en `app/services/retriever_service.py` con `from_settings()`, validación estricta y propiedades de solo lectura. RED verificado (`52 failed`, `ModuleNotFoundError`) → GREEN verificado (`pytest tests/services/test_retriever_service.py -v`: `52 passed`, `ruff check`: `All checks passed!`).
+- **Fase 1:** `RetrieverService` creado en `app/services/retriever_service.py` (`81e4ae1`) con `from_settings()`, validación estricta y propiedades de solo lectura. RED verificado (`52 failed`, `ModuleNotFoundError`) → GREEN verificado (`pytest tests/services/test_retriever_service.py -v`: `52 passed`, `ruff check`: `All checks passed!`).
+- **Fase 2:** Pipeline completo de retrieval implementado en `RetrieverService` en dos incrementos TDD: 2A (preprocesamiento español, extracción docstore, fallback denso sin truncar: `4 failed` → `56 passed`) y 2B (caché BM25 thread-safe, fusión RRF `EnsembleRetriever`, truncado `hybrid_k` y `warmup()` idempotente/concurrente: `5 failed` → `61 passed`, `ruff check`: `All checks passed!`).

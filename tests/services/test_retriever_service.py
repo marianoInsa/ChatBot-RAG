@@ -1,6 +1,11 @@
 """Tests unitarios para app/services/retriever_service.py."""
+from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+from langchain_community.retrievers import BM25Retriever
+from langchain_core.documents import Document
+from langchain_core.runnables import RunnableLambda
 import pytest
 
 from app.config.config import Settings
@@ -184,3 +189,252 @@ class TestRetrieverServiceConfig:
         vs = None if use_none_vs else MagicMock()
         with pytest.raises(ValueError):
             RetrieverService(vs, **kwargs)
+
+
+class TestRetrieverServicePreprocessingAndFallback:
+    """Tests para preprocesamiento español, docstore y fallback denso."""
+
+    def test_preprocess_es_elimina_stopwords_y_aplica_stemming(self):
+        from app.services.retriever_service import preprocess_es
+
+        assert preprocess_es("") == []
+        tokens = preprocess_es("Los perros corren rápido por el parque y la plaza")
+        assert "los" not in tokens
+        assert "el" not in tokens
+        assert "por" not in tokens
+        assert "y" not in tokens
+        assert "perr" in tokens
+        assert "corr" in tokens
+        assert "parqu" in tokens
+
+    def test_preprocess_es_descarga_stopwords_si_falta_recurso_nltk(self):
+        from app.services.retriever_service import _get_spanish_stopwords, preprocess_es
+
+        _get_spanish_stopwords.cache_clear()
+        try:
+            with patch("app.services.retriever_service.stopwords.words") as mock_words, \
+                 patch("app.services.retriever_service.nltk.download") as mock_download:
+                mock_words.side_effect = [LookupError("missing"), ["los", "de"]]
+                tokens = preprocess_es("Los muebles de roble")
+
+            mock_download.assert_called_once_with("stopwords", quiet=True)
+            assert "los" not in tokens
+            assert "de" not in tokens
+            assert "muebl" in tokens
+        finally:
+            _get_spanish_stopwords.cache_clear()
+
+    def test_extract_documents_ignora_mocks_y_entradas_no_document(self):
+        from app.services.retriever_service import _extract_documents_from_vector_store
+
+        assert _extract_documents_from_vector_store(MagicMock()) == []
+        empty_vs = SimpleNamespace(docstore=SimpleNamespace(_dict={}))
+        assert _extract_documents_from_vector_store(empty_vs) == []
+
+        doc = Document(page_content="Texto", metadata={"source": "a.md"})
+        mixed_vs = SimpleNamespace(
+            docstore=SimpleNamespace(_dict={"1": doc, "2": "no-doc", "3": 123})
+        )
+        assert _extract_documents_from_vector_store(mixed_vs) == [doc]
+
+    def test_retrieve_fallback_denso_en_mock_o_docstore_vacio_sin_truncar_a_hybrid_k(self):
+        from app.services.retriever_service import RetrieverService
+
+        dense_docs = [
+            Document(page_content=f"Doc {i}", metadata={"source": f"{i}.md"})
+            for i in range(4)
+        ]
+        mock_vs = MagicMock()
+        mock_vs.as_retriever.return_value = RunnableLambda(lambda _q: dense_docs)
+
+        service = RetrieverService(
+            mock_vs,
+            mmr_k=4,
+            mmr_fetch_k=12,
+            mmr_lambda_mult=0.4,
+            hybrid_k=2,
+        )
+        with patch("app.services.retriever_service.BM25Retriever.from_documents") as mock_bm25:
+            results = service.retrieve("consulta")
+
+        mock_vs.as_retriever.assert_called_once_with(
+            search_type="mmr",
+            search_kwargs={"k": 4, "fetch_k": 12, "lambda_mult": 0.4},
+        )
+        mock_bm25.assert_not_called()
+        assert service.is_hybrid is False
+        assert results == dense_docs
+
+
+class _FakeVectorStore:
+    def __init__(self, docs: list[Document], dense_fn=None):
+        self.docstore = SimpleNamespace(_dict={str(i): d for i, d in enumerate(docs)})
+        self._dense_fn = dense_fn or (lambda _q: docs)
+        self.as_retriever_calls = 0
+
+    def as_retriever(self, **_kwargs):
+        self.as_retriever_calls += 1
+        return RunnableLambda(self._dense_fn)
+
+
+class _UnhashableFakeVectorStore(_FakeVectorStore):
+    __hash__ = None  # type: ignore[assignment]
+
+
+class TestRetrieverServiceHybridAndWarmup:
+    """Tests para fusión híbrida RRF, caché BM25, truncado hybrid_k y warmup()."""
+
+    def test_retrieve_hibrido_fusiona_con_rrf_deduplica_y_trunca_a_hybrid_k(self):
+        from app.services.retriever_service import RetrieverService
+
+        doc_a = Document(page_content="Sofa Patagonia", metadata={"source": "a.md"})
+        doc_b = Document(page_content="Butaca Mendoza", metadata={"source": "b.md"})
+        doc_c = Document(page_content="Silla Belgrano", metadata={"source": "c.md"})
+        doc_d = Document(page_content="Mesa Aconcagua", metadata={"source": "d.md"})
+        doc_e = Document(page_content="Aparador Uspallata", metadata={"source": "e.md"})
+        docs = [doc_c, doc_b, doc_a, doc_d, doc_e]
+
+        vs_full = _FakeVectorStore(docs[:3], dense_fn=lambda _q: [doc_c, doc_b])
+        svc_full = RetrieverService(
+            vs_full,
+            mmr_k=3,
+            mmr_fetch_k=10,
+            hybrid_k=10,
+            hybrid_bm25_k=3,
+            hybrid_rrf_k=60,
+            weights=(0.6, 0.4),
+        )
+        results_full = svc_full.retrieve("Butaca Mendoza")
+
+        assert svc_full.is_hybrid is True
+        assert results_full[0] == doc_b
+        assert len({d.page_content for d in results_full}) == len(results_full)
+        assert svc_full._retriever.weights == [0.6, 0.4]
+        assert svc_full._retriever.c == 60
+
+        vs_trunc = _FakeVectorStore(docs, dense_fn=lambda _q: docs)
+        svc_trunc = RetrieverService(
+            vs_trunc,
+            mmr_k=5,
+            mmr_fetch_k=10,
+            hybrid_k=2,
+            hybrid_bm25_k=4,
+            hybrid_rrf_k=60,
+        )
+        results_trunc = svc_trunc.retrieve("Butaca Mendoza")
+        assert svc_trunc.is_hybrid is True
+        assert len(results_trunc) == 2
+
+    def test_retrieve_hibrido_aplica_stemming_espanol_en_bm25(self):
+        from app.services.retriever_service import RetrieverService
+
+        doc_silla = Document(
+            page_content="Silla de Trabajo Belgrano con certificación EN 1335.",
+            metadata={"source": "b.md"},
+        )
+        doc_sofa = Document(
+            page_content="Sofá Patagonia tapizado en lino.",
+            metadata={"source": "a.md"},
+        )
+        vs = _FakeVectorStore([doc_sofa, doc_silla], dense_fn=lambda _q: [doc_sofa])
+        service = RetrieverService(vs, mmr_k=2, mmr_fetch_k=5, hybrid_k=2, hybrid_bm25_k=2)
+
+        results = service.retrieve("¿Qué certificaciones tiene la Silla Belgrano?")
+
+        assert any("EN 1335" in d.page_content for d in results)
+
+    def test_cache_bm25_reutiliza_por_vector_store_doc_count_y_k(self):
+        from app.services.retriever_service import RetrieverService
+
+        docs = [
+            Document(page_content="Sofá Patagonia tapizado en lino.", metadata={"source": "a.md"}),
+            Document(page_content="Silla Belgrano certificada.", metadata={"source": "b.md"}),
+            Document(page_content="Mesa Aconcagua de roble.", metadata={"source": "c.md"}),
+        ]
+        vs = _FakeVectorStore(docs)
+
+        with patch(
+            "app.services.retriever_service.BM25Retriever.from_documents",
+            wraps=BM25Retriever.from_documents,
+        ) as spy_bm25:
+            s1 = RetrieverService(vs, mmr_k=2, mmr_fetch_k=5, hybrid_bm25_k=2)
+            s2 = RetrieverService(vs, mmr_k=2, mmr_fetch_k=5, hybrid_bm25_k=2)
+            s3 = RetrieverService(vs, mmr_k=2, mmr_fetch_k=5, hybrid_bm25_k=3)
+
+            s1.warmup()
+            s2.warmup()
+            assert spy_bm25.call_count == 1
+
+            s3.warmup()
+            assert spy_bm25.call_count == 2
+
+            vs.docstore._dict["3"] = Document(
+                page_content="Escritorio Costa.",
+                metadata={"source": "d.md"},
+            )
+            s4 = RetrieverService(vs, mmr_k=2, mmr_fetch_k=5, hybrid_bm25_k=2)
+            s4.warmup()
+            assert spy_bm25.call_count == 3
+
+    def test_cache_bm25_soporta_vector_store_no_hasheable(self):
+        from app.services.retriever_service import RetrieverService
+
+        docs = [
+            Document(page_content="Sofá Patagonia.", metadata={"source": "a.md"}),
+            Document(page_content="Butaca Mendoza.", metadata={"source": "b.md"}),
+        ]
+        vs = _UnhashableFakeVectorStore(docs, dense_fn=lambda _q: [docs[1], docs[0]])
+        service = RetrieverService(vs, mmr_k=2, mmr_fetch_k=4, hybrid_k=2, hybrid_bm25_k=2)
+
+        results = service.retrieve("Butaca Mendoza")
+
+        assert service.is_hybrid is True
+        assert results[0].page_content == "Butaca Mendoza."
+
+    def test_warmup_preconstruye_retriever_de_forma_idempotente_y_thread_safe(self):
+        from app.services.retriever_service import RetrieverService
+
+        docs = [
+            Document(page_content="Sofá Patagonia.", metadata={"source": "a.md"}),
+            Document(page_content="Butaca Mendoza.", metadata={"source": "b.md"}),
+        ]
+        vs = _FakeVectorStore(docs)
+
+        with patch(
+            "app.services.retriever_service.BM25Retriever.from_documents",
+            wraps=BM25Retriever.from_documents,
+        ) as spy_bm25:
+            service = RetrieverService(vs, mmr_k=2, mmr_fetch_k=4, hybrid_k=2, hybrid_bm25_k=2)
+            assert vs.as_retriever_calls == 0
+            assert spy_bm25.call_count == 0
+
+            service.warmup()
+            service.warmup()
+            r1 = service.retrieve("Butaca Mendoza")
+            r2 = service.retrieve("Butaca Mendoza")
+
+            assert service.is_hybrid is True
+            assert vs.as_retriever_calls == 1
+            assert spy_bm25.call_count == 1
+            assert r1 == r2
+
+        vs_concurrent = _FakeVectorStore(docs)
+        with patch(
+            "app.services.retriever_service.BM25Retriever.from_documents",
+            wraps=BM25Retriever.from_documents,
+        ) as spy_concurrent:
+            concurrent_service = RetrieverService(
+                vs_concurrent, mmr_k=2, mmr_fetch_k=4, hybrid_k=2, hybrid_bm25_k=2
+            )
+
+            def worker(idx: int):
+                if idx % 2 == 0:
+                    concurrent_service.warmup()
+                return concurrent_service.retrieve("Butaca Mendoza")
+
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                outcomes = list(pool.map(worker, range(6)))
+
+            assert vs_concurrent.as_retriever_calls == 1
+            assert spy_concurrent.call_count == 1
+            assert all(item == outcomes[0] for item in outcomes)

@@ -1,13 +1,89 @@
 from __future__ import annotations
 
+from functools import lru_cache
+import logging
 import math
+import re
 import threading
 from typing import Any
+import weakref
 
 from langchain.retrievers import EnsembleRetriever
+from langchain_community.retrievers import BM25Retriever
+from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
+import nltk
+from nltk.corpus import stopwords
+from nltk.stem import SnowballStemmer
 
 from app.config.config import get_settings
+
+logger = logging.getLogger(__name__)
+_STEMMER = SnowballStemmer("spanish")
+_TOKEN_RE = re.compile(r"\b\w+\b")
+
+
+@lru_cache(maxsize=1)
+def _get_spanish_stopwords() -> frozenset[str]:
+    try:
+        return frozenset(stopwords.words("spanish"))
+    except LookupError:
+        nltk.download("stopwords", quiet=True)
+        return frozenset(stopwords.words("spanish"))
+
+
+def preprocess_es(text: str) -> list[str]:
+    """Tokeniza en español, elimina stopwords y aplica Snowball stemming."""
+    if not text:
+        return []
+    stop_words = _get_spanish_stopwords()
+    tokens = _TOKEN_RE.findall(text.lower())
+    return [_STEMMER.stem(token) for token in tokens if token not in stop_words]
+
+
+def _extract_documents_from_vector_store(vector_store: Any) -> list[Document]:
+    """Extrae Documents reales del docstore de FAISS; retorna [] en mocks."""
+    docstore = getattr(vector_store, "docstore", None)
+    raw_dict = getattr(docstore, "_dict", None)
+    if not isinstance(raw_dict, dict) or not raw_dict:
+        return []
+    return [doc for doc in raw_dict.values() if isinstance(doc, Document)]
+
+
+_BM25_CACHE: weakref.WeakKeyDictionary[Any, tuple[int, int, BM25Retriever]] = (
+    weakref.WeakKeyDictionary()
+)
+_BM25_CACHE_LOCK = threading.Lock()
+
+
+def _get_cached_bm25_retriever(
+    vector_store: Any,
+    documents: list[Document],
+    *,
+    k: int,
+) -> BM25Retriever | None:
+    """Reutiliza BM25Retriever por instancia de vector_store cuando no cambió."""
+    if not documents or k <= 0:
+        return None
+    doc_count = len(documents)
+    with _BM25_CACHE_LOCK:
+        try:
+            cached = _BM25_CACHE.get(vector_store)
+            if cached is not None and cached[0] == doc_count and cached[1] == k:
+                return cached[2]
+        except TypeError:
+            pass
+
+        retriever = BM25Retriever.from_documents(
+            documents,
+            k=k,
+            preprocess_func=preprocess_es,
+        )
+        try:
+            _BM25_CACHE[vector_store] = (doc_count, k, retriever)
+        except TypeError:
+            pass
+        return retriever
 
 
 def _is_int(value: Any) -> bool:
@@ -161,3 +237,53 @@ class RetrieverService:
     @property
     def is_hybrid(self) -> bool:
         return isinstance(self._retriever, EnsembleRetriever)
+
+    def _build_dense_retriever(self) -> BaseRetriever:
+        return self._vector_store.as_retriever(
+            search_type="mmr",
+            search_kwargs={
+                "k": self._mmr_k,
+                "fetch_k": self._mmr_fetch_k,
+                "lambda_mult": self._mmr_lambda_mult,
+            },
+        )
+
+    def _build_retriever(self) -> BaseRetriever:
+        dense_retriever = self._build_dense_retriever()
+        docs = _extract_documents_from_vector_store(self._vector_store)
+        if not docs:
+            return dense_retriever
+
+        bm25_retriever = _get_cached_bm25_retriever(
+            self._vector_store,
+            docs,
+            k=self._hybrid_bm25_k,
+        )
+        if bm25_retriever is None:
+            return dense_retriever
+        return EnsembleRetriever(
+            retrievers=[dense_retriever, bm25_retriever],
+            weights=list(self._weights),
+            c=self._hybrid_rrf_k,
+        )
+
+    def _get_or_build_retriever(self) -> BaseRetriever:
+        if self._retriever is not None:
+            return self._retriever
+        with self._retriever_lock:
+            if self._retriever is None:
+                self._retriever = self._build_retriever()
+            return self._retriever
+
+    def warmup(self) -> None:
+        """Preconstruye el retriever y calienta la caché BM25 de forma idempotente."""
+        self._get_or_build_retriever()
+
+    def retrieve(self, query: str) -> list[Document]:
+        """Recupera documentos relevantes para la consulta."""
+        logger.info("Recuperando documentos...")
+        retriever = self._get_or_build_retriever()
+        relevant_docs = retriever.invoke(query)
+        if isinstance(retriever, EnsembleRetriever):
+            return relevant_docs[: self._hybrid_k]
+        return relevant_docs
