@@ -10,12 +10,16 @@ from app.loaders.normalizer import normalize_documents
 from app.config.config import get_settings
 
 logger = logging.getLogger(__name__)
+SUPPORTED_LOCAL_EXTENSIONS: frozenset[str] = frozenset({".pdf", ".md"})
 
 
 def _load_file(file: Path) -> List[Document]:
-    if file.suffix.lower() == ".pdf":
+    suffix = file.suffix.lower()
+    if suffix not in SUPPORTED_LOCAL_EXTENSIONS:
+        return []
+    if suffix == ".pdf":
         return PDFLoader(file).load()
-    if file.suffix.lower() == ".md":
+    if suffix == ".md":
         return MarkdownLoader(file).load()
     return []
 
@@ -32,7 +36,7 @@ def load_documents(path: str, include_web: bool = True) -> List[Document]:
             if path.is_dir():
                 for file in path.glob("**/*"):
                     all_docs.extend(_load_file(file))
-            elif path.is_file() and path.suffix.lower() in {".pdf", ".md"}:
+            elif path.is_file() and path.suffix.lower() in SUPPORTED_LOCAL_EXTENSIONS:
                 all_docs.extend(_load_file(path))
             else:
                 logger.warning(f"Ruta no soportada: {path}")

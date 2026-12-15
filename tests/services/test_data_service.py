@@ -141,15 +141,17 @@ class TestDataIngestionService:
 
     @patch("app.services.data_service.FAISS")
     @patch("app.services.data_service.get_settings")
-    def test_load_vector_store_desde_disco(self, mock_get_settings, mock_faiss):
-        """Debe cargar el vector store desde disco si existe la carpeta."""
+    def test_load_vector_store_desde_disco(self, mock_get_settings, mock_faiss, tmp_path):
+        """Debe cargar el vector store desde disco si existen index.faiss e index.pkl."""
         from langchain_huggingface import HuggingFaceEmbeddings
 
-        mock_persist = MagicMock(spec=Path)
-        mock_persist.exists.return_value = True
+        persist_dir = tmp_path / "vs" / "hf"
+        persist_dir.mkdir(parents=True)
+        (persist_dir / "index.faiss").write_bytes(b"FAISS")
+        (persist_dir / "index.pkl").write_bytes(b"PKL")
 
         mock_settings = MagicMock()
-        mock_settings.persist_path_huggingface = mock_persist
+        mock_settings.persist_path_huggingface = persist_dir
         mock_settings.chunk_size = 200
         mock_settings.chunk_overlap = 50
         mock_get_settings.return_value = mock_settings
@@ -330,6 +332,312 @@ class TestDataIngestionAtomicity:
         result = service.vectorize(include_web=False)
 
         assert result is mock_loaded
+        mock_faiss.load_local.assert_called_once()
         assert (persist_dir / "index.faiss").read_bytes() == b"NEW_FAISS"
         assert (persist_dir / "index.pkl").read_bytes() == b"NEW_PKL"
         assert not any(p.name.startswith(".hf.") for p in persist_dir.parent.iterdir())
+
+
+class TestDataIngestionDecouplingAndEdgeCases:
+    """Tests de desacoplamiento con ChunkingService y edge cases de persistencia."""
+
+    @patch("app.services.data_service.load_documents")
+    @patch("app.services.data_service.get_settings")
+    def test_inyectar_chunking_service_personalizado(self, mock_get_settings, mock_load_docs):
+        from langchain_huggingface import HuggingFaceEmbeddings
+        from app.services.chunking_service import ChunkingService
+        from app.services.data_service import DataIngestionService
+
+        mock_settings = MagicMock()
+        mock_settings.persist_path_huggingface = Path("/tmp/vs/hf")
+        mock_settings.file_path = Path("/tmp/corpus")
+        mock_get_settings.return_value = mock_settings
+
+        mock_load_docs.return_value = [
+            Document(
+                page_content=" ".join(f"Palabra_{i}" for i in range(40)),
+                metadata={"source": "doc.pdf", "source_type": "pdf"},
+            )
+        ]
+
+        custom_chunker = ChunkingService(chunk_size=120, chunk_overlap=20)
+        with patch.object(ChunkingService, "from_settings") as mock_from_settings:
+            service = DataIngestionService(
+                embeddings=MagicMock(spec=HuggingFaceEmbeddings),
+                chunking_service=custom_chunker,
+            )
+            docs, chunks = service.load_and_chunk(include_web=False)
+
+        mock_from_settings.assert_not_called()
+        assert service.chunking_service is custom_chunker
+        assert len(docs) == 1
+        assert len(chunks) >= 2
+        assert all(len(c.page_content) <= 120 for c in chunks)
+
+    @patch("app.services.data_service.FAISS")
+    @patch("app.services.data_service.get_settings")
+    def test_inicializacion_lazy_chunking_service_en_load_vector_store(
+        self, mock_get_settings, mock_faiss, tmp_path
+    ):
+        from langchain_huggingface import HuggingFaceEmbeddings
+        from app.services.chunking_service import ChunkingService
+        from app.services.data_service import DataIngestionService
+
+        persist_dir = tmp_path / "vs" / "hf"
+        persist_dir.mkdir(parents=True)
+        (persist_dir / "index.faiss").write_bytes(b"FAISS")
+        (persist_dir / "index.pkl").write_bytes(b"PKL")
+
+        mock_settings = MagicMock()
+        mock_settings.persist_path_huggingface = persist_dir
+        mock_settings.chunk_size = 900
+        mock_settings.chunk_overlap = 200
+        mock_settings.markdown_chunk_size = 1400
+        mock_settings.markdown_chunk_overlap = 150
+        mock_settings.dedup_similarity_threshold = 0.85
+        mock_get_settings.return_value = mock_settings
+
+        mock_vs = MagicMock()
+        mock_vs.index.ntotal = 5
+        mock_vs.index.d = 384
+        mock_faiss.load_local.return_value = mock_vs
+
+        with patch.object(
+            ChunkingService, "from_settings", wraps=ChunkingService.from_settings
+        ) as spy_from_settings:
+            service = DataIngestionService(embeddings=MagicMock(spec=HuggingFaceEmbeddings))
+            service.load_vector_store()
+
+            spy_from_settings.assert_not_called()
+            assert not hasattr(service, "_text_splitter")
+
+            first = service.chunking_service
+            second = service.chunking_service
+
+            spy_from_settings.assert_called_once_with(mock_settings)
+            assert first is second
+
+    @pytest.mark.parametrize("existing_files", [[], ["index.faiss"], ["index.pkl"]])
+    @patch("app.services.data_service.FAISS")
+    @patch("app.services.data_service.get_settings")
+    def test_load_vector_store_directorio_vacio_o_incompleto_dispara_vectorize(
+        self, mock_get_settings, mock_faiss, tmp_path, existing_files
+    ):
+        from langchain_huggingface import HuggingFaceEmbeddings
+        from app.services.data_service import DataIngestionService
+
+        persist_dir = tmp_path / "vs" / "hf"
+        persist_dir.mkdir(parents=True)
+        for name in existing_files:
+            (persist_dir / name).write_bytes(b"PARTIAL")
+
+        mock_settings = MagicMock()
+        mock_settings.persist_path_huggingface = persist_dir
+        mock_get_settings.return_value = mock_settings
+
+        service = DataIngestionService(embeddings=MagicMock(spec=HuggingFaceEmbeddings))
+        expected_vs = MagicMock()
+        with patch.object(service, "vectorize", return_value=expected_vs) as mock_vectorize:
+            result = service.load_vector_store()
+
+        mock_faiss.load_local.assert_not_called()
+        mock_vectorize.assert_called_once_with()
+        assert result is expected_vs
+
+    @patch("app.services.data_service.get_settings")
+    def test_swap_atomico_rollback_restaura_indice_si_falla_move_de_staging(
+        self, mock_get_settings, tmp_path
+    ):
+        import shutil
+        from langchain_huggingface import HuggingFaceEmbeddings
+        from app.services.data_service import DataIngestionService
+
+        persist_dir = tmp_path / "vs" / "hf"
+        persist_dir.mkdir(parents=True)
+        (persist_dir / "index.faiss").write_bytes(b"OLD_FAISS")
+        (persist_dir / "index.pkl").write_bytes(b"OLD_PKL")
+
+        staging_dir = tmp_path / "vs" / ".hf.staging-test"
+        staging_dir.mkdir(parents=True)
+        (staging_dir / "index.faiss").write_bytes(b"NEW_FAISS")
+        (staging_dir / "index.pkl").write_bytes(b"NEW_PKL")
+
+        mock_settings = MagicMock()
+        mock_settings.persist_path_huggingface = persist_dir
+        mock_get_settings.return_value = mock_settings
+
+        service = DataIngestionService(embeddings=MagicMock(spec=HuggingFaceEmbeddings))
+
+        real_move = shutil.move
+        move_calls = 0
+
+        def flaky_move(src, dst):
+            nonlocal move_calls
+            move_calls += 1
+            if move_calls == 2:
+                raise OSError("disk full")
+            return real_move(src, dst)
+
+        with patch("app.services.data_service.shutil.move", side_effect=flaky_move):
+            with pytest.raises(OSError, match="disk full"):
+                service._swap_directory_atomic(staging_dir)
+
+        assert (persist_dir / "index.faiss").read_bytes() == b"OLD_FAISS"
+        assert (persist_dir / "index.pkl").read_bytes() == b"OLD_PKL"
+        assert not any(p.name.startswith(".hf.backup-") for p in persist_dir.parent.iterdir())
+
+    @patch("app.services.data_service.load_documents", return_value=[])
+    @patch("app.services.data_service.get_settings")
+    def test_vectorize_sin_documentos_lanza_value_error(self, mock_get_settings, mock_load_docs, tmp_path):
+        from langchain_huggingface import HuggingFaceEmbeddings
+        from app.services.data_service import DataIngestionService
+
+        mock_settings = MagicMock()
+        mock_settings.persist_path_huggingface = tmp_path / "vs" / "hf"
+        mock_settings.file_path = tmp_path / "corpus"
+        mock_get_settings.return_value = mock_settings
+
+        service = DataIngestionService(embeddings=MagicMock(spec=HuggingFaceEmbeddings))
+        with pytest.raises(ValueError, match="No se cargaron documentos"):
+            service.vectorize(include_web=False)
+
+    @patch("app.services.data_service.load_documents")
+    @patch("app.services.data_service.get_settings")
+    def test_vectorize_sin_chunks_lanza_value_error(self, mock_get_settings, mock_load_docs, tmp_path):
+        from langchain_huggingface import HuggingFaceEmbeddings
+        from app.services.data_service import DataIngestionService
+
+        mock_settings = MagicMock()
+        mock_settings.persist_path_huggingface = tmp_path / "vs" / "hf"
+        mock_settings.file_path = tmp_path / "corpus"
+        mock_settings.chunk_size = 900
+        mock_settings.chunk_overlap = 200
+        mock_settings.markdown_chunk_size = 1400
+        mock_settings.markdown_chunk_overlap = 150
+        mock_settings.dedup_similarity_threshold = 0.85
+        mock_get_settings.return_value = mock_settings
+
+        mock_load_docs.return_value = [
+            Document(page_content="   \n\t ", metadata={"source": "vacio.md", "source_type": "markdown"})
+        ]
+
+        service = DataIngestionService(embeddings=MagicMock(spec=HuggingFaceEmbeddings))
+        with pytest.raises(ValueError, match="No se cargaron documentos"):
+            service.vectorize(include_web=False)
+
+    @patch("app.services.data_service.FAISS")
+    @patch("app.services.data_service.load_documents")
+    @patch("app.services.data_service.get_settings")
+    def test_vectorize_staging_sin_archivos_de_indice_lanza_runtime_error_y_limpia(
+        self, mock_get_settings, mock_load_docs, mock_faiss, tmp_path
+    ):
+        from langchain_huggingface import HuggingFaceEmbeddings
+        from app.services.data_service import DataIngestionService
+
+        corpus_dir = tmp_path / "corpus"
+        corpus_dir.mkdir()
+        (corpus_dir / "catalogo.md").write_text("# Catálogo\n\nProducto A", encoding="utf-8")
+
+        persist_dir = tmp_path / "vs" / "hf"
+        persist_dir.mkdir(parents=True)
+        (persist_dir / "index.faiss").write_bytes(b"OLD_FAISS")
+        (persist_dir / "index.pkl").write_bytes(b"OLD_PKL")
+
+        mock_settings = MagicMock()
+        mock_settings.persist_path_huggingface = persist_dir
+        mock_settings.file_path = corpus_dir
+        mock_settings.urls = []
+        mock_settings.chunk_size = 900
+        mock_settings.chunk_overlap = 200
+        mock_settings.markdown_chunk_size = 1400
+        mock_settings.markdown_chunk_overlap = 150
+        mock_settings.dedup_similarity_threshold = 0.85
+        mock_get_settings.return_value = mock_settings
+
+        mock_load_docs.return_value = [
+            Document(page_content="# Catálogo\n\nProducto A", metadata={"source": "catalogo.md", "source_type": "markdown"})
+        ]
+        mock_faiss.from_documents.return_value = MagicMock()
+
+        service = DataIngestionService(embeddings=MagicMock(spec=HuggingFaceEmbeddings))
+        with pytest.raises(RuntimeError, match="staging"):
+            service.vectorize(include_web=False)
+
+        assert (persist_dir / "index.faiss").read_bytes() == b"OLD_FAISS"
+        assert not any(p.name.startswith(".hf.staging-") for p in persist_dir.parent.iterdir())
+
+    @patch("app.services.data_service.FAISS")
+    @patch("app.services.data_service.load_documents")
+    @patch("app.services.data_service.get_settings")
+    def test_vectorize_indice_cero_vectores_lanza_runtime_error_y_limpia(
+        self, mock_get_settings, mock_load_docs, mock_faiss, tmp_path
+    ):
+        from langchain_huggingface import HuggingFaceEmbeddings
+        from app.services.data_service import DataIngestionService
+
+        corpus_dir = tmp_path / "corpus"
+        corpus_dir.mkdir()
+        (corpus_dir / "catalogo.md").write_text("# Catálogo\n\nProducto A", encoding="utf-8")
+
+        persist_dir = tmp_path / "vs" / "hf"
+        persist_dir.mkdir(parents=True)
+        (persist_dir / "index.faiss").write_bytes(b"OLD_FAISS")
+        (persist_dir / "index.pkl").write_bytes(b"OLD_PKL")
+
+        mock_settings = MagicMock()
+        mock_settings.persist_path_huggingface = persist_dir
+        mock_settings.file_path = corpus_dir
+        mock_settings.urls = []
+        mock_settings.chunk_size = 900
+        mock_settings.chunk_overlap = 200
+        mock_settings.markdown_chunk_size = 1400
+        mock_settings.markdown_chunk_overlap = 150
+        mock_settings.dedup_similarity_threshold = 0.85
+        mock_get_settings.return_value = mock_settings
+
+        mock_load_docs.return_value = [
+            Document(page_content="# Catálogo\n\nProducto A", metadata={"source": "catalogo.md", "source_type": "markdown"})
+        ]
+
+        def fake_save_local(folder):
+            out = Path(folder)
+            (out / "index.faiss").write_bytes(b"EMPTY_FAISS")
+            (out / "index.pkl").write_bytes(b"EMPTY_PKL")
+
+        mock_candidate = MagicMock()
+        mock_candidate.save_local.side_effect = fake_save_local
+        mock_faiss.from_documents.return_value = mock_candidate
+
+        mock_empty_vs = MagicMock()
+        mock_empty_vs.index.ntotal = 0
+        mock_faiss.load_local.return_value = mock_empty_vs
+
+        service = DataIngestionService(embeddings=MagicMock(spec=HuggingFaceEmbeddings))
+        with pytest.raises(RuntimeError, match="vacío"):
+            service.vectorize(include_web=False)
+
+        assert (persist_dir / "index.faiss").read_bytes() == b"OLD_FAISS"
+        assert not any(p.name.startswith(".hf.staging-") for p in persist_dir.parent.iterdir())
+
+    @patch("app.services.data_service.get_settings")
+    def test_expected_sources_reutiliza_extensiones_soportadas(self, mock_get_settings, tmp_path):
+        from langchain_huggingface import HuggingFaceEmbeddings
+        from app.services.data_service import DataIngestionService
+
+        corpus_dir = tmp_path / "corpus"
+        corpus_dir.mkdir()
+        (corpus_dir / "a.md").write_text("# A", encoding="utf-8")
+        (corpus_dir / "b.PDF").write_bytes(b"%PDF")
+        (corpus_dir / "ignorado.txt").write_text("txt", encoding="utf-8")
+
+        mock_settings = MagicMock()
+        mock_settings.persist_path_huggingface = tmp_path / "vs" / "hf"
+        mock_settings.file_path = corpus_dir
+        mock_get_settings.return_value = mock_settings
+
+        service = DataIngestionService(embeddings=MagicMock(spec=HuggingFaceEmbeddings))
+        assert service._expected_sources(include_web=False) == {"a.md", "b.PDF"}
+
+        mock_settings.file_path = corpus_dir / "ignorado.txt"
+        assert service._expected_sources(include_web=False) == set()
+
