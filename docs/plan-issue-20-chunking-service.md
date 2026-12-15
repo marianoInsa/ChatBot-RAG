@@ -1,0 +1,77 @@
+# Plan de Desarrollo — Issue #20: Desacoplar `ChunkingService` de `DataIngestionService`
+
+**Issue:** [marianoInsa/ChatBot-RAG#20](https://github.com/marianoInsa/ChatBot-RAG/issues/20)  
+**Rama:** `refactor/chunking-service` (desde `main`)  
+**PR:** Se abrirá al finalizar la Fase 5 con `Closes #20`.  
+**Metodología:** TDD estricto (`RED → GREEN → REFACTOR`), commits atómicos Conventional Commits (`<= 10` archivos) y auditoría OPSEC previa a commit/push.
+
+---
+
+## Baseline Pre-Refactor (verificada en `main`)
+
+- **Ruff:** `All checks passed!`
+- **Tests base** (`test_chunking.py`, `test_data_service.py`, `test_loader.py`): `23 passed`
+- **Paridad de corpus local** (`include_web=False`):
+  - `docs = 52`
+  - `chunks = 228`
+  - `sha256 = cb50a9c8e0576fd57dd819ded8f15cc82871684c0384f4fe2007167ec9c3aa16`
+- **Restricción:** No reconstruir ni modificar `vector_store/huggingface/{index.faiss,index.pkl}`.
+
+---
+
+## Resumen de Fases
+
+| Fase | Descripción | Estado | Commit |
+| :--- | :--- | :--- | :--- |
+| 0 | Crear rama `refactor/chunking-service` y plan en `/docs` | Hecho | *(en curso)* |
+| 1 | Exportar `SUPPORTED_LOCAL_EXTENSIONS` en `app/loaders/loader.py` | Pendiente | — |
+| 2 | Crear `ChunkingService` (configuración, validación, propiedades read-only, splitters y `chunk_documents`) | Pendiente | — |
+| 3 | Implementar `deduplicate_chunks` en `ChunkingService` y corregir edge cases | Pendiente | — |
+| 4 | Desacoplar `DataIngestionService`, corregir persistencia FAISS y eliminar `chunking.py` | Pendiente | — |
+| 5 | Actualizar `README.md`, validar compuertas finales, push y abrir PR | Pendiente | — |
+
+---
+
+## Checklist por Fase
+
+### Fase 0 — Preparación
+- [x] Verificar `main` limpio y crear rama `refactor/chunking-service`.
+- [x] Crear `docs/plan-issue-20-chunking-service.md`.
+- [ ] Commit atómico inicial del plan.
+
+### Fase 1 — `SUPPORTED_LOCAL_EXTENSIONS` compartido
+- [ ] RED: Tests en `tests/loaders/test_loader.py` para `SUPPORTED_LOCAL_EXTENSIONS` y carga case-insensitive.
+- [ ] GREEN: Exportar `SUPPORTED_LOCAL_EXTENSIONS = frozenset({".pdf", ".md"})` en `app/loaders/loader.py`.
+- [ ] Verificar tests y `ruff check`.
+- [ ] Actualizar plan y commitear.
+
+### Fase 2 — `ChunkingService` (Config, Validación y Splitting)
+- [ ] RED: Tests en `tests/services/test_chunking_service.py` para `from_settings`, validación de invariantes, rechazo de `bool`/mocks y propiedades read-only.
+- [ ] GREEN: Implementar constructor, `from_settings`, propiedades y splitters instanciados una sola vez.
+- [ ] RED: Tests de splitting Markdown/PDF/Web, entradas vacías, Markdown sin encabezados y reutilización de splitters.
+- [ ] GREEN: Implementar `chunk_documents` y `_split_markdown_document`.
+- [ ] Verificar tests y `ruff check`, actualizar plan y commitear.
+
+### Fase 3 — Deduplicación y Edge Cases en `ChunkingService`
+- [ ] RED: Tests para deduplicación con fuente duplicado + chunk whitespace, contención (`>= 0.92`), entradas vacías, tokenización única sin re-tokenizar duplicados exactos y validación de threshold.
+- [ ] GREEN: Implementar `deduplicate_chunks`, `_normalize_for_dedup` y `_dedup_tokens` y conectar `chunk_documents`.
+- [ ] Verificar paridad exacta de corpus local (`docs=52 chunks=228 sha256=cb50a9c8e0576fd57dd819ded8f15cc82871684c0384f4fe2007167ec9c3aa16`).
+- [ ] Actualizar plan y commitear.
+
+### Fase 4 — Desacoplar `DataIngestionService` y Eliminar `chunking.py`
+- [ ] RED: Tests en `tests/services/test_data_service.py` para DI de `ChunkingService`, lazy init en `load_vector_store()`, directorio vacío/incompleto, rollback de `_swap_directory_atomic`, errores de `vectorize()`, carga única de FAISS y `_expected_sources` con `SUPPORTED_LOCAL_EXTENSIONS`.
+- [ ] GREEN: Refactorizar `app/services/data_service.py` (eliminar `RecursiveCharacterTextSplitter` y attrs de chunking, agregar propiedad lazy `chunking_service`, `_has_persisted_index`, verificar post-swap y reutilizar `verified_store`).
+- [ ] Eliminar `app/services/chunking.py` y `tests/services/test_chunking.py` y verificar cero referencias residuales.
+- [ ] Verificar tests y `ruff check`, actualizar plan y commitear.
+
+### Fase 5 — Documentación, Compuertas Finales y PR
+- [ ] Actualizar `README.md` (`app/services`).
+- [ ] Ejecutar paridad de corpus local, `ruff check`, unit tests (`--cov-fail-under=80`) y `tests/integration`.
+- [ ] Verificar `vector_store/` sin cambios y auditoría OPSEC.
+- [ ] Actualizar plan con evidencia final, commitear, pushear rama y abrir PR vinculada a `#20`.
+
+---
+
+## Registro de Progreso y Evidencia
+
+- **Fase 0:** Rama `refactor/chunking-service` creada desde `main` y plan inicial registrado en `docs/plan-issue-20-chunking-service.md`.
