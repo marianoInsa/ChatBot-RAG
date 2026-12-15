@@ -52,8 +52,8 @@
 | Fase | Descripción | Estado | Commit |
 | :--- | :--- | :--- | :--- |
 | 0 | Crear rama `fix/rate-limit-service` y plan en `/docs` | Hecho | `6210c26` |
-| 1 | Validar configuración `rate_limit_*` al arranque (`ge=1`) | Hecho | *(en curso)* |
-| 2 | Crear `app/services/rate_limit_service.py` (`InMemoryRateLimiter` + `RateLimitService`) | Pendiente | — |
+| 1 | Validar configuración `rate_limit_*` al arranque (`ge=1`) | Hecho | `e9cdddd` |
+| 2 | Crear `app/services/rate_limit_service.py` (`InMemoryRateLimiter` + `RateLimitService`) | Hecho | *(en curso)* |
 | 3 | Simplificar `app/main.py`, proteger `/rag/*`, eliminar `rate_limiter.py` y migrar tests | Pendiente | — |
 | 4 | Fijar `apiMaxReplicas = 1` en infra y actualizar `README.md` | Pendiente | — |
 | 5 | Compuertas finales, auditoría OPSEC, actualizar evidencia y abrir PR | Pendiente | — |
@@ -74,12 +74,12 @@
 - [x] Actualizar plan y commitear (`fix(config): validate positive rate-limit settings at startup`).
 
 ### Fase 2 — `app/services/rate_limit_service.py`
-- [ ] **RED (2A)**: Migrar algoritmo en `tests/services/test_rate_limit_service.py` + eviction de buckets expirados + `limit <= 0` / `reset()`. Verificar `ModuleNotFoundError`.
-- [ ] **GREEN (2A)**: Implementar `InMemoryRateLimiter` en `app/services/rate_limit_service.py` con comentarios `shortcut:`.
-- [ ] **RED (2B)**: Tests de política en `tests/services/test_rate_limit_service.py` (regresión cliente abusivo vs cuota global, `rate_limit_enabled=False`, sanitización/truncado a 128 chars, cuota pública por IP/ventana, no mutación de `max_clients`, módulo agnóstico de FastAPI). Verificar fallo esperado.
-- [ ] **GREEN (2B)**: Implementar `RateLimitService`.
-- [ ] **Verificar**: `pytest tests/services/test_rate_limit_service.py -v` y `ruff check app evals tests streamlit_app.py`.
-- [ ] Actualizar plan y commitear (`feat(services): add framework-agnostic RateLimitService fixing shared-quota bug`).
+- [x] **RED (2A)**: Migrar algoritmo en `tests/services/test_rate_limit_service.py` + eviction de buckets expirados + `limit <= 0` / `reset()`. Verificar `ModuleNotFoundError`.
+- [x] **GREEN (2A)**: Implementar `InMemoryRateLimiter` en `app/services/rate_limit_service.py` con comentarios `shortcut:` (`6 passed`).
+- [x] **RED (2B)**: Tests de política en `tests/services/test_rate_limit_service.py` (regresión cliente abusivo vs cuota global, `rate_limit_enabled=False`, sanitización/truncado a 128 chars, cuota pública por IP/ventana, no mutación de `max_clients`, módulo agnóstico de FastAPI). Verificar fallo esperado (`ImportError`).
+- [x] **GREEN (2B)**: Implementar `RateLimitService`.
+- [x] **Verificar**: `pytest tests/services/test_rate_limit_service.py -v` (`12 passed`) y `ruff check app evals tests streamlit_app.py` (`All checks passed!`).
+- [x] Actualizar plan y commitear (`feat(services): add framework-agnostic RateLimitService fixing shared-quota bug`).
 
 ### Fase 3 — Integración en `app/main.py`, Protección LangServe y Limpieza
 - [ ] **RED**: Tests HTTP en `tests/test_main.py` demostrando que cliente abusivo no agota cuota global para otro cliente y que `/rag/invoke` y `/rag/batch` aplican el límite público con `429` + `Retry-After`. Verificar fallo esperado.
@@ -107,4 +107,5 @@
 ## Registro de Progreso y Evidencia
 
 - **Fase 0:** Rama `fix/rate-limit-service` creada desde `main` y plan inicial registrado en `docs/plan-issue-21-rate-limit-service.md` (`6210c26`).
-- **Fase 1:** Validación `Field(default=..., ge=1)` agregada en `app/config/config.py` para `rate_limit_window_seconds`, `rate_limit_public_requests`, `rate_limit_service_requests`, `rate_limit_service_client_requests` y `rate_limit_max_clients`. RED verificado (`10 failed, 4 passed`: `DID NOT RAISE ValidationError`) → GREEN (`14 passed`, `ruff check`: `All checks passed!`).
+- **Fase 1:** Validación `Field(default=..., ge=1)` agregada en `app/config/config.py` (`e9cdddd`) para `rate_limit_window_seconds`, `rate_limit_public_requests`, `rate_limit_service_requests`, `rate_limit_service_client_requests` y `rate_limit_max_clients`. RED verificado (`10 failed, 4 passed`: `DID NOT RAISE ValidationError`) → GREEN (`14 passed`, `ruff check`: `All checks passed!`).
+- **Fase 2:** `app/services/rate_limit_service.py` creado en dos incrementos TDD: 2A (`InMemoryRateLimiter` + comentarios `shortcut:` + eviction de expirados: `ModuleNotFoundError` → `6 passed`) y 2B (`RateLimitService` agnóstico de FastAPI con orden cliente→global, `rate_limit_enabled`, sanitización/truncado a 128 chars y `max_clients` fijo en construcción: `ImportError` → `12 passed`, `ruff check`: `All checks passed!`).
