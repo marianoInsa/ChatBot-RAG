@@ -176,3 +176,45 @@ class TestLoadDocuments:
 
         mock_normalize.assert_called_once()
         assert docs[0].page_content == "Normalizado"
+
+    def test_exporta_extensiones_locales_soportadas(self):
+        """Debe exportar SUPPORTED_LOCAL_EXTENSIONS con .pdf y .md."""
+        from app.loaders.loader import SUPPORTED_LOCAL_EXTENSIONS
+
+        assert isinstance(SUPPORTED_LOCAL_EXTENSIONS, frozenset)
+        assert SUPPORTED_LOCAL_EXTENSIONS == frozenset({".pdf", ".md"})
+
+    @patch("app.loaders.loader.normalize_documents", side_effect=lambda x: x)
+    @patch("app.loaders.loader.MarkdownLoader")
+    @patch("app.loaders.loader.PDFLoader")
+    @patch("app.loaders.loader.get_settings")
+    def test_carga_archivo_con_extension_en_mayusculas(
+        self, mock_get_settings, mock_pdf_class, mock_markdown_class, mock_normalize, tmp_path
+    ):
+        """Debe aceptar extensiones soportadas sin importar mayúsculas/minúsculas e ignorar otras."""
+        mock_get_settings.return_value.urls = []
+
+        pdf_file = tmp_path / "guia.PDF"
+        md_file = tmp_path / "manual.MD"
+        txt_file = tmp_path / "notas.TXT"
+        pdf_file.write_bytes(b"%PDF-1.4")
+        md_file.write_text("# Manual", encoding="utf-8")
+        txt_file.write_text("ignorar", encoding="utf-8")
+
+        mock_pdf_class.return_value.load.return_value = [
+            Document(page_content="PDF", metadata={"source": "guia.PDF"})
+        ]
+        mock_markdown_class.return_value.load.return_value = [
+            Document(page_content="MD", metadata={"source": "manual.MD"})
+        ]
+
+        from app.loaders.loader import load_documents
+
+        dir_docs = load_documents(str(tmp_path), include_web=False)
+        single_pdf = load_documents(str(pdf_file), include_web=False)
+        single_txt = load_documents(str(txt_file), include_web=False)
+
+        assert len(dir_docs) == 2
+        assert len(single_pdf) == 1
+        assert single_txt == []
+

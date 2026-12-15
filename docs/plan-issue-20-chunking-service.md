@@ -23,8 +23,8 @@
 
 | Fase | Descripción | Estado | Commit |
 | :--- | :--- | :--- | :--- |
-| 0 | Crear rama `refactor/chunking-service` y plan en `/docs` | Hecho | *(en curso)* |
-| 1 | Exportar `SUPPORTED_LOCAL_EXTENSIONS` en `app/loaders/loader.py` | Pendiente | — |
+| 0 | Crear rama `refactor/chunking-service` y plan en `/docs` | Hecho | `9f06f71` |
+| 1 | Exportar `SUPPORTED_LOCAL_EXTENSIONS` en `app/loaders/loader.py` | Hecho | *(en curso)* |
 | 2 | Crear `ChunkingService` (configuración, validación, propiedades read-only, splitters y `chunk_documents`) | Pendiente | — |
 | 3 | Implementar `deduplicate_chunks` en `ChunkingService` y corregir edge cases | Pendiente | — |
 | 4 | Desacoplar `DataIngestionService`, corregir persistencia FAISS y eliminar `chunking.py` | Pendiente | — |
@@ -37,13 +37,13 @@
 ### Fase 0 — Preparación
 - [x] Verificar `main` limpio y crear rama `refactor/chunking-service`.
 - [x] Crear `docs/plan-issue-20-chunking-service.md`.
-- [ ] Commit atómico inicial del plan.
+- [x] Commit atómico inicial del plan (`9f06f71`).
 
 ### Fase 1 — `SUPPORTED_LOCAL_EXTENSIONS` compartido
-- [ ] RED: Tests en `tests/loaders/test_loader.py` para `SUPPORTED_LOCAL_EXTENSIONS` y carga case-insensitive.
-- [ ] GREEN: Exportar `SUPPORTED_LOCAL_EXTENSIONS = frozenset({".pdf", ".md"})` en `app/loaders/loader.py`.
-- [ ] Verificar tests y `ruff check`.
-- [ ] Actualizar plan y commitear.
+- [x] RED: Tests en `tests/loaders/test_loader.py` para `SUPPORTED_LOCAL_EXTENSIONS` y carga case-insensitive.
+- [x] GREEN: Exportar `SUPPORTED_LOCAL_EXTENSIONS = frozenset({".pdf", ".md"})` en `app/loaders/loader.py`.
+- [x] Verificar tests (`10 passed`) y `ruff check` (`All checks passed!`).
+- [x] Actualizar plan y commitear.
 
 ### Fase 2 — `ChunkingService` (Config, Validación y Splitting)
 - [ ] RED: Tests en `tests/services/test_chunking_service.py` para `from_settings`, validación de invariantes, rechazo de `bool`/mocks y propiedades read-only.
@@ -74,4 +74,5 @@
 
 ## Registro de Progreso y Evidencia
 
-- **Fase 0:** Rama `refactor/chunking-service` creada desde `main` y plan inicial registrado en `docs/plan-issue-20-chunking-service.md`.
+- **Fase 0:** Rama `refactor/chunking-service` creada desde `main` y plan inicial registrado en `docs/plan-issue-20-chunking-service.md` (`9f06f71`).
+- **Fase 1:** `SUPPORTED_LOCAL_EXTENSIONS` exportado en `app/loaders/loader.py`. RED verificado (`ImportError` en `test_exporta_extensiones_locales_soportadas`), GREEN verificado (`pytest tests/loaders/test_loader.py -v`: `10 passed`, `ruff check`: `All checks passed!`).
