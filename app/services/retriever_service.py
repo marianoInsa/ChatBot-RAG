@@ -194,7 +194,10 @@ class RetrieverService:
         self._weights = _validate_weights(weights)
         self._default_mode = _validate_search_mode(default_mode)
 
-        self._retriever: BaseRetriever | None = None
+        self._dense_retriever: BaseRetriever | None = None
+        self._lexical_retriever: BM25Retriever | None = None
+        self._lexical_initialized: bool = False
+        self._hybrid_retriever: BaseRetriever | None = None
         self._retriever_lock = threading.Lock()
 
     @classmethod
@@ -262,7 +265,7 @@ class RetrieverService:
 
     @property
     def is_hybrid(self) -> bool:
-        return isinstance(self._retriever, EnsembleRetriever)
+        return isinstance(self._hybrid_retriever, EnsembleRetriever)
 
     def _build_dense_retriever(self) -> BaseRetriever:
         return self._vector_store.as_retriever(
@@ -274,42 +277,70 @@ class RetrieverService:
             },
         )
 
-    def _build_retriever(self) -> BaseRetriever:
-        dense_retriever = self._build_dense_retriever()
-        docs = _extract_documents_from_vector_store(self._vector_store)
-        if not docs:
-            return dense_retriever
+    def _ensure_dense_unlocked(self) -> BaseRetriever:
+        if self._dense_retriever is None:
+            self._dense_retriever = self._build_dense_retriever()
+        return self._dense_retriever
 
-        bm25_retriever = _get_cached_bm25_retriever(
-            self._vector_store,
-            docs,
-            k=self._hybrid_bm25_k,
-        )
+    def _ensure_lexical_unlocked(self) -> BM25Retriever | None:
+        if not self._lexical_initialized:
+            docs = _extract_documents_from_vector_store(self._vector_store)
+            if docs:
+                self._lexical_retriever = _get_cached_bm25_retriever(
+                    self._vector_store,
+                    docs,
+                    k=self._hybrid_bm25_k,
+                )
+            self._lexical_initialized = True
+        return self._lexical_retriever
+
+    def _ensure_hybrid_unlocked(self) -> BaseRetriever:
+        if self._hybrid_retriever is not None:
+            return self._hybrid_retriever
+        dense_retriever = self._ensure_dense_unlocked()
+        bm25_retriever = self._ensure_lexical_unlocked()
         if bm25_retriever is None:
-            return dense_retriever
-        return EnsembleRetriever(
-            retrievers=[dense_retriever, bm25_retriever],
-            weights=list(self._weights),
-            c=self._hybrid_rrf_k,
-        )
-
-    def _get_or_build_retriever(self) -> BaseRetriever:
-        if self._retriever is not None:
-            return self._retriever
-        with self._retriever_lock:
-            if self._retriever is None:
-                self._retriever = self._build_retriever()
-            return self._retriever
+            self._hybrid_retriever = dense_retriever
+        else:
+            self._hybrid_retriever = EnsembleRetriever(
+                retrievers=[dense_retriever, bm25_retriever],
+                weights=list(self._weights),
+                c=self._hybrid_rrf_k,
+            )
+        return self._hybrid_retriever
 
     def warmup(self) -> None:
         """Preconstruye el retriever y calienta la caché BM25 de forma idempotente."""
-        self._get_or_build_retriever()
+        with self._retriever_lock:
+            self._ensure_hybrid_unlocked()
 
-    def retrieve(self, query: str) -> list[Document]:
-        """Recupera documentos relevantes para la consulta."""
-        logger.info("Recuperando documentos...")
-        retriever = self._get_or_build_retriever()
+    def retrieve_dense(self, query: str) -> list[Document]:
+        """Recupera documentos usando solo búsqueda densa (FAISS MMR)."""
+        logger.info("Recuperando documentos (modo=dense)...")
+        with self._retriever_lock:
+            retriever = self._ensure_dense_unlocked()
+        return retriever.invoke(query)
+
+    def retrieve_lexical(self, query: str) -> list[Document]:
+        """Recupera documentos usando solo búsqueda léxica (BM25 español)."""
+        logger.info("Recuperando documentos (modo=lexical)...")
+        with self._retriever_lock:
+            bm25_retriever = self._ensure_lexical_unlocked()
+        if bm25_retriever is None:
+            logger.warning("Docstore vacío o no disponible para búsqueda léxica.")
+            return []
+        return bm25_retriever.invoke(query)
+
+    def retrieve_hybrid(self, query: str) -> list[Document]:
+        """Recupera documentos combinando búsqueda densa y léxica con RRF."""
+        logger.info("Recuperando documentos (modo=hybrid)...")
+        with self._retriever_lock:
+            retriever = self._ensure_hybrid_unlocked()
         relevant_docs = retriever.invoke(query)
         if isinstance(retriever, EnsembleRetriever):
             return relevant_docs[: self._hybrid_k]
         return relevant_docs
+
+    def retrieve(self, query: str) -> list[Document]:
+        """Recupera documentos relevantes para la consulta."""
+        return self.retrieve_hybrid(query)

@@ -44,8 +44,8 @@
 | Fase | Descripción | Estado | Commit |
 | :--- | :--- | :--- | :--- |
 | 0 | Crear plan de progreso en `/docs` | Hecho | `e17c558` |
-| 1 | Agregar `Settings.retrieval_mode`, `.env.example` y validación de `SearchMode` en `RetrieverService` | Hecho | *(en curso)* |
-| 2 | Implementar slots independientes (sin deadlock) y `retrieve_dense`, `retrieve_lexical`, `retrieve_hybrid` | Pendiente | — |
+| 1 | Agregar `Settings.retrieval_mode`, `.env.example` y validación de `SearchMode` en `RetrieverService` | Hecho | `30e9f3c` |
+| 2 | Implementar slots independientes (sin deadlock) y `retrieve_dense`, `retrieve_lexical`, `retrieve_hybrid` | Hecho | *(en curso)* |
 | 3 | Agregar dispatcher `retrieve(query, mode=...)`, `warmup(mode=...)` selectivo y `ChatService.retrieve(..., mode=...)` | Pendiente | — |
 | 4 | Actualizar `README.md`, verificar paridad/3 modos en FAISS real, compuertas finales, push y actualizar PR #24 | Pendiente | — |
 
@@ -65,10 +65,10 @@
 - [x] Actualizar plan y commitear.
 
 ### Fase 2 — Slots Independientes y `retrieve_dense` / `retrieve_lexical` / `retrieve_hybrid`
-- [ ] **RED**: Tests en `tests/services/test_retriever_service.py` para aislamiento de `retrieve_dense`, aislamiento + stemming español + `[]` en docstore vacío/mock de `retrieve_lexical`, y reutilización de slots + RRF + `hybrid_k` en `retrieve_hybrid`.
-- [ ] **GREEN**: Implementar los 3 slots lazy con helpers `_ensure_*_unlocked()` y los 3 métodos públicos en `RetrieverService`.
-- [ ] **Verificar**: `pytest tests/services/test_retriever_service.py -v` y `ruff check`.
-- [ ] Actualizar plan y commitear.
+- [x] **RED**: Tests en `tests/services/test_retriever_service.py` para aislamiento de `retrieve_dense`, aislamiento + stemming español + `[]` en docstore vacío/mock de `retrieve_lexical`, y reutilización de slots + RRF + `hybrid_k` en `retrieve_hybrid`.
+- [x] **GREEN**: Implementar los 3 slots lazy con helpers `_ensure_*_unlocked()` y los 3 métodos públicos en `RetrieverService`.
+- [x] **Verificar**: `pytest tests/services/test_retriever_service.py -v` y `ruff check`.
+- [x] Actualizar plan y commitear.
 
 ### Fase 3 — Dispatcher `retrieve(query, mode=...)`, `warmup(mode=...)` Selectivo y `ChatService`
 - [ ] **RED**: Tests en `tests/services/test_retriever_service.py` (`retrieve(..., mode=...)`, rechazo de `mode` inválido, `warmup(mode=...)` selectivo, concurrencia multi-hilo sin deadlocks mezclando los 3 modos) y en `tests/services/test_chat_service.py` (`ChatService.retrieve(..., mode=...)` y retrocompatibilidad).
@@ -88,4 +88,5 @@
 ## Registro de Progreso y Evidencia
 
 - **Fase 0:** Plan de desarrollo registrado en `docs/plan-retriever-search-modes.md` (`e17c558`) sobre `refactor/retriever-service`.
-- **Fase 1:** `Settings.retrieval_mode` (`Literal["dense", "lexical", "hybrid"] = "hybrid"`), `.env.example` (`RETRIEVAL_MODE=hybrid`) y validación estricta de `SearchMode`/`default_mode` en `RetrieverService`. RED (`14 failed`) → GREEN (`70 passed` en `test_config.py` + `test_retriever_service.py`, `ruff check`: `All checks passed!`).
+- **Fase 1:** `Settings.retrieval_mode` (`Literal["dense", "lexical", "hybrid"] = "hybrid"`), `.env.example` (`RETRIEVAL_MODE=hybrid`) y validación estricta de `SearchMode`/`default_mode` en `RetrieverService` (`30e9f3c`). RED (`14 failed`) → GREEN (`70 passed` en `test_config.py` + `test_retriever_service.py`, `ruff check`: `All checks passed!`).
+- **Fase 2:** Slots independientes (`_dense_retriever`, `_lexical_retriever` + `_lexical_initialized`, `_hybrid_retriever`) sin re-adquirir lock, más `retrieve_dense()`, `retrieve_lexical()` y `retrieve_hybrid()` implementados. RED (`5 failed`: `AttributeError`) → GREEN (`72 passed` en `test_retriever_service.py`, `ruff check`: `All checks passed!`).

@@ -330,8 +330,8 @@ class TestRetrieverServiceHybridAndWarmup:
         assert svc_full.is_hybrid is True
         assert results_full[0] == doc_b
         assert len({d.page_content for d in results_full}) == len(results_full)
-        assert svc_full._retriever.weights == [0.6, 0.4]
-        assert svc_full._retriever.c == 60
+        assert svc_full._hybrid_retriever.weights == [0.6, 0.4]
+        assert svc_full._hybrid_retriever.c == 60
 
         vs_trunc = _FakeVectorStore(docs, dense_fn=lambda _q: docs)
         svc_trunc = RetrieverService(
@@ -459,3 +459,102 @@ class TestRetrieverServiceHybridAndWarmup:
             assert vs_concurrent.as_retriever_calls == 1
             assert spy_concurrent.call_count == 1
             assert all(item == outcomes[0] for item in outcomes)
+
+
+class TestRetrieverServiceSearchModes:
+    """Tests para modos independientes: retrieve_dense, retrieve_lexical y retrieve_hybrid."""
+
+    def test_retrieve_dense_solo_usa_mmr_sin_bm25_ni_truncado_hybrid_k(self):
+        from app.services.retriever_service import RetrieverService
+
+        docs = [
+            Document(page_content=f"Doc {i}", metadata={"source": f"{i}.md"})
+            for i in range(4)
+        ]
+        vs = _FakeVectorStore(docs, dense_fn=lambda _q: docs)
+        service = RetrieverService(vs, mmr_k=4, mmr_fetch_k=10, hybrid_k=2)
+
+        with patch("app.services.retriever_service.BM25Retriever.from_documents") as mock_bm25:
+            results = service.retrieve_dense("consulta")
+
+        mock_bm25.assert_not_called()
+        assert vs.as_retriever_calls == 1
+        assert service.is_hybrid is False
+        assert results == docs
+
+    def test_retrieve_lexical_solo_usa_bm25_con_stemming_sin_llamar_as_retriever(self):
+        from app.services.retriever_service import RetrieverService
+
+        doc_sofa = Document(page_content="Sofá Patagonia tapizado en lino.", metadata={"source": "a.md"})
+        doc_silla = Document(
+            page_content="Silla de Trabajo Belgrano con certificación EN 1335.",
+            metadata={"source": "b.md"},
+        )
+        vs = _FakeVectorStore([doc_sofa, doc_silla])
+        service = RetrieverService(vs, mmr_k=2, mmr_fetch_k=5, hybrid_k=2, hybrid_bm25_k=2)
+
+        with patch(
+            "app.services.retriever_service.BM25Retriever.from_documents",
+            wraps=BM25Retriever.from_documents,
+        ) as spy_bm25:
+            r1 = service.retrieve_lexical("¿Qué certificaciones tiene la Silla Belgrano?")
+            r2 = service.retrieve_lexical("¿Qué certificaciones tiene la Silla Belgrano?")
+
+        assert vs.as_retriever_calls == 0
+        assert spy_bm25.call_count == 1
+        assert service.is_hybrid is False
+        assert "EN 1335" in r1[0].page_content
+        assert r1 == r2
+
+    def test_retrieve_lexical_retorna_lista_vacia_en_docstore_vacio_o_mock(self):
+        from app.services.retriever_service import RetrieverService
+
+        mock_vs = MagicMock()
+        service_mock = RetrieverService(mock_vs)
+        assert service_mock.retrieve_lexical("consulta") == []
+        assert service_mock.retrieve_lexical("consulta") == []
+        mock_vs.as_retriever.assert_not_called()
+
+        empty_vs = SimpleNamespace(docstore=SimpleNamespace(_dict={}), as_retriever=MagicMock())
+        service_empty = RetrieverService(empty_vs)
+        assert service_empty.retrieve_lexical("consulta") == []
+        empty_vs.as_retriever.assert_not_called()
+
+    def test_retrieve_hybrid_reutiliza_slots_denso_y_lexico_ya_construidos(self):
+        from app.services.retriever_service import RetrieverService
+
+        doc_a = Document(page_content="Sofá Patagonia.", metadata={"source": "a.md"})
+        doc_b = Document(page_content="Butaca Mendoza.", metadata={"source": "b.md"})
+        doc_c = Document(page_content="Silla Belgrano.", metadata={"source": "c.md"})
+        docs = [doc_a, doc_b, doc_c]
+        vs = _FakeVectorStore(docs, dense_fn=lambda _q: [doc_b, doc_a, doc_c])
+        service = RetrieverService(vs, mmr_k=3, mmr_fetch_k=5, hybrid_k=2, hybrid_bm25_k=3)
+
+        with patch(
+            "app.services.retriever_service.BM25Retriever.from_documents",
+            wraps=BM25Retriever.from_documents,
+        ) as spy_bm25:
+            dense_res = service.retrieve_dense("Butaca Mendoza")
+            lexical_res = service.retrieve_lexical("Butaca Mendoza")
+            hybrid_res = service.retrieve_hybrid("Butaca Mendoza")
+
+        assert len(dense_res) == 3
+        assert lexical_res[0] == doc_b
+        assert vs.as_retriever_calls == 1
+        assert spy_bm25.call_count == 1
+        assert service.is_hybrid is True
+        assert len(hybrid_res) == 2
+        assert len({d.page_content for d in hybrid_res}) == len(hybrid_res)
+
+    def test_retrieve_hybrid_cae_a_denso_en_docstore_vacio_sin_truncar(self):
+        from app.services.retriever_service import RetrieverService
+
+        dense_docs = [Document(page_content=f"Doc {i}", metadata={"source": f"{i}.md"}) for i in range(4)]
+        mock_vs = MagicMock()
+        mock_vs.as_retriever.return_value = RunnableLambda(lambda _q: dense_docs)
+        service = RetrieverService(mock_vs, mmr_k=4, mmr_fetch_k=10, hybrid_k=2)
+
+        results = service.retrieve_hybrid("consulta")
+
+        assert service.is_hybrid is False
+        assert results == dense_docs
