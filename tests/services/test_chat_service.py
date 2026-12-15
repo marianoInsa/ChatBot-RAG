@@ -580,3 +580,107 @@ class TestChatService:
             results = service.retrieve("Documento")
 
         assert len(results) == 2
+
+
+    def test_chat_service_inyecta_retriever_service_personalizado(self):
+        from app.services.chat_service import ChatService
+
+        mock_vs = MagicMock()
+        mock_model = MagicMock()
+        reply = MagicMock()
+        reply.content = "Respuesta usando retriever inyectado."
+        mock_model.invoke.return_value = reply
+
+        custom_docs = [
+            Document(page_content="Butaca Mendoza.", metadata={"source": "catalogo.md"})
+        ]
+        custom_retriever = MagicMock()
+        custom_retriever.retrieve.return_value = custom_docs
+
+        with patch("app.services.chat_service.get_settings") as mock_get_settings:
+            mock_settings = MagicMock()
+            mock_settings.max_context_length = 500
+            mock_settings.max_retrieval_query_chars = 400
+            mock_settings.max_history_messages = 10
+            mock_settings.max_history_chars = 3000
+            mock_get_settings.return_value = mock_settings
+
+            service = ChatService(
+                vector_store=mock_vs,
+                chat_model=mock_model,
+                retriever_service=custom_retriever,
+            )
+
+        assert service.retriever_service is custom_retriever
+        assert service.retrieve("Butaca") == custom_docs
+        trace = service.chat("¿Qué es la Butaca Mendoza?")
+        assert trace.response == "Respuesta usando retriever inyectado."
+        assert custom_retriever.retrieve.call_count == 2
+        mock_vs.as_retriever.assert_not_called()
+
+    def test_chat_service_crea_retriever_service_por_defecto_desde_settings(self):
+        from app.services.retriever_service import RetrieverService
+
+        mock_vs = MagicMock()
+        service = self._create_service(mock_vs, MagicMock())
+
+        assert isinstance(service.retriever_service, RetrieverService)
+        assert service.retriever_service.vector_store is mock_vs
+        assert service.retriever_service.mmr_k == 5
+        assert service.retriever_service.mmr_fetch_k == 20
+        assert service.retriever_service.mmr_lambda_mult == 0.5
+
+
+    def test_chat_service_retrieve_propaga_mode_opcional_y_mantiene_retrocompatibilidad(self):
+        from types import SimpleNamespace
+        from langchain_core.runnables import RunnableLambda
+        from app.services.chat_service import ChatService
+        from app.services.retriever_service import RetrieverService
+
+        mock_vs = MagicMock()
+        mock_model = MagicMock()
+        custom_retriever = MagicMock()
+        custom_retriever.retrieve.return_value = [
+            Document(page_content="Doc", metadata={"source": "a.md"})
+        ]
+
+        with patch("app.services.chat_service.get_settings") as mock_get_settings:
+            mock_settings = MagicMock()
+            mock_settings.max_context_length = 500
+            mock_get_settings.return_value = mock_settings
+            service = ChatService(
+                vector_store=mock_vs,
+                chat_model=mock_model,
+                retriever_service=custom_retriever,
+            )
+
+        service.retrieve("consulta")
+        custom_retriever.retrieve.assert_called_once_with("consulta")
+
+        custom_retriever.retrieve.reset_mock()
+        service.retrieve("consulta", mode="lexical")
+        custom_retriever.retrieve.assert_called_once_with("consulta", mode="lexical")
+
+        docs = [
+            Document(page_content="Sofá Patagonia.", metadata={"source": "a.md"}),
+            Document(page_content="Silla Belgrano certificación EN 1335.", metadata={"source": "b.md"}),
+        ]
+        as_retriever_mock = MagicMock(return_value=RunnableLambda(lambda _q: [docs[0]]))
+        fake_vs = SimpleNamespace(
+            docstore=SimpleNamespace(_dict={"0": docs[0], "1": docs[1]}),
+            as_retriever=as_retriever_mock,
+        )
+        real_rs = RetrieverService(fake_vs, mmr_k=2, mmr_fetch_k=4, hybrid_k=2, hybrid_bm25_k=2)
+        with patch("app.services.chat_service.get_settings") as mock_get_settings:
+            mock_settings = MagicMock()
+            mock_settings.max_context_length = 500
+            mock_get_settings.return_value = mock_settings
+            real_chat = ChatService(
+                vector_store=fake_vs,
+                chat_model=mock_model,
+                retriever_service=real_rs,
+            )
+
+        lex_results = real_chat.retrieve("certificación EN 1335", mode="lexical")
+        as_retriever_mock.assert_not_called()
+        assert any("EN 1335" in d.page_content for d in lex_results)

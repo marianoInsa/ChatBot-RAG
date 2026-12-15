@@ -69,7 +69,7 @@ The project follows a clean, modular architecture designed for maintainability a
 │   ├── config               # Configuration settings and environment variable management
 │   ├── loaders              # Strategies for data ingestion (PDF, Markdown, Web scraping)
 │   ├── models               # Pydantic data models for request/response validation
-│   ├── services             # Core business logic (RAG orchestration, Chunking, Ingestion, Hybrid search)
+│   ├── services             # Core business logic (RAG orchestration, Retrieval, Chunking, Ingestion)
 │   └── main.py              # FastAPI entry point (API only)
 ├── tests                    # Unit tests for the application
 ├── .streamlit
@@ -90,7 +90,7 @@ The project follows a clean, modular architecture designed for maintainability a
 **Detailed Breakdown**
 
 - `app/llms` & `app/embedding_models`: Contains the **Factory** logic to instantiate the correct model provider based on user configuration or environment variables.
-- `app/services`: Implements the **Service Layer**. `ChatService` handles the RAG flow (Retrieve + Generate), `ChunkingService` owns structure-aware splitting and deduplication, `DataIngestionService` manages corpus loading and atomic FAISS persistence, and `hybrid_search_service` provides cached BM25 + RRF hybrid retrieval.
+- `app/services`: Implements the **Service Layer**. `RetrieverService` owns the full retrieval pipeline with independent `dense` (FAISS MMR), `lexical` (cached Spanish BM25), and `hybrid` (RRF fusion) search modes configurable via `RETRIEVAL_MODE` or per-call `mode`, plus dense fallback and selective startup warm-up; `ChatService` delegates retrieval to `RetrieverService` and handles conversation history, context formatting, grounding prompts, source attribution, and LLM fallback generation; `ChunkingService` owns structure-aware splitting and deduplication; and `DataIngestionService` manages corpus loading and atomic FAISS persistence.
 - `app/loaders`: Contains the logic to parse different data sources, normalizing them into a standard format for the vector store.
 - `corpus`: Directory where raw documents (PDF and Markdown) are placed to be ingested by the system.
 - `vector_store`: Versioned FAISS index; rebuilt locally when the corpus changes.

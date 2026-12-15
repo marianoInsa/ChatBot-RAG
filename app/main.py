@@ -25,11 +25,8 @@ from app.models.chat_models import (
 )
 from app.services.chat_service import AllProvidersFailedError, ChatService, ChatTrace
 from app.services.data_service import DataIngestionService
-from app.services.hybrid_search_service import (
-    extract_documents_from_vector_store,
-    get_cached_bm25_retriever,
-)
 from app.services.rate_limiter import InMemoryRateLimiter
+from app.services.retriever_service import RetrieverService
 
 load_dotenv()
 settings = get_settings()
@@ -38,8 +35,9 @@ settings = get_settings()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# variable global para el vector store
+# variables globales para el vector store y el servicio de recuperación
 vector_store = None
+retriever_service: RetrieverService | None = None
 rate_limiter = InMemoryRateLimiter(
     window_seconds=settings.rate_limit_window_seconds,
     max_clients=settings.rate_limit_max_clients,
@@ -153,6 +151,12 @@ def _enforce_rate_limit(
         )
 
 
+def _resolve_retriever_service(vs: Any) -> RetrieverService | None:
+    if retriever_service is not None and retriever_service.vector_store is vs:
+        return retriever_service
+    return None
+
+
 def _execute_single_provider_chat(
     vs: Any,
     chat_model: Any,
@@ -160,7 +164,11 @@ def _execute_single_provider_chat(
     history: Sequence[ChatHistoryMessage],
     provider_name: ProviderName,
 ) -> ChatTrace:
-    chat_service = ChatService(vs, chat_model)
+    chat_service = ChatService(
+        vs,
+        chat_model,
+        retriever_service=_resolve_retriever_service(vs),
+    )
     if history:
         return chat_service.chat(question, history=history, provider_name=provider_name)
     try:
@@ -175,7 +183,11 @@ def _execute_auto_chat(
     question: str,
     history: Sequence[ChatHistoryMessage],
 ) -> ChatTrace:
-    chat_service = ChatService(vs, candidates[0][1])
+    chat_service = ChatService(
+        vs,
+        candidates[0][1],
+        retriever_service=_resolve_retriever_service(vs),
+    )
     return chat_service.chat_with_fallback(
         question,
         candidates,
@@ -186,19 +198,21 @@ def _execute_auto_chat(
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # INICIALIZACIÓN DE SERVICIOS
-    global vector_store
+    global vector_store, retriever_service
     try:
+        current_settings = get_settings()
         embeddings = get_embeddings()
         if embeddings is None:
             raise ValueError("Modelo de embeddings no soportado.")
         data_service = DataIngestionService(embeddings)
         vector_store = data_service.load_vector_store()
-        docs = extract_documents_from_vector_store(vector_store)
-        if docs:
-            get_cached_bm25_retriever(vector_store, docs, k=settings.hybrid_bm25_k)
+        retriever_service = RetrieverService.from_settings(vector_store, current_settings)
+        retriever_service.warmup()
 
         logger.info("Vector store cargado correctamente.")
     except Exception as e:
+        vector_store = None
+        retriever_service = None
         logger.error(f"Error al cargar los servicios: {type(e).__name__}")
         raise
 
@@ -390,7 +404,11 @@ def rag_chain(request: ChatQuestion | dict) -> ChatResponse:
     if chat_model is None:
         raise ValueError("Modelo de chat no soportado.")
 
-    chat_service = ChatService(vector_store, chat_model)
+    chat_service = ChatService(
+        vector_store,
+        chat_model,
+        retriever_service=_resolve_retriever_service(vector_store),
+    )
     trace = (
         chat_service.chat(question, history=history, provider_name=model_provider)
         if history

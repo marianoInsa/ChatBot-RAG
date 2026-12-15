@@ -1,7 +1,7 @@
 from functools import lru_cache
 import json
 from pathlib import Path
-from typing import Annotated, Any, List
+from typing import Annotated, Any, List, Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -67,6 +67,7 @@ class Settings(BaseSettings):
     mmr_fetch_k: int = 50  # chunks candidatos
     mmr_lambda_mult: float = 0.5  # balance entre similarity y diversity
 
+    retrieval_mode: Literal["dense", "lexical", "hybrid"] = "hybrid"
     hybrid_k: int = 14
     hybrid_bm25_k: int = 30
     hybrid_rrf_k: int = 60

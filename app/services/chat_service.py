@@ -5,21 +5,16 @@ from textwrap import dedent
 import unicodedata
 from typing import Any, List, Literal, Sequence
 
-from langchain.retrievers import EnsembleRetriever
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.retrievers import BaseRetriever
 
 from app.config.config import get_settings
 from app.llms.response_utils import clean_model_response, extract_text_content
 from app.loaders.normalizer import sanitize_source
 from app.models.chat_models import ChatHistoryMessage, ProviderName, SourceReference
-from app.services.hybrid_search_service import (
-    build_hybrid_retriever,
-    extract_documents_from_vector_store,
-)
+from app.services.retriever_service import RetrieverService, SearchMode
 
 logger = logging.getLogger(__name__)
 
@@ -38,11 +33,20 @@ class ChatTrace:
 
 
 class ChatService:
-    def __init__(self, vector_store: FAISS, chat_model: BaseChatModel):
+    def __init__(
+        self,
+        vector_store: FAISS,
+        chat_model: BaseChatModel,
+        retriever_service: RetrieverService | None = None,
+    ):
         self.settings = get_settings()
         self.vector_store: FAISS = vector_store
         self.chat_model: BaseChatModel = chat_model
-        self.retriever: BaseRetriever = self._build_retriever()
+        self.retriever_service: RetrieverService = (
+            retriever_service
+            if retriever_service is not None
+            else RetrieverService.from_settings(vector_store, self.settings)
+        )
         self.prompt: ChatPromptTemplate = self._build_prompt()
         self.prompt_with_history: ChatPromptTemplate = self._build_prompt_with_history()
 
@@ -50,35 +54,10 @@ class ChatService:
         value = getattr(self.settings, name, default)
         return value if isinstance(value, int) and not isinstance(value, bool) else default
 
-    def _build_retriever(self) -> BaseRetriever:
-        dense_retriever = self.vector_store.as_retriever(
-            search_type="mmr",  # Maximal Marginal Relevance
-            search_kwargs={
-                "k": self.settings.mmr_k,
-                "fetch_k": self.settings.mmr_fetch_k,
-                "lambda_mult": self.settings.mmr_lambda_mult,
-            },
-        )
-        docs = extract_documents_from_vector_store(self.vector_store)
-        if not docs:
-            return dense_retriever
-
-        bm25_k = self._int_setting("hybrid_bm25_k", 30)
-        rrf_k = self._int_setting("hybrid_rrf_k", 60)
-        return build_hybrid_retriever(
-            self.vector_store,
-            dense_retriever,
-            docs,
-            bm25_k=bm25_k,
-            rrf_k=rrf_k,
-        )
-
-    def retrieve(self, query: str) -> List[Document]:
-        logger.info("Recuperando documentos...")
-        relevant_docs = self.retriever.invoke(query)
-        if isinstance(self.retriever, EnsembleRetriever):
-            return relevant_docs[: self._int_setting("hybrid_k", 14)]
-        return relevant_docs
+    def retrieve(self, query: str, *, mode: SearchMode | None = None) -> List[Document]:
+        if mode is None:
+            return self.retriever_service.retrieve(query)
+        return self.retriever_service.retrieve(query, mode=mode)
 
     def _build_prompt(self) -> ChatPromptTemplate:
         system_template = dedent("""
