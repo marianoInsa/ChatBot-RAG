@@ -55,8 +55,8 @@
 | 1 | Validar configuración `rate_limit_*` al arranque (`ge=1`) | Hecho | `e9cdddd` |
 | 2 | Crear `app/services/rate_limit_service.py` (`InMemoryRateLimiter` + `RateLimitService`) | Hecho | `92b40ad` |
 | 3 | Simplificar `app/main.py`, proteger `/rag/*`, eliminar `rate_limiter.py` y migrar tests | Hecho | `02ae850` |
-| 4 | Fijar `apiMaxReplicas = 1` en infra y actualizar `README.md` | Hecho | *(en curso)* |
-| 5 | Compuertas finales, auditoría OPSEC, actualizar evidencia y abrir PR | Pendiente | — |
+| 4 | Fijar `apiMaxReplicas = 1` en infra y actualizar `README.md` | Hecho | `f783ec3` |
+| 5 | Compuertas finales, auditoría OPSEC, actualizar evidencia y abrir PR | Hecho | *(listo para push/PR)* |
 
 ---
 
@@ -96,11 +96,11 @@
 - [x] Actualizar plan y commitear (`chore(infra): pin API max replicas to 1 and document rate-limit trade-off`).
 
 ### Fase 5 — Compuertas Finales, Auditoría OPSEC y PR
-- [ ] Ejecutar `ruff check app evals tests streamlit_app.py`.
-- [ ] Ejecutar suite unitaria (`pytest -m "not integration and not e2e and not live_models" --cov=app --cov-report=term-missing --cov-fail-under=80`).
-- [ ] Ejecutar suite de integración (`pytest tests/integration -v`).
-- [ ] Verificar cero referencias residuales a `rate_limiter`, `vector_store/` intacto y auditoría OPSEC sobre `git diff main...HEAD`.
-- [ ] Actualizar plan con evidencia final, commitear y solicitar confirmación para push/PR (`Closes #21`).
+- [x] Ejecutar `ruff check app evals tests streamlit_app.py` (`All checks passed!`).
+- [x] Ejecutar suite unitaria (`pytest -m "not integration and not e2e and not live_models" --cov=app --cov-report=term-missing --cov-fail-under=80` → `329 passed, 21 deselected`, `93.52%` cobertura global).
+- [x] Ejecutar suite de integración (`pytest tests/integration -v` → `16 passed`).
+- [x] Verificar cero referencias residuales a `rate_limiter` en `app/`, `vector_store/` intacto y auditoría OPSEC sobre `git diff main...HEAD` (repo `PUBLIC`, sin secretos ni identificadores sensibles).
+- [x] Actualizar plan con evidencia final, commitear y solicitar confirmación para push/PR (`Closes #21`).
 
 ---
 
@@ -110,4 +110,5 @@
 - **Fase 1:** Validación `Field(default=..., ge=1)` agregada en `app/config/config.py` (`e9cdddd`) para `rate_limit_window_seconds`, `rate_limit_public_requests`, `rate_limit_service_requests`, `rate_limit_service_client_requests` y `rate_limit_max_clients`. RED verificado (`10 failed, 4 passed`: `DID NOT RAISE ValidationError`) → GREEN (`14 passed`, `ruff check`: `All checks passed!`).
 - **Fase 2:** `app/services/rate_limit_service.py` creado (`92b40ad`) en dos incrementos TDD: 2A (`InMemoryRateLimiter` + comentarios `shortcut:` + eviction de expirados: `ModuleNotFoundError` → `6 passed`) y 2B (`RateLimitService` agnóstico de FastAPI con orden cliente→global, `rate_limit_enabled`, sanitización/truncado a 128 chars y `max_clients` fijo en construcción: `ImportError` → `12 passed`, `ruff check`: `All checks passed!`).
 - **Fase 3:** `app/main.py` refactorizado (`02ae850`) para delegar el control de tasa en `RateLimitService`, proteger `/rag/*` vía `dependencies=[Depends(_enforce_public_rate_limit)]` con comentario de remoción futura, y eliminar `app/services/rate_limiter.py` y `tests/services/test_rate_limiter.py`. RED verificado en `tests/test_main.py` (`2 failed`: `429 != 200` y `200 != 429`) → GREEN (`54 passed` en `test_main.py` + `test_rate_limit_service.py` + `test_config.py`, `16 passed` en `tests/integration/test_rag_integration.py`, `ruff check`: `All checks passed!`, cero referencias residuales en `app/`).
-- **Fase 4:** `infra/main.bicep` y `infra/deploy.ps1` fijados a `apiMaxReplicas = 1` / `$ApiMaxReplicas = 1`, y `README.md` actualizado con `RateLimitService` y el trade-off de réplica única.
+- **Fase 4:** `infra/main.bicep` y `infra/deploy.ps1` fijados a `apiMaxReplicas = 1` / `$ApiMaxReplicas = 1`, y `README.md` actualizado con `RateLimitService` y el trade-off de réplica única (`f783ec3`).
+- **Fase 5:** Compuertas finales aprobadas: `ruff check` (`All checks passed!`), suite unitaria (`329 passed, 21 deselected`, `93.52%` cobertura global; `rate_limit_service.py` `100%`, `config.py` `99%`, `main.py` `88%`), integración FAISS real (`16 passed`), cero referencias residuales a `rate_limiter` en `app/`, `vector_store/` intacto y auditoría OPSEC limpia sobre repo `PUBLIC`. Pendiente confirmación del usuario para push y apertura de PR (`Closes #21`).
