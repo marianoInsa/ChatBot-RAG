@@ -51,8 +51,8 @@
 
 | Fase | Descripción | Estado | Commit |
 | :--- | :--- | :--- | :--- |
-| 0 | Crear rama `fix/rate-limit-service` y plan en `/docs` | Hecho | *(en curso)* |
-| 1 | Validar configuración `rate_limit_*` al arranque (`ge=1`) | Pendiente | — |
+| 0 | Crear rama `fix/rate-limit-service` y plan en `/docs` | Hecho | `6210c26` |
+| 1 | Validar configuración `rate_limit_*` al arranque (`ge=1`) | Hecho | *(en curso)* |
 | 2 | Crear `app/services/rate_limit_service.py` (`InMemoryRateLimiter` + `RateLimitService`) | Pendiente | — |
 | 3 | Simplificar `app/main.py`, proteger `/rag/*`, eliminar `rate_limiter.py` y migrar tests | Pendiente | — |
 | 4 | Fijar `apiMaxReplicas = 1` en infra y actualizar `README.md` | Pendiente | — |
@@ -68,10 +68,10 @@
 - [x] Commit atómico inicial del plan (`docs: add strict-TDD plan for issue #21`).
 
 ### Fase 1 — Validación de Configuración al Arranque
-- [ ] **RED**: Tests parametrizados en `tests/test_config.py` para rechazo (`ValidationError`) con `0` y `-1`, y aceptación de `1` en las 5 variables `RATE_LIMIT_*`. Verificar fallo esperado.
-- [ ] **GREEN**: Agregar `Field(default=..., ge=1)` en `app/config/config.py`.
-- [ ] **Verificar**: `pytest tests/test_config.py -v` y `ruff check app evals tests streamlit_app.py`.
-- [ ] Actualizar plan y commitear (`fix(config): validate positive rate-limit settings at startup`).
+- [x] **RED**: Tests parametrizados en `tests/test_config.py` para rechazo (`ValidationError`) con `0` y `-1`, y aceptación de `1` en las 5 variables `RATE_LIMIT_*`. Verificar fallo esperado (`10 failed, 4 passed`: `DID NOT RAISE ValidationError`).
+- [x] **GREEN**: Agregar `Field(default=..., ge=1)` en `app/config/config.py`.
+- [x] **Verificar**: `pytest tests/test_config.py -v` (`14 passed`) y `ruff check app evals tests streamlit_app.py` (`All checks passed!`).
+- [x] Actualizar plan y commitear (`fix(config): validate positive rate-limit settings at startup`).
 
 ### Fase 2 — `app/services/rate_limit_service.py`
 - [ ] **RED (2A)**: Migrar algoritmo en `tests/services/test_rate_limit_service.py` + eviction de buckets expirados + `limit <= 0` / `reset()`. Verificar `ModuleNotFoundError`.
@@ -106,4 +106,5 @@
 
 ## Registro de Progreso y Evidencia
 
-- **Fase 0:** Rama `fix/rate-limit-service` creada desde `main` y plan inicial registrado en `docs/plan-issue-21-rate-limit-service.md`.
+- **Fase 0:** Rama `fix/rate-limit-service` creada desde `main` y plan inicial registrado en `docs/plan-issue-21-rate-limit-service.md` (`6210c26`).
+- **Fase 1:** Validación `Field(default=..., ge=1)` agregada en `app/config/config.py` para `rate_limit_window_seconds`, `rate_limit_public_requests`, `rate_limit_service_requests`, `rate_limit_service_client_requests` y `rate_limit_max_clients`. RED verificado (`10 failed, 4 passed`: `DID NOT RAISE ValidationError`) → GREEN (`14 passed`, `ruff check`: `All checks passed!`).

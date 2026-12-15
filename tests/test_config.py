@@ -88,3 +88,42 @@ def test_settings_rechaza_retrieval_mode_invalido(monkeypatch):
             Settings(_env_file=None)
     finally:
         get_settings.cache_clear()
+
+
+@pytest.mark.parametrize(
+    "env_var",
+    [
+        "RATE_LIMIT_WINDOW_SECONDS",
+        "RATE_LIMIT_PUBLIC_REQUESTS",
+        "RATE_LIMIT_SERVICE_REQUESTS",
+        "RATE_LIMIT_SERVICE_CLIENT_REQUESTS",
+        "RATE_LIMIT_MAX_CLIENTS",
+    ],
+)
+@pytest.mark.parametrize("invalid_value", ["0", "-1"])
+def test_settings_rechaza_rate_limit_no_positivo(monkeypatch, env_var, invalid_value):
+    monkeypatch.setenv(env_var, invalid_value)
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(ValidationError):
+            Settings(_env_file=None)
+    finally:
+        get_settings.cache_clear()
+
+
+def test_settings_acepta_rate_limit_minimo_uno(monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_WINDOW_SECONDS", "1")
+    monkeypatch.setenv("RATE_LIMIT_PUBLIC_REQUESTS", "1")
+    monkeypatch.setenv("RATE_LIMIT_SERVICE_REQUESTS", "1")
+    monkeypatch.setenv("RATE_LIMIT_SERVICE_CLIENT_REQUESTS", "1")
+    monkeypatch.setenv("RATE_LIMIT_MAX_CLIENTS", "1")
+    get_settings.cache_clear()
+    try:
+        s = Settings(_env_file=None)
+        assert s.rate_limit_window_seconds == 1
+        assert s.rate_limit_public_requests == 1
+        assert s.rate_limit_service_requests == 1
+        assert s.rate_limit_service_client_requests == 1
+        assert s.rate_limit_max_clients == 1
+    finally:
+        get_settings.cache_clear()
