@@ -25,6 +25,7 @@ class TestRetrieverServiceConfig:
             hybrid_k=8,
             hybrid_bm25_k=15,
             hybrid_rrf_k=40,
+            retrieval_mode="lexical",
         )
 
         service = RetrieverService.from_settings(vs, settings)
@@ -37,6 +38,7 @@ class TestRetrieverServiceConfig:
         assert service.hybrid_bm25_k == 15
         assert service.hybrid_rrf_k == 40
         assert service.weights == (0.5, 0.5)
+        assert service.default_mode == "lexical"
 
     @patch("app.services.retriever_service.get_settings")
     def test_from_settings_sin_argumentos_usa_get_settings(self, mock_get_settings):
@@ -73,6 +75,7 @@ class TestRetrieverServiceConfig:
         mock_settings.hybrid_k = MagicMock()
         mock_settings.hybrid_bm25_k = "30"
         mock_settings.hybrid_rrf_k = False
+        mock_settings.retrieval_mode = True
 
         service = RetrieverService.from_settings(vs, mock_settings)
 
@@ -82,6 +85,7 @@ class TestRetrieverServiceConfig:
         assert service.hybrid_k == 14
         assert service.hybrid_bm25_k == 30
         assert service.hybrid_rrf_k == 60
+        assert service.default_mode == "hybrid"
 
     def test_from_settings_rechaza_rangos_numericos_invalidos(self):
         from app.services.retriever_service import RetrieverService
@@ -91,6 +95,8 @@ class TestRetrieverServiceConfig:
             RetrieverService.from_settings(vs, Settings(mmr_k=60, mmr_fetch_k=50))
         with pytest.raises(ValueError):
             RetrieverService.from_settings(vs, Settings(mmr_k=0))
+        with pytest.raises(ValueError):
+            RetrieverService.from_settings(vs, SimpleNamespace(retrieval_mode="invalid"))
 
     def test_propiedades_son_solo_lectura(self):
         from app.services.retriever_service import RetrieverService
@@ -106,6 +112,7 @@ class TestRetrieverServiceConfig:
             ("hybrid_bm25_k", 15),
             ("hybrid_rrf_k", 30),
             ("weights", (0.7, 0.3)),
+            ("default_mode", "dense"),
             ("is_hybrid", True),
         ):
             with pytest.raises(AttributeError):
@@ -124,14 +131,22 @@ class TestRetrieverServiceConfig:
         from app.services.retriever_service import RetrieverService
 
         vs = MagicMock()
-        s1 = RetrieverService(vs, mmr_k=10, mmr_fetch_k=10, mmr_lambda_mult=0.0, weights=(1.0, 0.0))
-        s2 = RetrieverService(vs, mmr_k=10, mmr_fetch_k=10, mmr_lambda_mult=1.0, weights=(0.0, 1.0))
+        s1 = RetrieverService(
+            vs, mmr_k=10, mmr_fetch_k=10, mmr_lambda_mult=0.0, weights=(1.0, 0.0), default_mode="dense"
+        )
+        s2 = RetrieverService(
+            vs, mmr_k=10, mmr_fetch_k=10, mmr_lambda_mult=1.0, weights=(0.0, 1.0), default_mode="lexical"
+        )
+        s3 = RetrieverService(vs, default_mode="hybrid")
 
         assert s1.mmr_fetch_k == 10
         assert s1.mmr_lambda_mult == 0.0
         assert s1.weights == (1.0, 0.0)
+        assert s1.default_mode == "dense"
         assert s2.mmr_lambda_mult == 1.0
         assert s2.weights == (0.0, 1.0)
+        assert s2.default_mode == "lexical"
+        assert s3.default_mode == "hybrid"
 
     @pytest.mark.parametrize(
         "use_none_vs,kwargs",
@@ -181,6 +196,12 @@ class TestRetrieverServiceConfig:
             (False, {"weights": (0.5, float("inf"))}),
             (False, {"weights": (True, 0.5)}),
             (False, {"weights": ("0.5", 0.5)}),
+            (False, {"default_mode": ""}),
+            (False, {"default_mode": "DENSE"}),
+            (False, {"default_mode": "bm25"}),
+            (False, {"default_mode": None}),
+            (False, {"default_mode": True}),
+            (False, {"default_mode": 123}),
         ],
     )
     def test_validacion_parametros_invalidos_lanza_value_error(self, use_none_vs, kwargs):

@@ -1,6 +1,9 @@
 """Tests para configuración externa vía Settings y sincronía de .env.example."""
 from pathlib import Path
 
+from pydantic import ValidationError
+import pytest
+
 from app.config.config import Settings, get_settings
 
 
@@ -9,6 +12,7 @@ def test_settings_respeta_overrides_por_entorno_sin_recargar(monkeypatch):
     monkeypatch.setenv("CHUNK_OVERLAP", "120")
     monkeypatch.setenv("MARKDOWN_CHUNK_SIZE", "1600")
     monkeypatch.setenv("HYBRID_K", "12")
+    monkeypatch.setenv("RETRIEVAL_MODE", "dense")
     monkeypatch.setenv("MAX_CONTEXT_LENGTH", "10000")
     monkeypatch.setenv("GROQ_MODEL", "custom-groq")
     monkeypatch.setenv("GOOGLE_MODEL", "custom-gemini")
@@ -28,6 +32,7 @@ def test_settings_respeta_overrides_por_entorno_sin_recargar(monkeypatch):
         assert s.chunk_overlap == 120
         assert s.markdown_chunk_size == 1600
         assert s.hybrid_k == 12
+        assert s.retrieval_mode == "dense"
         assert s.max_context_length == 10000
         assert s.groq_model == "custom-groq"
         assert s.google_model == "custom-gemini"
@@ -59,6 +64,7 @@ def test_env_example_documenta_variables_operativas_sin_secretos():
         "MARKDOWN_CHUNK_SIZE=",
         "DEDUP_SIMILARITY_THRESHOLD=",
         "HF_LOCAL_FILES_ONLY=",
+        "RETRIEVAL_MODE=",
         "HYBRID_K=",
         "MAX_CONTEXT_LENGTH=",
         "WEB_MAX_RETRIES=",
@@ -72,3 +78,13 @@ def test_env_example_documenta_variables_operativas_sin_secretos():
 
     assert "gsk_" not in text
     assert "AIza" not in text
+
+
+def test_settings_rechaza_retrieval_mode_invalido(monkeypatch):
+    monkeypatch.setenv("RETRIEVAL_MODE", "invalid")
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(ValidationError):
+            Settings(_env_file=None)
+    finally:
+        get_settings.cache_clear()

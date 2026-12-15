@@ -5,7 +5,7 @@ import logging
 import math
 import re
 import threading
-from typing import Any
+from typing import Any, Literal
 import weakref
 
 from langchain.retrievers import EnsembleRetriever
@@ -17,6 +17,9 @@ from nltk.corpus import stopwords
 from nltk.stem import SnowballStemmer
 
 from app.config.config import get_settings
+
+SearchMode = Literal["dense", "lexical", "hybrid"]
+VALID_SEARCH_MODES = frozenset({"dense", "lexical", "hybrid"})
 
 logger = logging.getLogger(__name__)
 _STEMMER = SnowballStemmer("spanish")
@@ -119,6 +122,19 @@ def _validate_lambda_mult(value: Any) -> float:
     return parsed
 
 
+def _validate_search_mode(value: Any) -> SearchMode:
+    if not isinstance(value, str) or value not in VALID_SEARCH_MODES:
+        raise ValueError("mode debe ser 'dense', 'lexical' o 'hybrid'.")
+    return value  # type: ignore[return-value]
+
+
+def _resolve_search_mode(settings: Any, name: str, default: SearchMode) -> SearchMode:
+    value = getattr(settings, name, default)
+    if not isinstance(value, str):
+        return default
+    return _validate_search_mode(value)
+
+
 def _validate_weights(weights: Any) -> tuple[float, float]:
     if not isinstance(weights, tuple) or len(weights) != 2:
         raise ValueError("weights debe ser una tupla de exactamente 2 números.")
@@ -145,6 +161,7 @@ class RetrieverService:
     DEFAULT_HYBRID_BM25_K = 30
     DEFAULT_HYBRID_RRF_K = 60
     DEFAULT_HYBRID_WEIGHTS: tuple[float, float] = (0.5, 0.5)
+    DEFAULT_SEARCH_MODE: SearchMode = "hybrid"
 
     def __init__(
         self,
@@ -157,6 +174,7 @@ class RetrieverService:
         hybrid_bm25_k: int = DEFAULT_HYBRID_BM25_K,
         hybrid_rrf_k: int = DEFAULT_HYBRID_RRF_K,
         weights: tuple[float, float] = DEFAULT_HYBRID_WEIGHTS,
+        default_mode: SearchMode = DEFAULT_SEARCH_MODE,
     ) -> None:
         if vector_store is None:
             raise ValueError("vector_store no puede ser None.")
@@ -174,6 +192,7 @@ class RetrieverService:
         self._hybrid_bm25_k = _validate_positive_int(hybrid_bm25_k, "hybrid_bm25_k")
         self._hybrid_rrf_k = _validate_positive_int(hybrid_rrf_k, "hybrid_rrf_k")
         self._weights = _validate_weights(weights)
+        self._default_mode = _validate_search_mode(default_mode)
 
         self._retriever: BaseRetriever | None = None
         self._retriever_lock = threading.Lock()
@@ -199,6 +218,9 @@ class RetrieverService:
             ),
             hybrid_rrf_k=_resolve_int(
                 resolved, "hybrid_rrf_k", cls.DEFAULT_HYBRID_RRF_K
+            ),
+            default_mode=_resolve_search_mode(
+                resolved, "retrieval_mode", cls.DEFAULT_SEARCH_MODE
             ),
         )
 
@@ -233,6 +255,10 @@ class RetrieverService:
     @property
     def weights(self) -> tuple[float, float]:
         return self._weights
+
+    @property
+    def default_mode(self) -> SearchMode:
+        return self._default_mode
 
     @property
     def is_hybrid(self) -> bool:

@@ -43,8 +43,8 @@
 
 | Fase | Descripción | Estado | Commit |
 | :--- | :--- | :--- | :--- |
-| 0 | Crear plan de progreso en `/docs` | Hecho | *(commit inicial)* |
-| 1 | Agregar `Settings.retrieval_mode`, `.env.example` y validación de `SearchMode` en `RetrieverService` | Pendiente | — |
+| 0 | Crear plan de progreso en `/docs` | Hecho | `e17c558` |
+| 1 | Agregar `Settings.retrieval_mode`, `.env.example` y validación de `SearchMode` en `RetrieverService` | Hecho | *(en curso)* |
 | 2 | Implementar slots independientes (sin deadlock) y `retrieve_dense`, `retrieve_lexical`, `retrieve_hybrid` | Pendiente | — |
 | 3 | Agregar dispatcher `retrieve(query, mode=...)`, `warmup(mode=...)` selectivo y `ChatService.retrieve(..., mode=...)` | Pendiente | — |
 | 4 | Actualizar `README.md`, verificar paridad/3 modos en FAISS real, compuertas finales, push y actualizar PR #24 | Pendiente | — |
@@ -59,10 +59,10 @@
 - [x] Commit atómico del plan (`docs: add strict-TDD plan for independent retrieval search modes`).
 
 ### Fase 1 — `Settings.retrieval_mode` y Validación de `SearchMode`
-- [ ] **RED**: Tests en `tests/test_config.py` (`RETRIEVAL_MODE` override, `.env.example`, rechazo de valor inválido) y en `tests/services/test_retriever_service.py` (`default_mode` default/custom/read-only, `from_settings` con `retrieval_mode`, rechazo de valores inválidos).
-- [ ] **GREEN**: Agregar `retrieval_mode` en `app/config/config.py`, `RETRIEVAL_MODE=hybrid` en `.env.example`, y `SearchMode` / `default_mode` / `_validate_search_mode` en `app/services/retriever_service.py`.
-- [ ] **Verificar**: `pytest tests/test_config.py tests/services/test_retriever_service.py -v` y `ruff check`.
-- [ ] Actualizar plan y commitear.
+- [x] **RED**: Tests en `tests/test_config.py` (`RETRIEVAL_MODE` override, `.env.example`, rechazo de valor inválido) y en `tests/services/test_retriever_service.py` (`default_mode` default/custom/read-only, `from_settings` con `retrieval_mode`, rechazo de valores inválidos).
+- [x] **GREEN**: Agregar `retrieval_mode` en `app/config/config.py`, `RETRIEVAL_MODE=hybrid` en `.env.example`, y `SearchMode` / `default_mode` / `_validate_search_mode` en `app/services/retriever_service.py`.
+- [x] **Verificar**: `pytest tests/test_config.py tests/services/test_retriever_service.py -v` y `ruff check`.
+- [x] Actualizar plan y commitear.
 
 ### Fase 2 — Slots Independientes y `retrieve_dense` / `retrieve_lexical` / `retrieve_hybrid`
 - [ ] **RED**: Tests en `tests/services/test_retriever_service.py` para aislamiento de `retrieve_dense`, aislamiento + stemming español + `[]` en docstore vacío/mock de `retrieve_lexical`, y reutilización de slots + RRF + `hybrid_k` en `retrieve_hybrid`.
@@ -87,4 +87,5 @@
 
 ## Registro de Progreso y Evidencia
 
-- **Fase 0:** Plan de desarrollo registrado en `docs/plan-retriever-search-modes.md` sobre `refactor/retriever-service`.
+- **Fase 0:** Plan de desarrollo registrado en `docs/plan-retriever-search-modes.md` (`e17c558`) sobre `refactor/retriever-service`.
+- **Fase 1:** `Settings.retrieval_mode` (`Literal["dense", "lexical", "hybrid"] = "hybrid"`), `.env.example` (`RETRIEVAL_MODE=hybrid`) y validación estricta de `SearchMode`/`default_mode` en `RetrieverService`. RED (`14 failed`) → GREEN (`70 passed` en `test_config.py` + `test_retriever_service.py`, `ruff check`: `All checks passed!`).
