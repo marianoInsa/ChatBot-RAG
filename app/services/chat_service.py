@@ -14,7 +14,7 @@ from app.config.config import get_settings
 from app.llms.response_utils import clean_model_response, extract_text_content
 from app.loaders.normalizer import sanitize_source
 from app.models.chat_models import ChatHistoryMessage, ProviderName, SourceReference
-from app.services.retriever_service import RetrieverService
+from app.services.retriever_service import RetrieverService, SearchMode
 
 logger = logging.getLogger(__name__)
 
@@ -54,8 +54,10 @@ class ChatService:
         value = getattr(self.settings, name, default)
         return value if isinstance(value, int) and not isinstance(value, bool) else default
 
-    def retrieve(self, query: str) -> List[Document]:
-        return self.retriever_service.retrieve(query)
+    def retrieve(self, query: str, *, mode: SearchMode | None = None) -> List[Document]:
+        if mode is None:
+            return self.retriever_service.retrieve(query)
+        return self.retriever_service.retrieve(query, mode=mode)
 
     def _build_prompt(self) -> ChatPromptTemplate:
         system_template = dedent("""

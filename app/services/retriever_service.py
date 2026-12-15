@@ -309,10 +309,16 @@ class RetrieverService:
             )
         return self._hybrid_retriever
 
-    def warmup(self) -> None:
-        """Preconstruye el retriever y calienta la caché BM25 de forma idempotente."""
+    def warmup(self, *, mode: SearchMode | None = None) -> None:
+        """Preconstruye los retrievers necesarios según el modo de búsqueda."""
+        resolved_mode = self._default_mode if mode is None else _validate_search_mode(mode)
         with self._retriever_lock:
-            self._ensure_hybrid_unlocked()
+            if resolved_mode == "dense":
+                self._ensure_dense_unlocked()
+            elif resolved_mode == "lexical":
+                self._ensure_lexical_unlocked()
+            else:
+                self._ensure_hybrid_unlocked()
 
     def retrieve_dense(self, query: str) -> list[Document]:
         """Recupera documentos usando solo búsqueda densa (FAISS MMR)."""
@@ -341,6 +347,11 @@ class RetrieverService:
             return relevant_docs[: self._hybrid_k]
         return relevant_docs
 
-    def retrieve(self, query: str) -> list[Document]:
-        """Recupera documentos relevantes para la consulta."""
+    def retrieve(self, query: str, *, mode: SearchMode | None = None) -> list[Document]:
+        """Recupera documentos según el modo especificado o el modo por defecto."""
+        resolved_mode = self._default_mode if mode is None else _validate_search_mode(mode)
+        if resolved_mode == "dense":
+            return self.retrieve_dense(query)
+        if resolved_mode == "lexical":
+            return self.retrieve_lexical(query)
         return self.retrieve_hybrid(query)

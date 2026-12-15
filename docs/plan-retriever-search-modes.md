@@ -45,8 +45,8 @@
 | :--- | :--- | :--- | :--- |
 | 0 | Crear plan de progreso en `/docs` | Hecho | `e17c558` |
 | 1 | Agregar `Settings.retrieval_mode`, `.env.example` y validación de `SearchMode` en `RetrieverService` | Hecho | `30e9f3c` |
-| 2 | Implementar slots independientes (sin deadlock) y `retrieve_dense`, `retrieve_lexical`, `retrieve_hybrid` | Hecho | *(en curso)* |
-| 3 | Agregar dispatcher `retrieve(query, mode=...)`, `warmup(mode=...)` selectivo y `ChatService.retrieve(..., mode=...)` | Pendiente | — |
+| 2 | Implementar slots independientes (sin deadlock) y `retrieve_dense`, `retrieve_lexical`, `retrieve_hybrid` | Hecho | `975556c` |
+| 3 | Agregar dispatcher `retrieve(query, mode=...)`, `warmup(mode=...)` selectivo y `ChatService.retrieve(..., mode=...)` | Hecho | *(en curso)* |
 | 4 | Actualizar `README.md`, verificar paridad/3 modos en FAISS real, compuertas finales, push y actualizar PR #24 | Pendiente | — |
 
 ---
@@ -71,10 +71,10 @@
 - [x] Actualizar plan y commitear.
 
 ### Fase 3 — Dispatcher `retrieve(query, mode=...)`, `warmup(mode=...)` Selectivo y `ChatService`
-- [ ] **RED**: Tests en `tests/services/test_retriever_service.py` (`retrieve(..., mode=...)`, rechazo de `mode` inválido, `warmup(mode=...)` selectivo, concurrencia multi-hilo sin deadlocks mezclando los 3 modos) y en `tests/services/test_chat_service.py` (`ChatService.retrieve(..., mode=...)` y retrocompatibilidad).
-- [ ] **GREEN**: Implementar `mode` en `RetrieverService.retrieve()`, `RetrieverService.warmup()` y `ChatService.retrieve()`.
-- [ ] **Verificar**: `pytest tests/services/test_retriever_service.py tests/services/test_chat_service.py tests/test_main.py tests/test_config.py -v` y `ruff check`.
-- [ ] Actualizar plan y commitear.
+- [x] **RED**: Tests en `tests/services/test_retriever_service.py` (`retrieve(..., mode=...)`, rechazo de `mode` inválido, `warmup(mode=...)` selectivo, concurrencia multi-hilo sin deadlocks mezclando los 3 modos) y en `tests/services/test_chat_service.py` (`ChatService.retrieve(..., mode=...)` y retrocompatibilidad).
+- [x] **GREEN**: Implementar `mode` en `RetrieverService.retrieve()`, `RetrieverService.warmup()` y `ChatService.retrieve()`.
+- [x] **Verificar**: `pytest tests/services/test_retriever_service.py tests/services/test_chat_service.py tests/test_main.py tests/test_config.py -v` y `ruff check`.
+- [x] Actualizar plan y commitear.
 
 ### Fase 4 — Documentación, Paridad, Compuertas Finales y Actualización de PR #24
 - [ ] Actualizar `README.md` (`app/services`) documentando los 3 modos de búsqueda y `RETRIEVAL_MODE`.
@@ -89,4 +89,5 @@
 
 - **Fase 0:** Plan de desarrollo registrado en `docs/plan-retriever-search-modes.md` (`e17c558`) sobre `refactor/retriever-service`.
 - **Fase 1:** `Settings.retrieval_mode` (`Literal["dense", "lexical", "hybrid"] = "hybrid"`), `.env.example` (`RETRIEVAL_MODE=hybrid`) y validación estricta de `SearchMode`/`default_mode` en `RetrieverService` (`30e9f3c`). RED (`14 failed`) → GREEN (`70 passed` en `test_config.py` + `test_retriever_service.py`, `ruff check`: `All checks passed!`).
-- **Fase 2:** Slots independientes (`_dense_retriever`, `_lexical_retriever` + `_lexical_initialized`, `_hybrid_retriever`) sin re-adquirir lock, más `retrieve_dense()`, `retrieve_lexical()` y `retrieve_hybrid()` implementados. RED (`5 failed`: `AttributeError`) → GREEN (`72 passed` en `test_retriever_service.py`, `ruff check`: `All checks passed!`).
+- **Fase 2:** Slots independientes (`_dense_retriever`, `_lexical_retriever` + `_lexical_initialized`, `_hybrid_retriever`) sin re-adquirir lock (`975556c`), más `retrieve_dense()`, `retrieve_lexical()` y `retrieve_hybrid()` implementados. RED (`5 failed`: `AttributeError`) → GREEN (`72 passed` en `test_retriever_service.py`, `ruff check`: `All checks passed!`).
+- **Fase 3:** Dispatcher `retrieve(query, mode=...)`, `warmup(mode=...)` selectivo, concurrencia multi-hilo sin deadlocks y pass-through opcional en `ChatService.retrieve(..., mode=...)`. RED (`5 failed`) → GREEN (`138 passed` en `test_retriever_service.py` + `test_chat_service.py` + `test_main.py` + `test_config.py`, `ruff check`: `All checks passed!`).
