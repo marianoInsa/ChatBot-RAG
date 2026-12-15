@@ -24,8 +24,8 @@
 | Fase | Descripción | Estado | Commit |
 | :--- | :--- | :--- | :--- |
 | 0 | Crear rama `refactor/chunking-service` y plan en `/docs` | Hecho | `9f06f71` |
-| 1 | Exportar `SUPPORTED_LOCAL_EXTENSIONS` en `app/loaders/loader.py` | Hecho | *(en curso)* |
-| 2 | Crear `ChunkingService` (configuración, validación, propiedades read-only, splitters y `chunk_documents`) | Pendiente | — |
+| 1 | Exportar `SUPPORTED_LOCAL_EXTENSIONS` en `app/loaders/loader.py` | Hecho | `3a3ea02` |
+| 2 | Crear `ChunkingService` (configuración, validación, propiedades read-only, splitters y `chunk_documents`) | Hecho | *(en curso)* |
 | 3 | Implementar `deduplicate_chunks` en `ChunkingService` y corregir edge cases | Pendiente | — |
 | 4 | Desacoplar `DataIngestionService`, corregir persistencia FAISS y eliminar `chunking.py` | Pendiente | — |
 | 5 | Actualizar `README.md`, validar compuertas finales, push y abrir PR | Pendiente | — |
@@ -46,11 +46,11 @@
 - [x] Actualizar plan y commitear.
 
 ### Fase 2 — `ChunkingService` (Config, Validación y Splitting)
-- [ ] RED: Tests en `tests/services/test_chunking_service.py` para `from_settings`, validación de invariantes, rechazo de `bool`/mocks y propiedades read-only.
-- [ ] GREEN: Implementar constructor, `from_settings`, propiedades y splitters instanciados una sola vez.
-- [ ] RED: Tests de splitting Markdown/PDF/Web, entradas vacías, Markdown sin encabezados y reutilización de splitters.
-- [ ] GREEN: Implementar `chunk_documents` y `_split_markdown_document`.
-- [ ] Verificar tests y `ruff check`, actualizar plan y commitear.
+- [x] RED: Tests en `tests/services/test_chunking_service.py` para `from_settings`, validación de invariantes, rechazo de `bool`/mocks y propiedades read-only (`28 failed` por `ModuleNotFoundError`).
+- [x] GREEN: Implementar constructor, `from_settings`, propiedades y splitters instanciados una sola vez (`28 passed`).
+- [x] RED: Tests de splitting Markdown/PDF/Web, entradas vacías, Markdown sin encabezados y reutilización de splitters (`6 failed` por `AttributeError`).
+- [x] GREEN: Implementar `chunk_documents` y `_split_markdown_document`.
+- [x] Verificar tests (`34 passed`) y `ruff check` (`All checks passed!`), actualizar plan y commitear.
 
 ### Fase 3 — Deduplicación y Edge Cases en `ChunkingService`
 - [ ] RED: Tests para deduplicación con fuente duplicado + chunk whitespace, contención (`>= 0.92`), entradas vacías, tokenización única sin re-tokenizar duplicados exactos y validación de threshold.
@@ -75,4 +75,5 @@
 ## Registro de Progreso y Evidencia
 
 - **Fase 0:** Rama `refactor/chunking-service` creada desde `main` y plan inicial registrado en `docs/plan-issue-20-chunking-service.md` (`9f06f71`).
-- **Fase 1:** `SUPPORTED_LOCAL_EXTENSIONS` exportado en `app/loaders/loader.py`. RED verificado (`ImportError` en `test_exporta_extensiones_locales_soportadas`), GREEN verificado (`pytest tests/loaders/test_loader.py -v`: `10 passed`, `ruff check`: `All checks passed!`).
+- **Fase 1:** `SUPPORTED_LOCAL_EXTENSIONS` exportado en `app/loaders/loader.py` (`3a3ea02`). RED verificado (`ImportError` en `test_exporta_extensiones_locales_soportadas`), GREEN verificado (`pytest tests/loaders/test_loader.py -v`: `10 passed`, `ruff check`: `All checks passed!`).
+- **Fase 2:** `ChunkingService` creado en `app/services/chunking_service.py` con `from_settings`, validación estricta (rechazando `bool`/mocks/NaN/rangos inválidos), propiedades read-only, splitters instanciados una sola vez y `chunk_documents`. RED→GREEN verificado en dos incrementos (`pytest tests/services/test_chunking_service.py -v`: `34 passed`, `ruff check`: `All checks passed!`).
