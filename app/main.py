@@ -2,11 +2,10 @@ import asyncio
 from contextlib import asynccontextmanager
 import hmac
 import logging
-import re
 from typing import Any, Literal, Sequence
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from langchain_core.runnables import RunnableLambda
@@ -25,7 +24,7 @@ from app.models.chat_models import (
 )
 from app.services.chat_service import AllProvidersFailedError, ChatService, ChatTrace
 from app.services.data_service import DataIngestionService
-from app.services.rate_limiter import InMemoryRateLimiter
+from app.services.rate_limit_service import RateLimitService
 from app.services.retriever_service import RetrieverService
 
 load_dotenv()
@@ -38,27 +37,9 @@ logger = logging.getLogger(__name__)
 # variables globales para el vector store y el servicio de recuperación
 vector_store = None
 retriever_service: RetrieverService | None = None
-rate_limiter = InMemoryRateLimiter(
-    window_seconds=settings.rate_limit_window_seconds,
+rate_limit_service = RateLimitService(
     max_clients=settings.rate_limit_max_clients,
 )
-
-_CLIENT_ID_SANITIZE_RE = re.compile(r"[^a-zA-Z0-9._:-]")
-
-
-def _int_setting(settings_obj: Any, name: str, default: int) -> int:
-    value = getattr(settings_obj, name, default)
-    return value if isinstance(value, int) and not isinstance(value, bool) else default
-
-
-def _bool_setting(settings_obj: Any, name: str, default: bool) -> bool:
-    value = getattr(settings_obj, name, default)
-    return value if isinstance(value, bool) else default
-
-
-def _str_setting(settings_obj: Any, name: str, default: str) -> str:
-    value = getattr(settings_obj, name, default)
-    return value if isinstance(value, str) else default
 
 
 def _authenticate_service_request(
@@ -96,59 +77,35 @@ def _enforce_rate_limit(
     x_client_id: str | None,
     current_settings: Any,
 ) -> None:
-    if not _bool_setting(current_settings, "rate_limit_enabled", True):
-        return
-
-    window = _int_setting(current_settings, "rate_limit_window_seconds", 60)
-    rate_limiter.max_clients = _int_setting(current_settings, "rate_limit_max_clients", 10000)
-
-    if is_service_authenticated:
-        service_limit = _int_setting(current_settings, "rate_limit_service_requests", 60)
-        allowed, retry_after = rate_limiter.check(
-            "service:global",
-            service_limit,
-            window_seconds=window,
+    client_ip = (
+        "unknown"
+        if is_service_authenticated
+        else _extract_client_ip(
+            http_request,
+            trust_proxy_headers=current_settings.trust_proxy_headers,
         )
-        if not allowed:
-            raise HTTPException(
-                status_code=429,
-                detail="Demasiadas solicitudes. Intentá nuevamente en unos segundos.",
-                headers={"Retry-After": str(retry_after)},
-            )
-
-        if x_client_id and x_client_id.strip():
-            clean_client_id = _CLIENT_ID_SANITIZE_RE.sub("", x_client_id.strip())[:128]
-            if clean_client_id:
-                client_limit = _int_setting(
-                    current_settings, "rate_limit_service_client_requests", 20
-                )
-                allowed_client, retry_client = rate_limiter.check(
-                    f"service:client:{clean_client_id}",
-                    client_limit,
-                    window_seconds=window,
-                )
-                if not allowed_client:
-                    raise HTTPException(
-                        status_code=429,
-                        detail="Demasiadas solicitudes. Intentá nuevamente en unos segundos.",
-                        headers={"Retry-After": str(retry_client)},
-                    )
-        return
-
-    trust_proxy = _bool_setting(current_settings, "trust_proxy_headers", True)
-    client_ip = _extract_client_ip(http_request, trust_proxy_headers=trust_proxy)
-    public_limit = _int_setting(current_settings, "rate_limit_public_requests", 20)
-    allowed, retry_after = rate_limiter.check(
-        f"public:{client_ip}",
-        public_limit,
-        window_seconds=window,
     )
-    if not allowed:
+    retry_after = rate_limit_service.check_request(
+        is_service_authenticated=is_service_authenticated,
+        client_ip=client_ip,
+        client_id=x_client_id,
+        settings=current_settings,
+    )
+    if retry_after is not None:
         raise HTTPException(
             status_code=429,
             detail="Demasiadas solicitudes. Intentá nuevamente en unos segundos.",
             headers={"Retry-After": str(retry_after)},
         )
+
+
+def _enforce_public_rate_limit(http_request: Request) -> None:
+    _enforce_rate_limit(
+        http_request=http_request,
+        is_service_authenticated=False,
+        x_client_id=None,
+        current_settings=get_settings(),
+    )
 
 
 def _resolve_retriever_service(vs: Any) -> RetrieverService | None:
@@ -275,7 +232,7 @@ async def chat_endpoint(
     current_settings = get_settings()
     is_service_authenticated = _authenticate_service_request(
         x_service_token,
-        _str_setting(current_settings, "service_api_token", ""),
+        current_settings.service_api_token,
     )
     _enforce_rate_limit(
         http_request,
@@ -326,9 +283,7 @@ async def chat_endpoint(
             logger.error("Error inesperado en /api/chat (%s)", type(exc).__name__)
             raise HTTPException(status_code=500, detail="Error interno del servidor.")
 
-    if request.model_provider == "ollama" and not _bool_setting(
-        current_settings, "enable_ollama", False
-    ):
+    if request.model_provider == "ollama" and not current_settings.enable_ollama:
         raise HTTPException(
             status_code=400,
             detail="Ollama sólo está habilitado localmente.",
@@ -425,10 +380,16 @@ rag = RunnableLambda(rag_chain).with_types(
     output_type=ChatResponse
 )
 
+# Recomendación para un follow-up: remover las rutas LangServe (`/rag/*`) junto con
+# `langserve` y `sse_starlette`. No tienen consumidores en la UI, tests E2E ni smoke tests,
+# duplican `/api/chat` con menos garantías (sin auth S2S ni fallback `auto`), amplían la
+# superficie de ataque (`/batch`, `/stream`, `/stream_log`, playground) y LangServe está en
+# modo mantenimiento upstream.
 add_routes(
     app,
     rag,
     path="/rag",
+    dependencies=[Depends(_enforce_public_rate_limit)],
 )
 
 if __name__ == "__main__":

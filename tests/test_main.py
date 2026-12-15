@@ -50,11 +50,11 @@ def mock_app_dependencies():
 @pytest.fixture
 def client(mock_app_dependencies):
     """TestClient de FastAPI con dependencias mockeadas."""
-    from app.main import app, rate_limiter
-    rate_limiter.reset()
+    from app.main import app, rate_limit_service
+    rate_limit_service.reset()
     with TestClient(app) as c:
         yield c
-    rate_limiter.reset()
+    rate_limit_service.reset()
 
 
 class TestHealthCheck:
@@ -465,6 +465,90 @@ class TestServiceAuthAndAutoMode:
         )
         assert r3.status_code == 200
 
+    @patch("app.main.ChatService")
+    @patch("app.main.get_auto_chat_models")
+    def test_rate_limit_servicio_cliente_abusivo_no_bloquea_a_otro_cliente(
+        self, mock_auto_models, mock_chat_svc_class, client, mock_app_dependencies
+    ):
+        mock_app_dependencies["settings"].service_api_token = "s2s-secret"
+        mock_app_dependencies["settings"].rate_limit_service_requests = 3
+        mock_app_dependencies["settings"].rate_limit_service_client_requests = 1
+        mock_auto_models.return_value = [("groq", MagicMock())]
+
+        mock_svc = MagicMock()
+        mock_svc.chat_with_fallback.return_value = ChatTrace(
+            response="OK", documents=[], context="", sources=[], provider_used="groq"
+        )
+        mock_chat_svc_class.return_value = mock_svc
+
+        first = client.post(
+            "/api/chat",
+            headers={"X-Service-Token": "s2s-secret", "X-Client-Id": "sess-abusive"},
+            json={"question": "Hola", "model_provider": "auto"},
+        )
+        assert first.status_code == 200
+
+        for _ in range(3):
+            rejected = client.post(
+                "/api/chat",
+                headers={"X-Service-Token": "s2s-secret", "X-Client-Id": "sess-abusive"},
+                json={"question": "Hola", "model_provider": "auto"},
+            )
+            assert rejected.status_code == 429
+
+        legit = client.post(
+            "/api/chat",
+            headers={"X-Service-Token": "s2s-secret", "X-Client-Id": "sess-legit"},
+            json={"question": "Hola", "model_provider": "auto"},
+        )
+        assert legit.status_code == 200
+
+    @patch("app.main.ChatService")
+    @patch("app.main.get_chat_model")
+    def test_langserve_rag_invoke_y_batch_respetan_rate_limit_publico_compartido(
+        self, mock_get_model, mock_chat_svc_class, client, mock_app_dependencies
+    ):
+        mock_app_dependencies["settings"].rate_limit_public_requests = 2
+        mock_get_model.return_value = MagicMock()
+
+        mock_svc = MagicMock()
+        mock_svc.chat.return_value = ChatTrace(
+            response="OK", documents=[], context="", sources=[], provider_used="gemini"
+        )
+        mock_chat_svc_class.return_value = mock_svc
+
+        shared_ip_headers = {"X-Forwarded-For": "203.0.113.9"}
+
+        r1 = client.post(
+            "/api/chat",
+            headers=shared_ip_headers,
+            json={"question": "Hola", "model_provider": "gemini", "api_key": "k"},
+        )
+        assert r1.status_code == 200
+
+        r2 = client.post(
+            "/rag/invoke",
+            headers=shared_ip_headers,
+            json={"input": {"question": "Hola", "model_provider": "gemini", "api_key": "k"}},
+        )
+        assert r2.status_code == 200
+
+        blocked_invoke = client.post(
+            "/rag/invoke",
+            headers=shared_ip_headers,
+            json={"input": {"question": "Hola", "model_provider": "gemini", "api_key": "k"}},
+        )
+        assert blocked_invoke.status_code == 429
+        assert int(blocked_invoke.headers["retry-after"]) >= 1
+
+        blocked_batch = client.post(
+            "/rag/batch",
+            headers=shared_ip_headers,
+            json={"inputs": [{"question": "Hola", "model_provider": "gemini", "api_key": "k"}]},
+        )
+        assert blocked_batch.status_code == 429
+        assert int(blocked_batch.headers["retry-after"]) >= 1
+
     def test_cors_excluye_headers_s2s_explicitamente(self, client):
         preflight = client.options(
             "/api/chat",
@@ -485,7 +569,7 @@ class TestServiceAuthAndAutoMode:
         import httpx
         import app.main as main_module
 
-        main_module.rate_limiter.reset()
+        main_module.rate_limit_service.reset()
         main_module.vector_store = mock_app_dependencies["vector_store"]
 
         started = threading.Event()

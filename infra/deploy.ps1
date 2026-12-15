@@ -7,7 +7,7 @@ param(
   [string]$GroqModel = "openai/gpt-oss-20b",
   [string]$GoogleModel = "gemini-flash-lite-latest",
   [int]$ApiMinReplicas = 0,
-  [int]$ApiMaxReplicas = 2,
+  [int]$ApiMaxReplicas = 1,
   [string]$GroqApiKey = "",
   [string]$GroqSecretName = "",
   [string]$GoogleApiKey = "",

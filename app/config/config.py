@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from typing import Annotated, Any, List, Literal
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -30,11 +30,11 @@ class Settings(BaseSettings):
     max_retrieval_query_chars: int = 400
 
     rate_limit_enabled: bool = True
-    rate_limit_window_seconds: int = 60
-    rate_limit_public_requests: int = 20
-    rate_limit_service_requests: int = 60
-    rate_limit_service_client_requests: int = 20
-    rate_limit_max_clients: int = 10000
+    rate_limit_window_seconds: int = Field(default=60, ge=1)
+    rate_limit_public_requests: int = Field(default=20, ge=1)
+    rate_limit_service_requests: int = Field(default=60, ge=1)
+    rate_limit_service_client_requests: int = Field(default=20, ge=1)
+    rate_limit_max_clients: int = Field(default=10000, ge=1)
     trust_proxy_headers: bool = True
 
     chunk_size: int = 900

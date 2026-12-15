@@ -90,7 +90,7 @@ The project follows a clean, modular architecture designed for maintainability a
 **Detailed Breakdown**
 
 - `app/llms` & `app/embedding_models`: Contains the **Factory** logic to instantiate the correct model provider based on user configuration or environment variables.
-- `app/services`: Implements the **Service Layer**. `RetrieverService` owns the full retrieval pipeline with independent `dense` (FAISS MMR), `lexical` (cached Spanish BM25), and `hybrid` (RRF fusion) search modes configurable via `RETRIEVAL_MODE` or per-call `mode`, plus dense fallback and selective startup warm-up; `ChatService` delegates retrieval to `RetrieverService` and handles conversation history, context formatting, grounding prompts, source attribution, and LLM fallback generation; `ChunkingService` owns structure-aware splitting and deduplication; and `DataIngestionService` manages corpus loading and atomic FAISS persistence.
+- `app/services`: Implements the **Service Layer**. `RetrieverService` owns the full retrieval pipeline with independent `dense` (FAISS MMR), `lexical` (cached Spanish BM25), and `hybrid` (RRF fusion) search modes configurable via `RETRIEVAL_MODE` or per-call `mode`, plus dense fallback and selective startup warm-up; `ChatService` delegates retrieval to `RetrieverService` and handles conversation history, context formatting, grounding prompts, source attribution, and LLM fallback generation; `ChunkingService` owns structure-aware splitting and deduplication; `DataIngestionService` manages corpus loading and atomic FAISS persistence; and `RateLimitService` owns the framework-agnostic sliding-window rate-limiting policy protecting `/api/chat` and `/rag/*`.
 - `app/loaders`: Contains the logic to parse different data sources, normalizing them into a standard format for the vector store.
 - `corpus`: Directory where raw documents (PDF and Markdown) are placed to be ingested by the system.
 - `vector_store`: Versioned FAISS index; rebuilt locally when the corpus changes.
@@ -120,6 +120,7 @@ The command scrapes the configured URLs, embeds all sources and overwrites `vect
   - Pull Requests and pushes to `main` run **Semgrep SAST** (SARIF), **Ruff + Unit Tests**, **FAISS Integration & API Regression**, and **Docker Compose CI + HTTP E2E**.
   - Merges to `main` publish to GHCR and deploy to **Azure Container Apps** via **OIDC (`azure/login@v2`)**, followed by an **HTTPS Smoke Test** (`/health`, `/`, `/api/chat` contract, CORS) and **automatic rollback** on failure.
   - Manual rollback/redeploy: trigger `workflow_dispatch` on `main` with `image_tag=sha-<7-chars>` to skip CI/build and roll out an existing GHCR tag directly.
+- **Rate limiting & scaling**: The API is pinned to a single replica (`apiMaxReplicas = 1` in `infra/`) so in-memory sliding-window limits match configured limits exactly; scaling to multiple replicas would require shared state (such as Redis or an API gateway).
 
 ## UI — Streamlit Community Cloud
 

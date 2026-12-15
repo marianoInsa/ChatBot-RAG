@@ -28,7 +28,7 @@ param googleModel string = 'gemini-flash-lite-latest'
 param apiMinReplicas int = 0
 
 @description('Maximum API replicas')
-param apiMaxReplicas int = 2
+param apiMaxReplicas int = 1
 
 @secure()
 @description('Optional Groq API key stored as Container App secret')
