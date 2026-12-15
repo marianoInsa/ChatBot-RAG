@@ -46,8 +46,8 @@
 | 0 | Crear plan de progreso en `/docs` | Hecho | `e17c558` |
 | 1 | Agregar `Settings.retrieval_mode`, `.env.example` y validación de `SearchMode` en `RetrieverService` | Hecho | `30e9f3c` |
 | 2 | Implementar slots independientes (sin deadlock) y `retrieve_dense`, `retrieve_lexical`, `retrieve_hybrid` | Hecho | `975556c` |
-| 3 | Agregar dispatcher `retrieve(query, mode=...)`, `warmup(mode=...)` selectivo y `ChatService.retrieve(..., mode=...)` | Hecho | *(en curso)* |
-| 4 | Actualizar `README.md`, verificar paridad/3 modos en FAISS real, compuertas finales, push y actualizar PR #24 | Pendiente | — |
+| 3 | Agregar dispatcher `retrieve(query, mode=...)`, `warmup(mode=...)` selectivo y `ChatService.retrieve(..., mode=...)` | Hecho | `27543f2` |
+| 4 | Actualizar `README.md`, verificar paridad/3 modos en FAISS real, compuertas finales, push y actualizar PR #24 | Hecho | *(en curso)* |
 
 ---
 
@@ -77,11 +77,11 @@
 - [x] Actualizar plan y commitear.
 
 ### Fase 4 — Documentación, Paridad, Compuertas Finales y Actualización de PR #24
-- [ ] Actualizar `README.md` (`app/services`) documentando los 3 modos de búsqueda y `RETRIEVAL_MODE`.
-- [ ] Verificar paridad exacta del golden set (`sha256=325056bbf40527289887b872d8a6ed4fef62ecfdaac784b653d405763a3bc6f7`) y ejecución de los 3 modos (`dense`, `lexical`, `hybrid`) sobre `vector_store/huggingface`.
-- [ ] Ejecutar `ruff check`, suite unitaria completa (`>= 80%` cobertura) e integración (`tests/integration`).
-- [ ] Verificar `vector_store/` intacto y auditoría OPSEC.
-- [ ] Actualizar plan con evidencia final, commitear, pushear y actualizar descripción de PR #24.
+- [x] Actualizar `README.md` (`app/services`) documentando los 3 modos de búsqueda y `RETRIEVAL_MODE`.
+- [x] Verificar paridad exacta del golden set (`sha256=325056bbf40527289887b872d8a6ed4fef62ecfdaac784b653d405763a3bc6f7`) y ejecución de los 3 modos (`dense`, `lexical`, `hybrid`) sobre `vector_store/huggingface`.
+- [x] Ejecutar `ruff check`, suite unitaria completa (`>= 80%` cobertura) e integración (`tests/integration`).
+- [x] Verificar `vector_store/` intacto y auditoría OPSEC.
+- [x] Actualizar plan con evidencia final, commitear, pushear y actualizar descripción de PR #24.
 
 ---
 
@@ -90,4 +90,5 @@
 - **Fase 0:** Plan de desarrollo registrado en `docs/plan-retriever-search-modes.md` (`e17c558`) sobre `refactor/retriever-service`.
 - **Fase 1:** `Settings.retrieval_mode` (`Literal["dense", "lexical", "hybrid"] = "hybrid"`), `.env.example` (`RETRIEVAL_MODE=hybrid`) y validación estricta de `SearchMode`/`default_mode` en `RetrieverService` (`30e9f3c`). RED (`14 failed`) → GREEN (`70 passed` en `test_config.py` + `test_retriever_service.py`, `ruff check`: `All checks passed!`).
 - **Fase 2:** Slots independientes (`_dense_retriever`, `_lexical_retriever` + `_lexical_initialized`, `_hybrid_retriever`) sin re-adquirir lock (`975556c`), más `retrieve_dense()`, `retrieve_lexical()` y `retrieve_hybrid()` implementados. RED (`5 failed`: `AttributeError`) → GREEN (`72 passed` en `test_retriever_service.py`, `ruff check`: `All checks passed!`).
-- **Fase 3:** Dispatcher `retrieve(query, mode=...)`, `warmup(mode=...)` selectivo, concurrencia multi-hilo sin deadlocks y pass-through opcional en `ChatService.retrieve(..., mode=...)`. RED (`5 failed`) → GREEN (`138 passed` en `test_retriever_service.py` + `test_chat_service.py` + `test_main.py` + `test_config.py`, `ruff check`: `All checks passed!`).
+- **Fase 3:** Dispatcher `retrieve(query, mode=...)`, `warmup(mode=...)` selectivo, concurrencia multi-hilo sin deadlocks y pass-through opcional en `ChatService.retrieve(..., mode=...)` (`27543f2`). RED (`5 failed`) → GREEN (`138 passed` en `test_retriever_service.py` + `test_chat_service.py` + `test_main.py` + `test_config.py`, `ruff check`: `All checks passed!`).
+- **Fase 4:** `README.md` actualizado con los 3 modos y `RETRIEVAL_MODE`; paridad golden set exacta (`cases=15`, `total_docs=210`, `sha256=325056bbf40527289887b872d8a6ed4fef62ecfdaac784b653d405763a3bc6f7`) y ejecución de los 3 modos sobre FAISS real (`dense=20`, `lexical=30`, `hybrid=14`); `ruff check` (`All checks passed!`), suite unitaria (`308 passed, 20 deselected`, `93.08%` cobertura global; `retriever_service.py` `99%`), integración (`15 passed`), `vector_store/` intacto.
