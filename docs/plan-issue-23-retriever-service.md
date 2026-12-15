@@ -62,8 +62,8 @@
 
 | Fase | Descripción | Estado | Commit |
 | :--- | :--- | :--- | :--- |
-| 0 | Crear rama `refactor/retriever-service` y commitear plan en `/docs` | Hecho | *(commit inicial)* |
-| 1 | Crear `RetrieverService` — configuración, `from_settings()`, validación y propiedades read-only | Pendiente | — |
+| 0 | Crear rama `refactor/retriever-service` y commitear plan en `/docs` | Hecho | `0491b26` |
+| 1 | Crear `RetrieverService` — configuración, `from_settings()`, validación y propiedades read-only | Hecho | *(en curso)* |
 | 2 | Implementar pipeline completo de retrieval en `RetrieverService` (preprocesamiento ES, caché BM25 thread-safe, MMR + RRF, fallback denso, `warmup()` y truncado `hybrid_k`) | Pendiente | — |
 | 3 | Desacoplar `ChatService` mediante DI de `RetrieverService` manteniendo retrocompatibilidad | Pendiente | — |
 | 4 | Simplificar `lifespan` y reutilizar `RetrieverService` en `app/main.py`, eliminar `hybrid_search_service.py` y migrar tests | Pendiente | — |
@@ -79,13 +79,13 @@
 - [x] Commit atómico inicial del plan (`docs: add strict-TDD plan for issue #23`).
 
 ### Fase 1 — `RetrieverService`: Configuración, `from_settings()`, Validación y Propiedades Read-Only
-- [ ] **RED**: Escribir tests en `tests/services/test_retriever_service.py` para `RetrieverService(...)`, `from_settings()`, rechazo de `vector_store=None`, rechazo de `bool`/`MagicMock`/`NaN`/`Inf` y rangos inválidos (`mmr_k <= 0`, `mmr_fetch_k < mmr_k`, `mmr_lambda_mult` fuera de `[0, 1]`, `hybrid_k <= 0`, `hybrid_bm25_k <= 0`, `hybrid_rrf_k <= 0`, `weights` inválidos), y propiedades de solo lectura. Verificar fallo esperado (`ModuleNotFoundError`).
-- [ ] **GREEN**: Implementar constructor, `from_settings()`, validación estricta y propiedades read-only en `app/services/retriever_service.py` (sin construcción de retrievers en `__init__`).
-- [ ] **REFACTOR**: Revisar helpers de validación para evitar duplicación y mantener funciones pequeñas.
-- [ ] **Verificar**:
+- [x] **RED**: Escribir tests en `tests/services/test_retriever_service.py` para `RetrieverService(...)`, `from_settings()`, rechazo de `vector_store=None`, rechazo de `bool`/`MagicMock`/`NaN`/`Inf` y rangos inválidos (`mmr_k <= 0`, `mmr_fetch_k < mmr_k`, `mmr_lambda_mult` fuera de `[0, 1]`, `hybrid_k <= 0`, `hybrid_bm25_k <= 0`, `hybrid_rrf_k <= 0`, `weights` inválidos), y propiedades de solo lectura. Verificar fallo esperado (`ModuleNotFoundError`).
+- [x] **GREEN**: Implementar constructor, `from_settings()`, validación estricta y propiedades read-only en `app/services/retriever_service.py` (sin construcción de retrievers en `__init__`).
+- [x] **REFACTOR**: Revisar helpers de validación para evitar duplicación y mantener funciones pequeñas.
+- [x] **Verificar**:
   - `.venv\Scripts\python.exe -m pytest tests/services/test_retriever_service.py -v`
   - `.venv\Scripts\python.exe -m ruff check app evals tests streamlit_app.py`
-- [ ] Actualizar plan y commitear (`feat(services): add RetrieverService config validation and properties`).
+- [x] Actualizar plan y commitear (`feat(services): add RetrieverService config validation and properties`).
 
 ### Fase 2 — Pipeline Completo de Retrieval en `RetrieverService`
 - [ ] **RED**: Agregar tests en `tests/services/test_retriever_service.py` cubriendo:
@@ -149,4 +149,5 @@
 
 ## Registro de Progreso y Evidencia
 
-*(Se completará fase a fase durante la ejecución con comandos observados, salidas RED/GREEN, cobertura y SHAs de commit).*
+- **Fase 0:** Rama `refactor/retriever-service` creada desde `main` y plan registrado en `docs/plan-issue-23-retriever-service.md` (`0491b26`).
+- **Fase 1:** `RetrieverService` creado en `app/services/retriever_service.py` con `from_settings()`, validación estricta y propiedades de solo lectura. RED verificado (`52 failed`, `ModuleNotFoundError`) → GREEN verificado (`pytest tests/services/test_retriever_service.py -v`: `52 passed`, `ruff check`: `All checks passed!`).
