@@ -521,3 +521,83 @@ class TestServiceAuthAndAutoMode:
                 release.set()
                 chat_res = await chat_task
                 assert chat_res.status_code == 200
+
+
+class TestRetrieverServiceLifecycleAndReuse:
+    """Tests para warm-up y reutilización de RetrieverService en app/main.py."""
+
+    def test_lifespan_inicializa_y_calienta_retriever_service(self, client, mock_app_dependencies):
+        import app.main as main_module
+        from app.services.retriever_service import RetrieverService
+
+        assert isinstance(main_module.retriever_service, RetrieverService)
+        assert main_module.retriever_service.vector_store is mock_app_dependencies["vector_store"]
+        mock_app_dependencies["vector_store"].as_retriever.assert_called_once()
+
+    def test_lifespan_limpia_estado_si_falla_carga(self, mock_app_dependencies):
+        import app.main as main_module
+
+        mock_app_dependencies["data_service"].load_vector_store.side_effect = RuntimeError("boom")
+
+        with pytest.raises(RuntimeError, match="boom"):
+            with TestClient(main_module.app):
+                pass
+
+        assert main_module.vector_store is None
+        assert main_module.retriever_service is None
+
+    @patch("app.main.ChatService")
+    @patch("app.main.get_auto_chat_models")
+    @patch("app.main.get_chat_model")
+    def test_endpoints_y_rag_chain_reutilizan_retriever_service_compartido(
+        self,
+        mock_get_model,
+        mock_auto_models,
+        mock_chat_svc_class,
+        client,
+        mock_app_dependencies,
+    ):
+        import app.main as main_module
+
+        mock_app_dependencies["settings"].service_api_token = "s2s-secret"
+        mock_get_model.return_value = MagicMock()
+        mock_auto_models.return_value = [("groq", MagicMock())]
+
+        mock_svc = MagicMock()
+        mock_svc.chat.return_value = ChatTrace(
+            response="OK", documents=[], context="", sources=[], provider_used="gemini"
+        )
+        mock_svc.chat_with_fallback.return_value = ChatTrace(
+            response="OK", documents=[], context="", sources=[], provider_used="groq"
+        )
+        mock_chat_svc_class.return_value = mock_svc
+
+        r1 = client.post(
+            "/api/chat",
+            json={"question": "Hola", "model_provider": "gemini", "api_key": "user-key"},
+        )
+        assert r1.status_code == 200
+
+        r2 = client.post(
+            "/api/chat",
+            headers={"X-Service-Token": "s2s-secret"},
+            json={"question": "Hola", "model_provider": "auto"},
+        )
+        assert r2.status_code == 200
+
+        main_module.rag_chain({"question": "Hola", "model_provider": "groq", "api_key": "user-key"})
+
+        assert mock_chat_svc_class.call_count == 3
+        for call in mock_chat_svc_class.call_args_list:
+            assert call.kwargs.get("retriever_service") is main_module.retriever_service
+
+    def test_resolve_retriever_service_retorna_none_si_vector_store_cambia(
+        self, client, mock_app_dependencies
+    ):
+        import app.main as main_module
+
+        assert main_module._resolve_retriever_service(MagicMock()) is None
+        assert (
+            main_module._resolve_retriever_service(main_module.vector_store)
+            is main_module.retriever_service
+        )
