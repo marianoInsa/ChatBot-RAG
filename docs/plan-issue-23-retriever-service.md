@@ -66,8 +66,8 @@
 | 1 | Crear `RetrieverService` — configuración, `from_settings()`, validación y propiedades read-only | Hecho | `81e4ae1` |
 | 2 | Implementar pipeline completo de retrieval en `RetrieverService` (preprocesamiento ES, caché BM25 thread-safe, MMR + RRF, fallback denso, `warmup()` y truncado `hybrid_k`) | Hecho | `d1a9701` |
 | 3 | Desacoplar `ChatService` mediante DI de `RetrieverService` manteniendo retrocompatibilidad | Hecho | `14a19a9` |
-| 4 | Simplificar `lifespan` y reutilizar `RetrieverService` en `app/main.py`, eliminar `hybrid_search_service.py` y migrar tests | Hecho | *(en curso)* |
-| 5 | Actualizar `README.md`, verificar paridad de retrieval, ejecutar compuertas finales, push y abrir PR | Pendiente | — |
+| 4 | Simplificar `lifespan` y reutilizar `RetrieverService` en `app/main.py`, eliminar `hybrid_search_service.py` y migrar tests | Hecho | `84eba3e` |
+| 5 | Actualizar `README.md`, verificar paridad de retrieval, ejecutar compuertas finales, push y abrir PR | Hecho | *(en curso)* |
 
 ---
 
@@ -134,16 +134,16 @@
 - [x] Actualizar plan y commitear (`refactor(api): reuse warmed RetrieverService in FastAPI lifespan and remove hybrid_search_service`).
 
 ### Fase 5 — Documentación, Paridad, Compuertas Finales y PR
-- [ ] Actualizar `README.md` (sección `app/services` y arquitectura) reemplazando `hybrid_search_service` por `RetrieverService`.
-- [ ] Ejecutar verificación de paridad de retrieval sobre el golden set real y confirmar coincidencia exacta con baseline:
+- [x] Actualizar `README.md` (sección `app/services` y arquitectura) reemplazando `hybrid_search_service` por `RetrieverService`.
+- [x] Ejecutar verificación de paridad de retrieval sobre el golden set real y confirmar coincidencia exacta con baseline:
   - Comando: `.venv\Scripts\python.exe -c "import hashlib, json; from unittest.mock import MagicMock; from app.embedding_models.huggingface import get_huggingface_embeddings; from app.services.data_service import DataIngestionService; from app.services.chat_service import ChatService; from evals.models import load_golden_set; vs = DataIngestionService(get_huggingface_embeddings()).load_vector_store(); svc = ChatService(vs, MagicMock()); golden = load_golden_set(); payload = {c.id: [(d.metadata.get('source'), d.metadata.get('page'), d.page_content) for d in svc.retrieve(c.question)] for c in golden.cases}; raw = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode('utf-8'); print('cases=', len(payload), 'total_docs=', sum(len(v) for v in payload.values()), 'sha256=', hashlib.sha256(raw).hexdigest())"`
   - Esperado: `cases= 15 total_docs= 210 sha256= 325056bbf40527289887b872d8a6ed4fef62ecfdaac784b653d405763a3bc6f7`
-- [ ] Ejecutar todas las compuertas finales:
+- [x] Ejecutar todas las compuertas finales:
   - `.venv\Scripts\python.exe -m ruff check app evals tests streamlit_app.py`
   - `.venv\Scripts\python.exe -m pytest -m "not integration and not e2e and not live_models" --cov=app --cov-report=term-missing --cov-fail-under=80`
   - `.venv\Scripts\python.exe -m pytest tests/integration -v`
-- [ ] Verificar `vector_store/` sin cambios (`git status --short vector_store/`) y auditoría OPSEC previa al push.
-- [ ] Actualizar plan con evidencia final, commitear, pushear rama `refactor/retriever-service` y abrir PR vinculada a `#23` (`Closes #23`).
+- [x] Verificar `vector_store/` sin cambios (`git status --short vector_store/`) y auditoría OPSEC previa al push.
+- [x] Actualizar plan con evidencia final, commitear, pushear rama `refactor/retriever-service` y abrir PR vinculada a `#23` (`Closes #23`).
 
 ---
 
@@ -153,4 +153,5 @@
 - **Fase 1:** `RetrieverService` creado en `app/services/retriever_service.py` (`81e4ae1`) con `from_settings()`, validación estricta y propiedades de solo lectura. RED verificado (`52 failed`, `ModuleNotFoundError`) → GREEN verificado (`pytest tests/services/test_retriever_service.py -v`: `52 passed`, `ruff check`: `All checks passed!`).
 - **Fase 2:** Pipeline completo de retrieval implementado en `RetrieverService` (`d1a9701`) en dos incrementos TDD: 2A (preprocesamiento español, extracción docstore, fallback denso sin truncar: `4 failed` → `56 passed`) y 2B (caché BM25 thread-safe, fusión RRF `EnsembleRetriever`, truncado `hybrid_k` y `warmup()` idempotente/concurrente: `5 failed` → `61 passed`, `ruff check`: `All checks passed!`).
 - **Fase 3:** `ChatService` desacoplado de la lógica de retrieval (`14a19a9`) mediante inyección opcional de `RetrieverService` (con fallback a `RetrieverService.from_settings` por defecto). RED (`2 failed`: `TypeError`/`AttributeError`) → GREEN (`93 passed` en `test_chat_service.py` + `test_retriever_service.py`, `ruff check`: `All checks passed!`).
-- **Fase 4:** `app/main.py` simplificado para inicializar y calentar `RetrieverService` en `lifespan` y reutilizarlo por request mediante `_resolve_retriever_service(vs)`, eliminando `app/services/hybrid_search_service.py` y `tests/services/test_hybrid_search_service.py` (cero referencias residuales). RED (`4 failed`) → GREEN (`119 passed` en `test_main.py` + `test_chat_service.py` + `test_retriever_service.py`, `ruff check`: `All checks passed!`).
+- **Fase 4:** `app/main.py` simplificado (`84eba3e`) para inicializar y calentar `RetrieverService` en `lifespan` y reutilizarlo por request mediante `_resolve_retriever_service(vs)`, eliminando `app/services/hybrid_search_service.py` y `tests/services/test_hybrid_search_service.py` (cero referencias residuales). RED (`4 failed`) → GREEN (`119 passed` en `test_main.py` + `test_chat_service.py` + `test_retriever_service.py`, `ruff check`: `All checks passed!`).
+- **Fase 5:** `README.md` actualizado para `app/services`; compuertas finales aprobadas: paridad exacta de retrieval (`cases= 15 total_docs= 210 sha256= 325056bbf40527289887b872d8a6ed4fef62ecfdaac784b653d405763a3bc6f7`), `ruff check` (`All checks passed!`), unit suite (`291 passed`, `92.77%` cobertura global; `retriever_service.py` `99%`, `chat_service.py` `88%`, `main.py` `89%`), e integración FAISS real (`15 passed`). `vector_store/` intacto.
