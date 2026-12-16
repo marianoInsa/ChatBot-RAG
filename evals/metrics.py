@@ -1,6 +1,10 @@
-from pathlib import PurePosixPath
+from __future__ import annotations
 
-from evals.models import CaseResult, ExpectedSource
+import math
+from pathlib import PurePosixPath
+from typing import Any, Sequence
+
+from evals.models import CaseResult, ClaimAssessment
 
 
 def normalize_source(source: str) -> str:
@@ -10,89 +14,91 @@ def normalize_source(source: str) -> str:
     return PurePosixPath(value).name
 
 
-def _source_matches(expected: ExpectedSource, retrieved: ExpectedSource) -> bool:
-    if normalize_source(expected.source) != normalize_source(retrieved.source):
-        return False
-    if expected.page is None:
-        return True
-    return retrieved.page == expected.page
+def cosine_similarity(vec_a: Sequence[float], vec_b: Sequence[float]) -> float:
+    if not vec_a or not vec_b:
+        raise ValueError("Los vectores no pueden estar vacíos")
+    if len(vec_a) != len(vec_b):
+        raise ValueError(
+            f"Los vectores deben tener la misma dimensión ({len(vec_a)} != {len(vec_b)})"
+        )
+
+    dot = sum(a * b for a, b in zip(vec_a, vec_b))
+    norm_a = math.sqrt(sum(a * a for a in vec_a))
+    norm_b = math.sqrt(sum(b * b for b in vec_b))
+    if norm_a == 0.0 or norm_b == 0.0:
+        return 0.0
+
+    raw = dot / (norm_a * norm_b)
+    clamped = max(-1.0, min(1.0, raw))
+    return round(clamped, 6)
 
 
-def retrieval_hit(
-    expected_sources: list[ExpectedSource],
-    retrieved: list[ExpectedSource],
-) -> bool:
-    return any(
-        _source_matches(expected, candidate)
-        for expected in expected_sources
-        for candidate in retrieved
-    )
+def score_claim_ratio(
+    claims: Sequence[ClaimAssessment],
+    *,
+    empty_value: float,
+) -> float:
+    if not claims:
+        return empty_value
+    supported = sum(1 for claim in claims if claim.supported)
+    return round(supported / len(claims), 6)
 
 
-def _ratio(numerator: int, denominator: int) -> dict[str, int | float | None]:
+def score_answer_relevance(
+    question_vec: Sequence[float],
+    generated_vecs: Sequence[Sequence[float]],
+    *,
+    noncommittal: bool,
+) -> tuple[list[float], float]:
+    if noncommittal or not generated_vecs:
+        return ([], 0.0)
+    sims = [cosine_similarity(question_vec, gen_vec) for gen_vec in generated_vecs]
+    return (sims, round(sum(sims) / len(sims), 6))
+
+
+def _mean_metric(values: list[float], total_denominator: int) -> dict[str, int | float | None]:
     return {
-        "numerator": numerator,
-        "denominator": denominator,
-        "value": numerator / denominator if denominator else None,
+        "mean": round(sum(values) / len(values), 4) if values else None,
+        "evaluated": len(values),
+        "denominator": total_denominator,
     }
 
 
-def compute_summary(results: list[CaseResult]) -> dict:
+def compute_summary(results: list[CaseResult]) -> dict[str, Any]:
     answerable = [result for result in results if result.answerable]
     out_of_scope = [result for result in results if not result.answerable]
-    verdicts = [result.verdict for result in answerable]
 
-    correct = sum(1 for verdict in verdicts if verdict and verdict.accuracy == "correct")
-    partial_accuracy = sum(1 for verdict in verdicts if verdict and verdict.accuracy == "partial")
-    incorrect = sum(1 for verdict in verdicts if verdict and verdict.accuracy == "incorrect")
-    supported = sum(1 for verdict in verdicts if verdict and verdict.groundedness == "supported")
-    partial_groundedness = sum(
-        1 for verdict in verdicts if verdict and verdict.groundedness == "partial"
-    )
-    unsupported = sum(
-        1 for verdict in verdicts if verdict and verdict.groundedness == "unsupported"
-    )
-    abstained_correct = sum(
+    cr_scores = [
+        result.context_recall.score
+        for result in answerable
+        if result.context_recall is not None
+    ]
+    fa_scores = [
+        result.faithfulness.score
+        for result in answerable
+        if result.faithfulness is not None
+    ]
+    ar_scores = [
+        result.answer_relevance.score
+        for result in answerable
+        if result.answer_relevance is not None
+    ]
+    abstention_passed = sum(
         1
         for result in out_of_scope
-        if result.verdict
-        and result.verdict.abstained
-        and result.verdict.accuracy == "correct"
-    )
-    answerable_abstentions = sum(
-        1 for verdict in verdicts if verdict and verdict.abstained
-    )
-    exact_passes = sum(
-        1 for result in answerable if result.exact_retrieval_pass is True
-    )
-    recall_mean = (
-        round(
-            sum(result.evidence_recall or 0.0 for result in answerable)
-            / len(answerable),
-            4,
-        )
-        if answerable
-        else None
+        if result.abstention is not None and result.abstention.passed
     )
 
     return {
-        "retrieval_hit_rate": _ratio(
-            sum(1 for result in answerable if result.retrieval_hit),
-            len(answerable),
-        ),
-        "exact_retrieval_pass_rate": _ratio(exact_passes, len(answerable)),
-        "evidence_recall": {
-            "mean": recall_mean,
-            "denominator": len(answerable),
-        },
-        "accuracy": _ratio(correct, len(answerable)),
-        "groundedness": _ratio(supported, len(answerable)),
-        "hallucination_rate": _ratio(unsupported, len(answerable)),
-        "abstention_accuracy": _ratio(abstained_correct, len(out_of_scope)),
-        "answerable_abstentions": answerable_abstentions,
-        "partial": {
-            "accuracy": partial_accuracy,
-            "groundedness": partial_groundedness,
+        "context_recall": _mean_metric(cr_scores, len(answerable)),
+        "faithfulness": _mean_metric(fa_scores, len(answerable)),
+        "answer_relevance": _mean_metric(ar_scores, len(answerable)),
+        "abstention_accuracy": {
+            "numerator": abstention_passed,
+            "denominator": len(out_of_scope),
+            "value": round(abstention_passed / len(out_of_scope), 4)
+            if out_of_scope
+            else None,
         },
         "judge_errors": sum(1 for result in results if result.judge_error),
         "generation_errors": sum(1 for result in results if result.error),
@@ -100,15 +106,5 @@ def compute_summary(results: list[CaseResult]) -> dict:
             "answerable": len(answerable),
             "out_of_scope": len(out_of_scope),
             "total": len(results),
-            "accuracy": {
-                "correct": correct,
-                "partial": partial_accuracy,
-                "incorrect": incorrect,
-            },
-            "groundedness": {
-                "supported": supported,
-                "partial": partial_groundedness,
-                "unsupported": unsupported,
-            },
         },
     }

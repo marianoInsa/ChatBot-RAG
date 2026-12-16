@@ -47,7 +47,7 @@ The solution is fully containerized using **Docker**, allowing for seamless hybr
 
 ## RAG Evaluation
 
-Offline evaluation with a frozen 30-case golden set, an LLM judge from a different provider, and per-case plus aggregate reports. Manual execution only; it does not run in CI and does not change the chatbot API.
+Offline evaluation with a frozen 15-case golden set (v4.0), an LLM judge from a different provider, and per-case plus aggregate reports covering **Context Recall**, **Faithfulness**, **Answer Relevance**, and **Abstention Accuracy**. Manual execution only; it does not run in CI and does not change the chatbot API.
 
 See [docs/evaluacion.md](docs/evaluacion.md) for setup, metrics, baseline, and limitations.
 

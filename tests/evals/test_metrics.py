@@ -1,34 +1,85 @@
-from evals.metrics import compute_summary, normalize_source, retrieval_hit
-from evals.models import CaseResult, ExpectedSource, Verdict
+import pytest
+
+from evals.metrics import (
+    compute_summary,
+    cosine_similarity,
+    normalize_source,
+    score_answer_relevance,
+    score_claim_ratio,
+)
+from evals.models import (
+    AbstentionResult,
+    AnswerRelevanceResult,
+    CaseResult,
+    ClaimAssessment,
+    ContextRecallResult,
+    FaithfulnessResult,
+)
 
 
-def _result(
+def _answerable_result(
     case_id: str,
     *,
-    answerable: bool = True,
-    accuracy: str | None = "correct",
-    groundedness: str | None = "supported",
-    abstained: bool = False,
-    hit: bool | None = True,
+    cr_score: float | None = 1.0,
+    fa_score: float | None = 1.0,
+    ar_score: float | None = 0.9,
     judge_error: str | None = None,
     error: str | None = None,
 ) -> CaseResult:
-    verdict = None
-    if accuracy is not None and groundedness is not None:
-        verdict = Verdict(
-            accuracy=accuracy,
-            groundedness=groundedness,
-            abstained=abstained,
-            reason="test",
-        )
+    claim = ClaimAssessment(claim="dato", supported=True, reason="ok")
     return CaseResult(
         case_id=case_id,
-        answerable=answerable,
-        retrieval_hit=hit,
+        answerable=True,
         answer="respuesta",
         context="contexto",
         retrieved=[],
-        verdict=verdict,
+        context_recall=(
+            ContextRecallResult(claims=[claim], score=cr_score)
+            if cr_score is not None
+            else None
+        ),
+        faithfulness=(
+            FaithfulnessResult(claims=[claim], score=fa_score)
+            if fa_score is not None
+            else None
+        ),
+        answer_relevance=(
+            AnswerRelevanceResult(
+                noncommittal=False,
+                generated_questions=["¿Pregunta?"],
+                similarities=[ar_score],
+                score=ar_score,
+            )
+            if ar_score is not None
+            else None
+        ),
+        judge_error=judge_error,
+        error=error,
+    )
+
+
+def _oos_result(
+    case_id: str,
+    *,
+    abstained: bool = True,
+    passed: bool = True,
+    judge_error: str | None = None,
+    error: str | None = None,
+) -> CaseResult:
+    abstention = None
+    if judge_error is None and error is None:
+        abstention = AbstentionResult(
+            abstained=abstained,
+            passed=passed,
+            reason="ok",
+        )
+    return CaseResult(
+        case_id=case_id,
+        answerable=False,
+        answer="No tengo información disponible.",
+        context="contexto",
+        retrieved=[],
+        abstention=abstention,
         judge_error=judge_error,
         error=error,
     )
@@ -36,119 +87,98 @@ def _result(
 
 def test_normalize_source_pdf_y_url():
     assert normalize_source("/fixtures/corpus/catalogo.pdf") == "catalogo.pdf"
-    assert normalize_source("catalogo.pdf") == "catalogo.pdf"
+    assert normalize_source(r"C:\corpus\catalogo.pdf") == "catalogo.pdf"
     assert (
-        normalize_source("https://hermanos-jota-flame.vercel.app/contacto/")
-        == "https://hermanos-jota-flame.vercel.app/contacto"
+        normalize_source("https://www.andreani.com/preguntas-frecuentes/")
+        == "https://www.andreani.com/preguntas-frecuentes"
     )
 
 
-def test_retrieval_hit_compara_basename_y_pagina_visor():
-    expected = [ExpectedSource(source="catalogo.pdf", page=3)]
-    retrieved = [
-        ExpectedSource(
-            source="/fixtures/corpus/catalogo.pdf",
-            page=3,
-        )
+def test_cosine_similarity_casos_estandar_y_bordes():
+    assert cosine_similarity([1.0, 0.0], [1.0, 0.0]) == 1.0
+    assert cosine_similarity([1.0, 0.0], [0.0, 1.0]) == 0.0
+    assert cosine_similarity([1.0, 0.0], [-1.0, 0.0]) == -1.0
+    assert cosine_similarity([0.0, 0.0], [1.0, 2.0]) == 0.0
+
+    with pytest.raises(ValueError, match="misma dimensión"):
+        cosine_similarity([1.0, 2.0], [1.0])
+
+    with pytest.raises(ValueError, match="vacíos"):
+        cosine_similarity([], [])
+
+
+def test_score_claim_ratio_maneja_vacio_y_proporciones():
+    claims = [
+        ClaimAssessment(claim="c1", supported=True, reason="ok"),
+        ClaimAssessment(claim="c2", supported=False, reason="falta"),
+        ClaimAssessment(claim="c3", supported=True, reason="ok"),
     ]
-
-    assert retrieval_hit(expected, retrieved) is True
-    assert retrieval_hit(expected, [ExpectedSource(source="catalogo.pdf", page=4)]) is False
-    assert retrieval_hit(expected, [ExpectedSource(source="otro.pdf", page=3)]) is False
-
-
-def test_retrieval_hit_ignora_pagina_si_no_se_especifico():
-    expected = [ExpectedSource(source="manual-de-marca.pdf")]
-    retrieved = [ExpectedSource(source="manual-de-marca.pdf", page=11)]
-
-    assert retrieval_hit(expected, retrieved) is True
+    assert score_claim_ratio(claims, empty_value=0.0) == 0.666667
+    assert score_claim_ratio([], empty_value=1.0) == 1.0
+    assert score_claim_ratio([], empty_value=0.0) == 0.0
 
 
-def test_summary_usa_denominadores_fijos_y_no_convierte_errores_en_hallucinations():
+def test_score_answer_relevance_noncommittal_y_negativos():
+    sims, score = score_answer_relevance(
+        [1.0, 0.0],
+        [[1.0, 0.0], [-1.0, 0.0]],
+        noncommittal=False,
+    )
+    assert sims == [1.0, -1.0]
+    assert score == 0.0
+
+    sims_nc, score_nc = score_answer_relevance(
+        [1.0, 0.0],
+        [[1.0, 0.0]],
+        noncommittal=True,
+    )
+    assert sims_nc == []
+    assert score_nc == 0.0
+
+
+def test_compute_summary_particiona_metricas_y_excluye_errores_de_promedios():
     results = [
-        _result("OK"),
-        _result("PARTIAL", accuracy="partial", groundedness="partial"),
-        _result("WRONG", accuracy="incorrect", groundedness="supported", hit=False),
-        _result("JUDGE_ERROR", accuracy=None, groundedness=None, judge_error="boom"),
-        _result(
-            "HALLUCINATION",
-            accuracy="incorrect",
-            groundedness="unsupported",
+        _answerable_result("A-1", cr_score=1.0, fa_score=1.0, ar_score=0.9),
+        _answerable_result("A-2", cr_score=0.5, fa_score=0.5, ar_score=0.7),
+        _answerable_result(
+            "A-JERR",
+            cr_score=None,
+            fa_score=None,
+            ar_score=None,
+            judge_error="boom",
         ),
-        _result("OOS_OK", answerable=False, accuracy="correct", groundedness="not_applicable", abstained=True, hit=None),
-        _result("OOS_PARTIAL", answerable=False, accuracy="partial", groundedness="not_applicable", abstained=False, hit=None),
-    ]
-
-    summary = compute_summary(results)
-
-    assert summary["retrieval_hit_rate"] == {"numerator": 4, "denominator": 5, "value": 0.8}
-    assert summary["exact_retrieval_pass_rate"] == {"numerator": 0, "denominator": 5, "value": 0.0}
-    assert summary["evidence_recall"] == {"mean": 0.0, "denominator": 5}
-    assert summary["accuracy"] == {"numerator": 1, "denominator": 5, "value": 0.2}
-    assert summary["groundedness"] == {"numerator": 2, "denominator": 5, "value": 0.4}
-    assert summary["hallucination_rate"] == {"numerator": 1, "denominator": 5, "value": 0.2}
-    assert summary["abstention_accuracy"] == {"numerator": 1, "denominator": 2, "value": 0.5}
-    assert summary["partial"] == {"accuracy": 1, "groundedness": 1}
-    assert summary["judge_errors"] == 1
-    assert summary["generation_errors"] == 0
-    assert summary["answerable_abstentions"] == 0
-
-
-def test_summary_cuenta_abstenciones_de_casos_respondibles():
-    results = [
-        _result("ABSTAINED", accuracy="incorrect", groundedness="supported", abstained=True),
-        _result("ANSWERED"),
-        _result("OOS", answerable=False, accuracy="correct", groundedness="not_applicable", abstained=True, hit=None),
-    ]
-
-    summary = compute_summary(results)
-
-    assert summary["answerable_abstentions"] == 1
-
-
-def test_summary_cuenta_errores_de_generacion_sin_contarlos_como_hallucination():
-    results = [
-        _result(
-            "GEN_ERROR",
-            accuracy=None,
-            groundedness=None,
-            hit=None,
-            error="RuntimeError: boom",
+        _answerable_result(
+            "A-GERR",
+            cr_score=None,
+            fa_score=None,
+            ar_score=None,
+            error="gen boom",
         ),
-        _result("OK"),
+        _oos_result("OOS-1", abstained=True, passed=True),
+        _oos_result("OOS-2", abstained=False, passed=False),
+        _oos_result("OOS-3", judge_error="boom"),
     ]
 
     summary = compute_summary(results)
 
-    assert summary["generation_errors"] == 1
-    assert summary["judge_errors"] == 0
-    assert summary["retrieval_hit_rate"] == {"numerator": 1, "denominator": 2, "value": 0.5}
-    assert summary["accuracy"] == {"numerator": 1, "denominator": 2, "value": 0.5}
-    assert summary["groundedness"] == {"numerator": 1, "denominator": 2, "value": 0.5}
-    assert summary["hallucination_rate"] == {"numerator": 0, "denominator": 2, "value": 0.0}
-
-
-def test_summary_calcula_exact_retrieval_pass_rate_y_evidence_recall():
-    r1 = _result("C1").model_copy(
-        update={"exact_retrieval_pass": True, "evidence_recall": 1.0}
-    )
-    r2 = _result("C2").model_copy(
-        update={"exact_retrieval_pass": False, "evidence_recall": 0.5}
-    )
-    oos = _result(
-        "OOS",
-        answerable=False,
-        accuracy="correct",
-        groundedness="not_applicable",
-        abstained=True,
-        hit=None,
-    )
-
-    summary = compute_summary([r1, r2, oos])
-
-    assert summary["exact_retrieval_pass_rate"] == {
+    assert summary["context_recall"] == {"mean": 0.75, "evaluated": 2, "denominator": 4}
+    assert summary["faithfulness"] == {"mean": 0.75, "evaluated": 2, "denominator": 4}
+    assert summary["answer_relevance"] == {"mean": 0.8, "evaluated": 2, "denominator": 4}
+    assert summary["abstention_accuracy"] == {
         "numerator": 1,
-        "denominator": 2,
-        "value": 0.5,
+        "denominator": 3,
+        "value": 0.3333,
     }
-    assert summary["evidence_recall"] == {"mean": 0.75, "denominator": 2}
+    assert summary["judge_errors"] == 2
+    assert summary["generation_errors"] == 1
+    assert summary["counts"] == {"answerable": 4, "out_of_scope": 3, "total": 7}
+
+    deprecated_keys = {
+        "accuracy",
+        "groundedness",
+        "hallucination_rate",
+        "retrieval_hit_rate",
+        "exact_retrieval_pass_rate",
+        "evidence_recall",
+    }
+    assert deprecated_keys.isdisjoint(summary.keys())
