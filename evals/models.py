@@ -81,24 +81,58 @@ class GoldenSet(BaseModel):
         return self
 
 
-class Verdict(BaseModel):
-    accuracy: Literal["correct", "partial", "incorrect"]
-    groundedness: Literal["supported", "partial", "unsupported", "not_applicable"]
+class ClaimAssessment(BaseModel):
+    claim: str = Field(min_length=1)
+    supported: bool
+    reason: str = Field(min_length=1, max_length=500)
+
+
+class ContextRecallLLMOutput(BaseModel):
+    claims: list[ClaimAssessment] = Field(min_length=1)
+
+
+class ContextRecallResult(BaseModel):
+    claims: list[ClaimAssessment]
+    score: float = Field(ge=0.0, le=1.0)
+
+
+class FaithfulnessLLMOutput(BaseModel):
+    claims: list[ClaimAssessment] = Field(default_factory=list)
+
+
+class FaithfulnessResult(BaseModel):
+    claims: list[ClaimAssessment]
+    score: float = Field(ge=0.0, le=1.0)
+
+
+class AnswerRelevanceLLMOutput(BaseModel):
+    noncommittal: bool
+    questions: list[str] = Field(default_factory=list)
+
+
+class AnswerRelevanceResult(BaseModel):
+    noncommittal: bool
+    generated_questions: list[str] = Field(default_factory=list)
+    similarities: list[float] = Field(default_factory=list)
+    score: float = Field(ge=-1.0, le=1.0)
+
+
+class AbstentionResult(BaseModel):
     abstained: bool
-    reason: str = Field(min_length=1, max_length=1000)
+    passed: bool
+    reason: str = Field(min_length=1, max_length=500)
 
 
 class CaseResult(BaseModel):
     case_id: str
     answerable: bool
-    retrieval_hit: bool | None = None
-    exact_retrieval_pass: bool | None = None
-    evidence_recall: float | None = None
-    missing_evidence_groups: list[list[str]] = Field(default_factory=list)
     answer: str = ""
     context: str = ""
     retrieved: list[ExpectedSource] = Field(default_factory=list)
-    verdict: Verdict | None = None
+    context_recall: ContextRecallResult | None = None
+    faithfulness: FaithfulnessResult | None = None
+    answer_relevance: AnswerRelevanceResult | None = None
+    abstention: AbstentionResult | None = None
     error: str | None = None
     judge_error: str | None = None
 
