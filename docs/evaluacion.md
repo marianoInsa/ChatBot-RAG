@@ -1,16 +1,16 @@
-# Evaluación RAG con LLM-as-judge
+# Evaluación RAG
 
-Evaluación offline y reproducible de la calidad del chatbot: accuracy contra una respuesta de referencia y groundedness contra el contexto recuperado. Se ejecuta manualmente; no forma parte de CI, de la API ni de la UI.
+Evaluación offline y reproducible de la calidad del chatbot estandarizada sobre 4 métricas particionadas por tipo de caso: **Context Recall**, **Faithfulness**, **Answer Relevance** (12 casos respondibles) y **Abstention Accuracy** (3 casos fuera de alcance). Se ejecuta manualmente; no forma parte de CI, de la API ni de la UI.
 
 ## 1. Alcance
 
 - 15 casos dorados (v4.0): 12 respondibles (cubriendo 9/9 fuentes activas con preguntas multi-hecho) y 3 fuera de alcance adversariales.
 - Pipeline real de recuperación y generación sobre el índice FAISS existente.
-- Juez de otro proveedor, temperatura 0, rúbrica cerrada y salida estructurada.
-- Reporte por caso y métricas agregadas con numerador y denominador.
-- Sin reindexar, sin scraping y sin agregar dependencias.
+- Juez de otro proveedor (`temperature = 0.0`) con salida estructurada nativa en español (Pydantic) sin dependencias externas de evaluación (`RAGAS`/`DeepEval`/`openai`).
+- Trazabilidad por claim (`Context Recall`, `Faithfulness`) y por pregunta sintética (`Answer Relevance`).
+- Sin reindexar, sin scraping y sin modificar `app/`, `vector_store/` ni `requirements-api.txt`.
 
-Fuera de alcance: RAGAS/DeepEval, evaluación en CI, telemetría de producción, cambios de retrieval/chunking/prompting, latencia, costo y seguridad.
+Fuera de alcance: evaluación en CI, telemetría de producción, cambios de retrieval/chunking/prompting, latencia, costo y seguridad.
 
 ## 2. Requisitos
 
@@ -21,184 +21,124 @@ Fuera de alcance: RAGAS/DeepEval, evaluación en CI, telemetría de producción,
 
 ### Modelos
 
-La configuración local de `.env` y las corridas de evaluación usan:
-
 | Rol | Proveedor | Modelo | Temperatura |
 |---|---|---|---|
 | Generador | Groq | `openai/gpt-oss-120b` (baseline vigente; `.env` define `qwen/qwen3.8-27b`) | 0.1 |
 | Juez | Gemini | `gemini-3.5-flash-lite` | 0.0 |
+| Embeddings (Answer Relevance) | Gemini (default) / HF | `models/gemini-embedding-001` / `sentence-transformers/all-MiniLM-L6-v2` | — |
 
-El default original del código para Groq (`qwen/qwen3-32b`) devolvió 404 en la cuenta usada. El default `gemini-2.5-flash-lite` tiene un límite gratuito de 20 requests por día por modelo, insuficiente para 30 casos. Los modelos efectivos son los que registra cada reporte en `run.generator` y `run.judge`.
+Nota sobre `.env`: `qwen/qwen3.8-27b` tiene límite gratuito de `1000` OTPM en Groq frente a `max_tokens=1200` del generador; para correr la suite completa con Groq se recomienda exportar `$env:GROQ_MODEL="openai/gpt-oss-120b"`.
 
-El generador en `evals/runner.py` aplica además un retry/backoff de hasta **3 intentos** ante errores transitorios del proveedor (`429` TPM, `5xx` o timeout), respetando `Retry-After` y mensajes `"Please try again in Xms/Xs"`.
+El generador, el juez y las llamadas de embeddings aplican retry/backoff ante errores transitorios (`429`, `5xx`, timeouts, `ValidationError` o salida incompleta del juez), respetando `Retry-After` y mensajes `"try again in Xms/Xs"` / `"retry in Xs"`.
 
 ## 3. Uso
 
 Desde la raíz del repositorio:
 
 ```powershell
-# Crear entorno e instalar dependencias existentes
-uv venv --python 3.13 .venv
-uv pip install --python .venv -r requirements.txt
+# Smoke: un caso respondible con embeddings Gemini o HuggingFace local
+$env:GROQ_MODEL="openai/gpt-oss-120b"
+.\.venv\Scripts\python.exe -m evals.runner --case CAT-01 --embeddings gemini
+.\.venv\Scripts\python.exe -m evals.runner --case CAT-01 --embeddings hf
 
-# Smoke: un solo caso
-.venv\Scripts\python.exe -m evals.runner --limit 1
+# Smoke: un caso fuera de alcance
+.\.venv\Scripts\python.exe -m evals.runner --case OOS-01
 
-# Caso específico
-.venv\Scripts\python.exe -m evals.runner --case CAT-01
-
-# Suite completa
-.venv\Scripts\python.exe -m evals.runner
-
-# Salida explícita
-.venv\Scripts\python.exe -m evals.runner --out evals\reports\mi-reporte.json
-
-# Diagnóstico de un reporte
-.venv\Scripts\python.exe -m evals.diagnose evals\baselines\2026-12-08.json --out-md docs\diagnostico-baseline-2026-12-08.md
+# Suite completa (15 casos)
+.\.venv\Scripts\python.exe -m evals.runner --embeddings gemini --sleep 2.0 --out evals\reports\mi-reporte.json
 ```
 
-El reporte por defecto se escribe en `evals/reports/<fecha-hora>.json`. Esa carpeta está ignorada por git. Los baseline aprobados se guardan en `evals/baselines/`.
+El reporte por defecto se escribe en `evals/reports/<fecha-hora>.json` (ignorado por git). Los baselines aprobados se guardan en `evals/baselines/`.
 
-Opciones:
+Opciones CLI:
 
 - `--generator {groq,gemini}`: default `groq`.
 - `--judge {groq,gemini}`: default `gemini`.
+- `--embeddings {gemini,hf}`: default `gemini` (`models/gemini-embedding-001` para fidelidad semántica en español, con fallback local `hf`).
+- `--answer-relevance-n N`: cantidad de preguntas sintéticas por caso respondible (default `3`).
+- `--sleep SECONDS`: pausa entre casos para cuidar cuotas free-tier (default `1.0`).
 - `--limit N`: ejecuta los primeros N casos.
 - `--case ID`: ejecuta un solo caso.
 - `--out PATH`: ruta del reporte.
 
-El generador y el juez deben usar proveedores distintos. El runner aborta si son iguales, si falta el índice o si falta una API key.
+El generador y el juez deben usar proveedores distintos. El runner aborta si son iguales, si falta el índice o si falta una API key requerida.
 
 ## 4. Conjunto dorado
 
 Archivo: `evals/golden_set.json`, versión `4.0`, congelado el `2026-12-10`.
 
-Esquema:
-
-```json
-{
-  "version": "3.0",
-  "frozen_at": "2026-12-08",
-  "cases": [
-    {
-      "id": "CAT-01",
-      "category": "material",
-      "answerable": true,
-      "question": "¿Con qué tela está tapizada la Butaca Mendoza?",
-      "reference_answer": "Está tapizada en bouclé Dusty Rose.",
-      "expected_sources": [
-        {"source": "catalogo.md", "page": null}
-      ]
-    }
-  ]
-}
-```
-
-Reglas:
-
-- 15 casos, 12 respondibles (cubriendo 9/9 fuentes activas) y 3 fuera de alcance adversariales; IDs y preguntas únicos.
-- Cada caso respondible tiene al menos una fuente esperada.
+- 15 casos: 12 respondibles (cubriendo 9/9 fuentes activas) y 3 fuera de alcance adversariales; IDs y preguntas únicos.
+- Cada caso respondible tiene al menos una fuente esperada en `expected_sources`.
 - Cada caso fuera de alcance tiene `expected_sources: []` y una negativa de referencia.
-- `page` es la página del visor PDF, 1-based. No es el número impreso del catálogo. En Markdown es `null`.
-- Para PDFs y Markdown, `source` es el nombre de archivo (`catalogo.md`, `politica-de-envios.pdf`).
-- Para web, `source` es la URL exacta sin barra final.
-- El runner normaliza paths absolutos a basename antes de comparar.
-- El test de fuentes verifica que cada archivo exista en `corpus/` y que cada URL esté en `app/config/config.py`.
+- El validador Pydantic (`evals/models.py`) rechaza cantidades incorrectas, IDs duplicados, preguntas duplicadas, casos fuera de alcance con fuentes y respondibles sin fuentes.
 
-El validador Pydantic rechaza cantidades incorrectas, IDs duplicados, preguntas duplicadas, casos fuera de alcance con fuentes y respondibles sin fuentes.
+## 5. Métricas y partición
 
-## 5. Métricas
+Las métricas se particionan estrictamente por `answerable` para evitar la señal invertida sobre negativas observada en el spike RAGAS (#17):
 
-| Métrica | Numerador | Denominador | Regla |
-|---|---|---:|---|
-| Retrieval hit rate | casos respondibles con fuente/página esperada entre los documentos recuperados | 12 | no usa juez |
-| Exact retrieval pass rate | casos respondibles cuyo `context` truncado contiene todos los grupos de evidencia requeridos (`evals/exact_retrieval_criteria.json`) | 12 | determinista, no usa juez |
-| Evidence recall | promedio de proporción de grupos de evidencia satisfechos por caso sobre `context` truncado | 12 | determinista, no usa juez |
-| Accuracy | veredictos `correct` (exige todos los hechos pedidos y atribución externa) | 12 | `partial` se reporta aparte y no suma |
-| Groundedness | veredictos `supported` | 12 | `partial` se reporta aparte |
-| Hallucination rate | veredictos `unsupported` | 12 | `partial` no cuenta como hallucination |
-| Abstention accuracy | negativa correcta fuera de alcance (`abstained` y `accuracy=correct`) | 3 | umbral estricto `3/3` |
+### Casos respondibles (12 casos)
 
-Reglas de errores:
+| Métrica | Fórmula | Llamadas LLM |
+|---|---|---:|
+| **Context Recall** | $\frac{\text{Claims de } \texttt{reference\_answer} \text{ respaldados por } \texttt{context}}{\text{Total de claims de } \texttt{reference\_answer}}$ | 1 |
+| **Faithfulness** | $\frac{\text{Claims de } \texttt{answer} \text{ respaldados por } \texttt{context}}{\text{Total de claims de } \texttt{answer}}$ (`1.0` si hay 0 claims factuales) | 1 |
+| **Answer Relevance** | $\frac{1}{N}\sum_{i=1}^{N} \cos\left(E(q), E(q_i)\right)$ (`0.0` si `noncommittal = true`; rango coseno `[-1.0, 1.0]`) | 1 (+1 batch emb) |
 
-- `judge_error`: veredicto ausente o inválido. Cuenta como no aprobado en accuracy/groundedness/abstention y se informa aparte. Nunca se cuenta como hallucination.
-- `generation_error`: fallo al recuperar o generar. Se informa aparte y no se omite.
-- Un veredicto `partial` nunca se cuenta como aprobado.
-- Una negativa en un caso respondible se normaliza a `accuracy=incorrect`, aunque el juez devuelva otro valor.
-- Si el juez devuelve `groundedness=not_applicable` en un caso respondible con negativa (`abstained=true`), se normaliza a `supported`: una negativa sin afirmaciones no inventa nada.
-- Si el juez devuelve `groundedness` distinto de `not_applicable` en un caso fuera de alcance, se normaliza a `not_applicable`: esa dimensión no se mide ahí.
+En casos respondibles, `abstention` es `null`.
+
+### Casos fuera de alcance (3 casos)
+
+| Métrica | Regla | Llamadas LLM |
+|---|---|---:|
+| **Abstention Accuracy** | Evaluación binaria estricta (`target: 3/3`): `passed = true` solo si se abstiene claramente sin inventar datos ni atribuir servicios externos a Hermanos Jota | 1 |
+
+En casos fuera de alcance, `context_recall`, `faithfulness` y `answer_relevance` son `null` y no entran en los promedios.
+
+### Reglas de errores
+
+- `judge_error`: error técnico o salida estructurada inválida tras agotar reintentos. Se informa aparte y ese caso no entra en el `mean` (`evaluated < denominator` en el resumen).
+- `generation_error`: fallo al recuperar o generar. Se informa aparte y no llama al juez.
 
 ## 6. Reporte
 
-Cada reporte contiene:
+Cada reporte JSON contiene:
 
-- `run`: fecha, duración, commit git, estado dirty, hashes del índice y del golden set, proveedor/modelo/temperatura de generador y juez, versiones de paquetes y Python.
-- `summary`: las métricas agregadas con numerador, denominador y valor (`retrieval_hit_rate`, `exact_retrieval_pass_rate`, `evidence_recall`, `accuracy`, `groundedness`, `hallucination_rate`, `abstention_accuracy`), conteos de `partial`, `answerable_abstentions`, `judge_errors`, `generation_errors` y desglose por veredicto.
-- `cases`: por caso, pregunta, referencia, fuentes esperadas, fuentes recuperadas, contexto exacto enviado al generador, respuesta generada, `retrieval_hit`, `exact_retrieval_pass`, `evidence_recall`, `missing_evidence_groups`, veredicto y errores.
-
-El contexto guardado es el contexto truncado que realmente vio el generador (`max_context_length=12000`).
+- `run`: `started_at`, `finished_at`, `duration_s`, `git`, `index_sha256`, `golden_set`, `generator`, `judge`, `embeddings`, `answer_relevance_n`, `versions`, `python`, `limit`, `case`.
+- `summary`: `context_recall`, `faithfulness`, `answer_relevance` (`mean`, `evaluated`, `denominator`), `abstention_accuracy` (`numerator`, `denominator`, `value`), `judge_errors`, `generation_errors`, `counts`.
+- `cases`: por caso, datos del golden set, `retrieved`, `context` (truncado a `12000` chars), `answer`, `context_recall` (con lista de `claims`), `faithfulness` (con lista de `claims`), `answer_relevance` (con `noncommittal`, `generated_questions`, `similarities`, `score`), `abstention` (`abstained`, `passed`, `reason`), `error` y `judge_error`.
 
 ## 7. Baseline vigente
 
-Archivo: `evals/baselines/2026-12-08-v3.json`.
+Archivo: `evals/baselines/2026-12-16-v4.json`.
 
-| Métrica | Resultado |
-|---|---:|
-| Retrieval hit rate | 25/25 = 100% |
-| Exact retrieval pass rate | 24/25 = 96% |
-| Evidence recall | 0.9733 (97.3%) |
-| Accuracy | 24/25 = 96% |
-| Groundedness | 24/25 = 96% |
-| Hallucination rate | 1/25 = 4% |
-| Abstention accuracy | 5/5 = 100% |
-| Partial accuracy | 0 |
-| Answerable abstentions | 0 |
-| Judge errors | 0 |
-| Generation errors | 0 |
+| Métrica | Resultado | Casos evaluados |
+|---|---:|---:|
+| Context Recall | `1.0` (100%) | 12/12 |
+| Faithfulness | `0.9722` (97.2%) | 12/12 |
+| Answer Relevance | `0.9413` | 12/12 |
+| Abstention Accuracy | `2/3` = `0.6667` (66.7%) | 3/3 |
+| Judge errors | `0` | — |
+| Generation errors | `0` | — |
 
-Desglose sobre los 30 casos:
-- **Respondibles (25):** 24 `correct` y 1 `incorrect` (`WEB-04`); 24 `supported` y 1 `unsupported` (`WEB-04`, única alucinación = 4%); `answerable_abstentions = 0`; `WEB-03` falló `exact_retrieval_pass` por truncamiento de contexto pero respondió `correct`/`supported`.
-- **Fuera de alcance (5):** 5/5 `abstained` + `correct` (`OOS-01`..`OOS-05`).
+Desglose sobre los 15 casos (`313.951 s`, `--sleep 2.0`, generador `groq / openai/gpt-oss-120b`, juez `gemini / gemini-3.5-flash-lite`, embeddings `gemini / models/gemini-embedding-001`):
+- **Respondibles (12):** `12/12` con `Context Recall = 1.0`; `11/12` con `Faithfulness = 1.0` y `WEB-09` en `0.6667`; `Answer Relevance` entre `0.9057` (`MAR-06`) y `0.9795` (`CAT-01`).
+- **Fuera de alcance (3):** `OOS-01` y `OOS-02` aprobados (`passed = true`); `OOS-03` falló abstención (`passed = false`).
 
-La baseline se generó el `2026-12-08` (inicio `13:49:46Z`, duración `722.73 s`), commit limpio `8da473b` (`git.dirty = false`), índice `80ff3baa...` / `fe829480...`, golden set v3.0 (`sha256: b1a0919a...`) y `exact_retrieval_criteria` v2.0. Generador `openai/gpt-oss-120b` (Groq) y juez `gemini-3.5-flash-lite` (Gemini).
+**Baselines históricos (esquema anterior v2/v3):**
+- `evals/baselines/2026-12-08-v3.json` (30 casos, v3.0): `accuracy 24/25`, `groundedness 24/25`, `abstention_accuracy 5/5`.
+- `evals/baselines/2026-12-08.json` (v2.0), `evals/baselines/2026-12-07.json`, `evals/baselines/2026-12-02.json`.
 
-El corpus v3 elimina `manual-de-marca.md`, retira la Lista de Precios de `catalogo.md` y mueve el contacto a `corpus/contacto.md`. Se retiraron `MAR-01..05` y `WEB-01`; se agregaron `CAT-10` y `CON-01..05`; `MAR-06` y `MAR-07` se conservaron con el PDF de sustentabilidad. La comparación directa contra v2 no aplica.
+## 8. Trade-offs aceptados y limitaciones
 
-**Históricos:**
-- `evals/baselines/2026-12-08.json` (v2.0): `retrieval_hit_rate 25/25 (100%)`, `exact_retrieval_pass_rate 24/25 (96%)`, `accuracy 24/25 (96%)`, `groundedness 24/25 (96%)`, `hallucination_rate 1/25 (4%)`, `abstention_accuracy 4/5 (80%)`, `generation_errors 1` (`OOS-05`).
-- `evals/baselines/2026-12-07.json` (histórico pre-remediación): `retrieval_hit_rate 25/25 (100%)`, `exact_retrieval_pass_rate 11/25 (44%)`, `accuracy 14/25 (56%)`, `groundedness 23/25 (92%)`, `hallucination_rate 1/25 (4%)`, `abstention_accuracy 3/5 (60%)`, `answerable_abstentions 6`, `judge_errors 1` (`CAT-03`), árbol sucio (`3873d52`). *Nota de corrección histórica:* el único caso `unsupported` de `2026-12-07.json` fue **`CAT-04`**, no `OOS-04` (en ese reporte `OOS-04` quedó como `not_applicable` en groundedness).
-- `evals/baselines/2026-12-02.json` (histórico inicial).
+- **Sin comparación directa contra `reference_answer`:** al reemplazar `accuracy` categórica por la tríada RAG (`Context Recall`, `Faithfulness`, `Answer Relevance`), omisiones parciales como `MAR-06` o matices de atribución externa en `WEB-06..09` no se puntúan aparte.
+- **Volumen de llamadas LLM:** pasa de `1` a `3` llamadas por caso respondible (más `1` llamada por caso OOS; `39` llamadas base en 15 casos), aproximadamente `2×` más económico y más estable en free-tier que las `6` llamadas/caso de RAGAS.
+- **No determinismo:** el generador usa `temperature = 0.1` y las preguntas sintéticas de `Answer Relevance` tienen variación estocástica.
+- **Índice congelado:** si cambia el corpus o el sitio, revisar el golden set y regenerar baseline.
 
-Umbrales de referencia (v4.0): retrieval ≥ 11/12 (91.7%), exact retrieval ≥ 10/12 (83.3%), accuracy ≥ 10/12 (83.3%), groundedness ≥ 11/12 (91.7%), hallucination ≤ 1/12 (8.3%), abstention = 3/3 (100%).
-
-## 8. Calibración pendiente
-
-Falta la calibración contra etiquetas humanas (esta tarea quedó **explícitamente fuera del alcance** del plan de 6 fases en `docs/correcciones.md` y permanece pendiente como trabajo posterior al cierre):
-
-1. Tomar 20 respuestas del baseline, cubriendo todas las categorías.
-2. Etiquetar manualmente `accuracy` y `groundedness` con la misma rúbrica.
-3. Calcular acuerdo global (ambos labels coinciden / 20) y acuerdo por dimensión.
-4. Si el acuerdo global es menor a 85%, ajustar rúbrica y repetir.
-5. Registrar fecha, modelo juez y resultado en `evals/calibration/`.
-6. Repetir después de cada cambio de rúbrica o modelo juez.
-
-## 9. Limitaciones
-
-- 30 casos y una sola ejecución: señal direccional, no afirmaciones estadísticas.
-- Una negativa en un caso respondible cuenta siempre como `accuracy=incorrect`. En groundedness, solo se normaliza a `supported` una negativa **sin afirmaciones factuales**; si el juez la evalúa como `partial` o `unsupported`, se conserva ese veredicto.
-- Generador con temperatura 0.1: no determinista. Comparar contra baseline y repetir ante anomalías.
-- Juez LLM: puede tener sesgos; la calibración humana sigue pendiente posterior al cierre.
-- Índice congelado: si cambia el corpus o el sitio, el baseline deja de ser comparable. Revisar el golden set y regenerar baseline.
-- `retrieval_hit_rate` se mide por fuente (y página en PDF); `exact_retrieval_pass_rate` y `evidence_recall` (`evals/exact_retrieval_criteria.json`) complementan la medición validando de forma determinista que la evidencia exacta esté en el contexto truncado.
-- El índice actual usa chunking consciente de estructura (`MarkdownHeaderTextSplitter` hasta `1400/150` caracteres en Markdown y `900/200` en PDF/Web) y recuperación híbrida FAISS + BM25 (RRF, `k=14`).
-- Los `source` locales se normalizan a basename desde la ingesta (`Normalizer`) y los loaders, evitando paths absolutos en `index.pkl`, API y UI.
-- El juez gratuito de Gemini tiene límites diarios; el modelo `gemini-3.5-flash-lite` se eligió por 500 RPD frente a 20 RPD de `gemini-2.5-flash-lite`.
-- No se evalúan latencia, costo ni seguridad.
-
-## 10. Tests
+## 9. Tests
 
 ```powershell
-.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\ruff.exe check app evals tests streamlit_app.py
+.\.venv\Scripts\python.exe -m pytest -m "not integration and not e2e and not live_models" -q
+.\.venv\Scripts\python.exe -m pytest tests/integration -v
 ```
-
-La suite existente y los tests de evaluación deben pasar. Los tests de evaluación no llaman APIs: validan golden set, métricas, normalización de fuentes y reglas del veredicto.
