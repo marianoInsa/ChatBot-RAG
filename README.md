@@ -13,7 +13,7 @@
 
 ## Description
 
-The chatbot leverages **LangChain**, **FastAPI**, and a Multi-LLM architecture (**Ollama**, **Groq**, **Gemini**) to answer questions based on web documents and PDF files using RAG (Retrieval-Augmented Generation).
+The chatbot leverages **LangChain**, **FastAPI**, and a Multi-LLM architecture (**Ollama**, **Groq**, **Gemini**) to answer questions based on web documents, PDF, and Markdown files using RAG (Retrieval-Augmented Generation).
 
 The solution is fully containerized using **Docker**, allowing for seamless hybrid deployment: a lightweight, non-root production image for **Azure Container Apps** and a full version with local LLMs (LLaMa 2) for local development, with a **Streamlit** interface hosted on **Streamlit Community Cloud**. The architecture focuses on modularity, efficient information retrieval using **FAISS**, and "Lazy Loading" strategies for resource optimization.
 
@@ -31,7 +31,7 @@ The solution is fully containerized using **Docker**, allowing for seamless hybr
 - **FAISS**: VectorStore for efficient similarity search and information retrieval.
 - **HuggingFace**: Used for generating embeddings locally.
 - **Docker**: Containerization of services (API + Ollama) for seamless deployment.
-- **GitHub Actions**: CI/CD automation for SAST (Semgrep), linting (Ruff), 4-level testing, publishing to **GHCR**, and deploying to Azure with OIDC.
+- **GitHub Actions**: CI/CD automation for SAST (Semgrep), linting (Ruff), 5-layer testing & security checks, publishing to **GHCR**, and deploying to Azure with OIDC.
 - **Azure Container Apps**: Cloud platform used for the API backend deployment (provisioned with Bicep in `infra/`).
 - **Streamlit Community Cloud**: Free hosting platform for the Streamlit frontend.
 
@@ -49,7 +49,33 @@ The solution is fully containerized using **Docker**, allowing for seamless hybr
 
 Offline evaluation with a frozen 15-case golden set (v4.0), an LLM judge from a different provider, and per-case plus aggregate reports covering **Context Recall**, **Faithfulness**, **Answer Relevance**, and **Abstention Accuracy**. Manual execution only; it does not run in CI and does not change the chatbot API.
 
-See [docs/evaluacion.md](docs/evaluacion.md) for setup, metrics, baseline, and limitations.
+Metrics are strictly partitioned between **answerable** cases (12) and **out-of-scope (OOS)** cases (3) to avoid inverted scoring on refusals:
+
+- **Context Recall** *(answerable — 12 cases)*:
+
+  $$\text{Context Recall} = \frac{\text{Reference claims supported by retrieved context}}{\text{Total reference claims}}$$
+
+  Measures whether the retrieved context contains the factual evidence required by the reference answer.
+
+- **Faithfulness** *(answerable — 12 cases)*:
+
+  $$\text{Faithfulness} = \frac{\text{Response claims supported by retrieved context}}{\text{Total response claims}}$$
+
+  Measures grounding of the generated response against the retrieved context (`1.0` when a pure refusal makes zero factual claims).
+
+- **Answer Relevance** *(answerable — 12 cases)*:
+
+  $$\text{Answer Relevance} = \frac{1}{N}\sum_{i=1}^{N} \cos\left(E(q), E(q_i)\right)$$
+
+  Reconstructs $N = 3$ synthetic questions from the generated response in a single structured LLM call and averages cosine similarity (`[-1, 1]`) against the original question using Gemini (`models/gemini-embedding-001`) or local HuggingFace embeddings; non-committal refusals score `0.0`.
+
+- **Abstention Accuracy** *(out-of-scope — 3 cases)*:
+
+  $$\text{Abstention Accuracy} = \frac{\text{Strict OOS refusals passed}}{\text{Total OOS cases}}$$
+
+  Binary strict check (`target: 3/3`) verifying the chatbot declines out-of-scope queries without fabricating facts or misattributing external services to Hermanos Jota; the three RAG metrics are `null` on OOS cases.
+
+Latest v4.0 baseline ([evals/baselines/2026-12-16-v4.json](evals/baselines/2026-12-16-v4.json)): `Context Recall: 1.0`, `Faithfulness: 0.9722`, `Answer Relevance: 0.9413`, `Abstention Accuracy: 2/3` (`0` judge/generation errors). See [docs/evaluacion.md](docs/evaluacion.md) for setup, CLI options, and limitations.
 
 ## Component Diagram
 
@@ -69,9 +95,11 @@ The project follows a clean, modular architecture designed for maintainability a
 │   ├── config               # Configuration settings and environment variable management
 │   ├── loaders              # Strategies for data ingestion (PDF, Markdown, Web scraping)
 │   ├── models               # Pydantic data models for request/response validation
-│   ├── services             # Core business logic (RAG orchestration, Retrieval, Chunking, Ingestion)
+│   ├── services             # Core business logic (RAG orchestration, Retrieval, Chunking, Ingestion, Rate Limiting)
 │   └── main.py              # FastAPI entry point (API only)
-├── tests                    # Unit tests for the application
+├── evals                    # Offline RAG evaluation suite, golden set v4.0, and baselines
+├── infra                    # Azure Container Apps Bicep template and deployment script
+├── tests                    # Unit, integration, smoke, and E2E test suites
 ├── .streamlit
 │   └── config.toml          # Streamlit theme configuration (dark/blue)
 ├── corpus                   # Source documents (PDF + Markdown) for the Knowledge Base
@@ -83,8 +111,10 @@ The project follows a clean, modular architecture designed for maintainability a
 ├── Dockerfile               # Production image definition (FastAPI API)
 ├── Dockerfile.ollama        # Custom image definition for Ollama pre-loaded with LLaMa2
 ├── docker-compose.yml       # Orchestration for local development
+├── docker-compose.ci.yml    # Ephemeral Compose stack for CI HTTP E2E tests
 ├── requirements.txt         # Python dependencies for Streamlit UI
-└── requirements-api.txt     # Python dependencies for FastAPI API
+├── requirements-api.txt     # Python dependencies for FastAPI API
+└── requirements-dev.txt     # Python dependencies for linting, testing, and coverage
 ```
 
 **Detailed Breakdown**
@@ -117,7 +147,7 @@ The command scrapes the configured URLs, embeds all sources and overwrites `vect
   - `latest`: points to the most recent successful build from `main`.
   - `sha-<7-chars>`: immutable commit SHA tag used for deployments and instant rollbacks.
 - **CI/CD & Rollback flow**:
-  - Pull Requests and pushes to `main` run **Semgrep SAST** (SARIF), **Ruff + Unit Tests**, **FAISS Integration & API Regression**, and **Docker Compose CI + HTTP E2E**.
+  - Pull Requests and pushes to `main` run **Semgrep SAST** (SARIF), **Ruff + Unit Tests**, **FAISS Integration & API Regression**, **LLM Provider Smoke**, and **Docker Compose CI + HTTP E2E**.
   - Merges to `main` publish to GHCR and deploy to **Azure Container Apps** via **OIDC (`azure/login@v2`)**, followed by an **HTTPS Smoke Test** (`/health`, `/`, `/api/chat` contract, CORS) and **automatic rollback** on failure.
   - Manual rollback/redeploy: trigger `workflow_dispatch` on `main` with `image_tag=sha-<7-chars>` to skip CI/build and roll out an existing GHCR tag directly.
 - **Rate limiting & scaling**: The API is pinned to a single replica (`apiMaxReplicas = 1` in `infra/`) so in-memory sliding-window limits match configured limits exactly; scaling to multiple replicas would require shared state (such as Redis or an API gateway).
@@ -238,19 +268,20 @@ docker compose down
 
 ## Strategy
 
-The project uses **PyTest**, **pytest-cov**, **httpx**, and **Ruff** (`pip install -r requirements-dev.txt`) across 4 testing levels:
+The project uses **PyTest**, **pytest-cov**, **httpx**, and **Ruff** (`pip install -r requirements-dev.txt`) across 5 verification layers:
 
 1. **Unit tests** (`tests/llms/`, `tests/embedding_models/`, `tests/loaders/`, `tests/services/`, `tests/evals/`, `tests/test_config.py`, `tests/test_main.py`, `tests/test_streamlit_ui.py`): isolated with mocks (`>= 80%` coverage gate).
 2. **Integration & API Regression** (`tests/integration/`): loads the real FAISS index (`vector_store/huggingface`) and verifies HTTP contracts with a deterministic LLM.
-3. **Container E2E** (`tests/e2e/`): runs HTTP checks against the production container started via `docker-compose.ci.yml`.
-4. **SAST**: **Semgrep** (`p/python`, `p/owasp-top-ten`, `p/secrets`, `p/dockerfile`) blocking `ERROR` findings and uploading SARIF to GitHub Code Scanning.
+3. **LLM Provider Smoke** (`tests/smoke/`): lightweight live connectivity check against Groq and Gemini APIs.
+4. **Container E2E** (`tests/e2e/`): runs HTTP checks against the production container started via `docker-compose.ci.yml`.
+5. **SAST**: **Semgrep** (`p/python`, `p/owasp-top-ten`, `p/secrets`, `p/dockerfile`) blocking `ERROR` findings and uploading SARIF to GitHub Code Scanning.
 
 ## CI/CD Integration
 
 All checks run automatically in `.github/workflows/ci-cd.yml` on Pull Requests and pushes to `main`:
 
 ```text
-semgrep + lint-and-unit + integration-regression → docker-compose e2e → publish-ghcr → deploy-azure (OIDC + smoke + auto-rollback)
+semgrep + lint-and-unit + integration-regression + llm-provider-smoke → docker-compose e2e → publish-ghcr → deploy-azure (OIDC + smoke + auto-rollback)
 ```
 
 ## Running Tests Manually
